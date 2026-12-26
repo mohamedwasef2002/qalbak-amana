@@ -1,0 +1,2164 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="hyv-type" content="tool">
+<meta name="hyv-layout" content="document">
+<meta name="hyv-look" content="own">
+<title>قلبك أمانة — حاسبة خطورة أمراض القلب والأوعية الدموية</title>
+<style>
+/* One column on a phone: the steps first, then the result card; a bottom bar shows the band and jumps to the result. On wide screens the result sits beside the steps. */
+:root{
+  --bg:#eef3f4; --surface:#ffffff; --ink:#0f1e24; --muted:#44565f; --line:#d3dfe3; --line-2:#e6eef0;
+  --accent:#0a6064; --accent-ink:#ffffff; --accent-soft:#e4f1f1; --focus:#0a6064;
+  --good:#17693a; --bad:#a4161c; --info:#2d6aa3; --warn-bg:#fff4d6; --warn-ink:#4a3400;
+  --b0:#7fc24b; --b1:#f2e62b; --b2:#f5901f; --b3:#d42a2e; --b4:#7b1a3b;
+  --on-b0:#0f1f08; --on-b1:#1c1800; --on-b2:#251300; --on-b3:#ffffff; --on-b4:#ffffff;
+  --font: system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
+  --shadow: 0 1px 2px rgba(15,30,36,.05), 0 4px 14px rgba(15,30,36,.04);
+  --hero-bg: var(--accent); --hero-ink: #ffffff;
+  --s1:#0a6064; --s2:#b4531a; --s3:#2d6aa3; --s4:#6b4fa0;
+  --r-card:18px; --r-ctl:12px; --gap:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-hyv-theme="light"]){
+    --bg:#0c161b; --surface:#152229; --ink:#eef4f6; --muted:#b4c4cb; --line:#32505b; --line-2:#22363e;
+    --accent:#5fd0cf; --accent-ink:#052022; --accent-soft:#1a3739; --focus:#7fe0df;
+    --good:#8fdcaa; --bad:#ff9ca1; --info:#8dbfef; --warn-bg:#3b2f0b; --warn-ink:#ffe39a;
+    --shadow: none;
+    --hero-bg:#0f3d40; --hero-ink:#eef4f6;
+    --s1:#5fd0cf; --s2:#ffb37a; --s3:#8dbfef; --s4:#c5b3f0;
+  }
+}
+:root[data-hyv-theme="dark"]{
+  --bg:#0c161b; --surface:#152229; --ink:#eef4f6; --muted:#b4c4cb; --line:#32505b; --line-2:#22363e;
+  --accent:#5fd0cf; --accent-ink:#052022; --accent-soft:#1a3739; --focus:#7fe0df;
+  --good:#8fdcaa; --bad:#ff9ca1; --info:#8dbfef; --warn-bg:#3b2f0b; --warn-ink:#ffe39a;
+  --shadow: none;
+  --hero-bg:#0f3d40; --hero-ink:#eef4f6;
+    --s1:#5fd0cf; --s2:#ffb37a; --s3:#8dbfef; --s4:#c5b3f0;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{font-size:16px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;-webkit-text-size-adjust:100%;padding-bottom:96px}
+h1,h2,h3{margin:0;text-wrap:balance}
+p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+html,body{max-width:100%;overflow-x:hidden}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* Header */
+.credit{margin:6px 0 0;font-size:13px;font-weight:700;opacity:.92;letter-spacing:.2px}
+.hero{background:var(--hero-bg);color:var(--hero-ink);border-radius:0 0 24px 24px;padding:18px 16px 20px}
+.hero-in{max-width:1040px;margin:0 auto;display:grid;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:72px;height:72px;border-radius:50%;background:#ffffff;display:grid;place-items:center;flex:none;overflow:hidden;box-sizing:border-box;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.logo img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}
+@media (min-width:680px){.logo{width:84px;height:84px}}
+.kicker{font-size:.9rem;font-weight:700;opacity:.92}
+.hero h1{font-size:1.4rem;line-height:1.35;margin-top:2px}
+.hero .lead{font-size:.98rem;opacity:.94}
+.progress{display:grid;gap:6px}
+.ptrack{height:8px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden}
+.pbar{height:100%;width:0%;background:#ffffff;border-radius:99px;transition:width .4s ease}
+.progtxt{font-size:.92rem;font-weight:600;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.exrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.linkbtn{background:var(--surface);border:1.5px solid var(--line);color:var(--accent);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.95rem;min-height:40px;transition:background .2s ease,border-color .2s ease}
+.linkbtn:hover{border-color:var(--accent)}
+.hero .linkbtn{background:transparent;border-color:color-mix(in srgb, var(--hero-ink) 70%, transparent);color:var(--hero-ink)}
+.hero .linkbtn:hover{border-color:var(--hero-ink)}
+.hero .linkbtn:focus-visible{outline-color:var(--hero-ink)}
+.exnote{font-size:.92rem;opacity:.95}
+
+/* Layout */
+.wrap{max-width:1040px;margin:0 auto;padding:14px 14px 0;display:grid;gap:14px;min-width:0}
+.layout{display:grid;gap:14px;min-width:0}
+.steps{display:grid;gap:12px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);display:grid;gap:14px;min-width:0;transition:border-color .3s ease}
+.step.done{border-color:color-mix(in srgb, var(--good) 45%, var(--line))}
+.stephead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.stephead .sh{display:flex;align-items:center;gap:10px}
+.num{width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;flex:none;transition:background .3s ease,color .3s ease;font-variant-numeric:tabular-nums}
+.step.done .num{background:var(--good);color:#fff}
+.stephead h2{font-size:1.1rem}
+.optional{font-size:.85rem;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.hint{color:var(--muted);font-size:.93rem}
+.hidden-box{display:grid;gap:14px;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* Step structure: each section has its own calm accent, shown as a rail and a number badge */
+#st1{--sec:var(--s1)} #st2{--sec:var(--s2)} #st3{--sec:var(--s3)} #st4{--sec:var(--s4)}
+.step{border-inline-start:4px solid var(--sec,var(--accent))}
+.step .num{background:color-mix(in srgb, var(--sec,var(--accent)) 16%, transparent);color:var(--sec,var(--accent))}
+.stephead h2{font-weight:800;letter-spacing:-.005em}
+.step.done .num{background:var(--good);color:#fff}
+
+/* Segmented choices */
+fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;gap:8px}
+legend{font-weight:700;padding:0;margin-bottom:6px;font-size:1rem}
+.seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;min-width:0}
+.seg button{min-width:0;overflow-wrap:anywhere;min-height:50px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;font-weight:700;font-size:1.02rem;padding:6px 10px;transition:background .2s ease,border-color .2s ease,color .2s ease,transform .1s ease}
+.seg button:active{transform:scale(.98)}
+@media (hover:hover){ .seg button:not([aria-pressed="true"]):hover{border-color:var(--accent);background:var(--accent-soft)} }
+.seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.seg.small button{min-height:44px;font-size:.97rem}
+
+/* Fields */
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.field{display:grid;gap:6px;min-width:0}
+.field>label,.field>.lbl{font-weight:700}
+.inp{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px;min-height:54px;overflow:hidden;transition:border-color .2s ease,box-shadow .2s ease}
+.inp:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent)}
+.inp[aria-invalid="true"],.inp.is-bad{border-color:var(--bad)}
+.inp input{flex:1 1 0;width:0;min-width:0;border:0;background:transparent;font-size:1.35rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;min-height:48px;outline:none;direction:ltr;text-align:start}
+.inp input::placeholder{color:color-mix(in srgb, var(--muted) 70%, transparent);font-weight:500;font-size:1rem}
+.inp .unit{color:var(--muted);font-weight:600;white-space:nowrap;font-size:.92rem}
+.ferr{color:var(--bad);font-size:.92rem;font-weight:600}
+.conv{color:var(--muted);font-size:.93rem;font-variant-numeric:tabular-nums;min-height:0}
+.fhint{color:var(--muted);font-size:.9rem}
+
+/* Lab question */
+.q-lab{display:grid;gap:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-size:.9rem;font-weight:700;white-space:nowrap;border:1px solid transparent}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.badge.lab{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb, var(--accent) 30%, transparent)}
+.badge.nl{background:color-mix(in srgb, var(--info) 14%, transparent);color:var(--info);border-color:color-mix(in srgb, var(--info) 35%, transparent)}
+.badge.nb{background:transparent;color:var(--muted);border-color:var(--line)}
+.stephead .badge{margin-inline-start:auto}
+
+/* BMI chip */
+.bmichip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1.5px dashed var(--line);border-radius:14px;padding:10px 12px;min-height:54px;background:var(--bg);transition:all .25s ease}
+.bmichip .bv{font-size:1.45rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.bmichip .bl{font-weight:700;color:var(--muted);font-size:.95rem}
+.bmichip .cat{display:inline-flex;align-items:center;gap:6px;font-weight:800;border-radius:999px;padding:3px 12px;font-size:.92rem;background:var(--surface);border:1px solid var(--line)}
+.bmichip .cat::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c,var(--muted))}
+.bmichip.has{border-style:solid;border-color:color-mix(in srgb, var(--c,var(--accent)) 55%, var(--line));background:var(--surface)}
+.bmichip .mut{color:var(--muted);font-size:.95rem}
+.linkish{background:none;border:0;padding:6px 0;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px;font-size:.95rem;min-height:40px;justify-self:start}
+
+/* Checks */
+.checks{display:grid;gap:8px}
+.check{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--surface);transition:background .2s ease,border-color .2s ease}
+.check:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.check input{width:22px;height:22px;margin-top:4px;accent-color:var(--accent);flex:none}
+.check .ct{font-weight:700;display:grid;gap:2px}
+.check .ct small{color:var(--muted);font-weight:400;font-size:.9rem}
+
+/* Result column */
+.side{min-width:0}
+.result{min-width:0;display:grid;gap:14px;scroll-margin-top:12px}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:18px;padding:22px 18px;display:grid;gap:12px;justify-items:center;text-align:center}
+.empty .gwrap{width:min(240px,80%)}
+.empty h2{font-size:1.15rem}
+.empty p{color:var(--muted);max-width:34ch}
+.btn{min-height:50px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;font-weight:700;font-size:1rem;padding:6px 14px;transition:background .2s ease,transform .1s ease;overflow-wrap:anywhere}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{border-style:dashed}
+.pending{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px;box-shadow:var(--shadow)}
+.ptitle{font-weight:800;font-size:1.12rem}
+.todo{gap:8px}
+.todo li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--bg);font-weight:600}
+.todo li .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--muted);margin-top:7px;flex:none}
+.todo li.bad{background:color-mix(in srgb, var(--bad) 9%, var(--surface));color:var(--bad)}
+.todo li.bad .dot{border-color:var(--bad);background:var(--bad)}
+.todo li b{font-weight:800}
+
+.rcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);min-width:0;animation:fade .45s ease}
+.rtop{height:8px;background:var(--line)}
+.rtop.b0{background:var(--b0)} .rtop.b1{background:var(--b1)} .rtop.b2{background:var(--b2)} .rtop.b3{background:var(--b3)} .rtop.b4{background:var(--b4)}
+.rhead{padding:16px 16px 14px;display:grid;gap:4px;justify-items:center;text-align:center}
+.rlabel{color:var(--muted);font-weight:700;font-size:.92rem}
+.gauge{width:min(280px,92%);height:auto;overflow:visible}
+.gb{fill:none;stroke-width:18}
+.gb.b0{stroke:var(--b0)} .gb.b1{stroke:var(--b1)} .gb.b2{stroke:var(--b2)} .gb.b3{stroke:var(--b3)} .gb.b4{stroke:var(--b4)}
+.gb.dim{opacity:.32}
+.gbg{fill:none;stroke:var(--line-2);stroke-width:18}
+.needle{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.hub{fill:var(--ink)}
+.gauge-in{margin-top:-6px;display:grid;gap:2px;justify-items:center}
+.rnum{font-size:3.6rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.rnum.small{font-size:2rem}
+.rband{font-weight:800;font-size:1.08rem}
+.rchart{color:var(--muted);font-size:.93rem}
+.legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;margin-top:6px}
+.legend li{display:grid;gap:4px;justify-items:center;font-size:.78rem;color:var(--muted);font-weight:600;line-height:1.3;padding:6px 2px;border-radius:10px;transition:background .2s ease,color .2s ease}
+.legend li i{display:block;width:100%;height:6px;border-radius:99px}
+.legend li.on{background:var(--bg);color:var(--ink);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--line)}
+.rbody{padding:4px 16px 16px;display:grid;gap:14px;min-width:0}
+.warnbox{background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:10px 12px;font-weight:600;font-size:.95rem}
+.warnbox ul{gap:4px;padding-inline-start:0}
+.warnbox.dmwarn{border:1.5px solid #c76a00}
+.infobox{background:var(--bg);color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:600;font-size:.95rem;margin:0}
+.kvb.dm{border-inline-start-color:var(--info)}
+.kvb.elig{border-inline-start-color:var(--info)}
+.kvb li{font-weight:600;line-height:1.6}
+.kvb ul{gap:6px}
+.kv{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.kvb{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px;border-inline-start:5px solid var(--accent);min-width:0}
+.kvb.good{border-inline-start-color:var(--good)}
+.kvb.bad{border-inline-start-color:var(--bad)}
+.kvb h3{font-size:.95rem;color:var(--muted)}
+.kvb p{font-weight:600}
+.kvb .sub{font-weight:400;color:var(--muted);font-size:.93rem}
+/* Urgent BP banner: the one prominent alert on the page */
+.urgent{border:2px solid var(--bad);background:color-mix(in srgb, var(--bad) 9%, var(--surface));border-radius:14px;padding:14px 16px;display:grid;gap:6px;min-width:0;overflow-wrap:anywhere}
+.urgent p{font-weight:600;line-height:1.6}
+.urgent .ut{font-weight:800;font-size:1.08rem;color:var(--bad)}
+.urgent .usub{font-weight:400;color:var(--muted);font-size:.92rem}
+/* Glucose reading block */
+.glubox{display:grid;gap:14px;margin-top:12px;min-width:0}
+.flabel{display:block;font-weight:700;font-size:.97rem;margin-bottom:6px}
+.kvb.glu{border-inline-start-color:var(--info)}
+.infobox.ecg{color:var(--ink);border-inline-start:4px solid var(--info)}
+.good{color:var(--good)} .bad{color:var(--bad)} .muted{color:var(--muted)}
+/* Indicator strip: chip text is always the ink colour; the status shows as tint, border and icon, plus the label text. */
+.ind{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px;min-width:0}
+.ind h3{font-size:.95rem;color:var(--muted)}
+.indlist{gap:0}
+.ind-i{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:8px 0;border-top:1px solid var(--line-2)}
+.ind-i:first-child{border-top:0;padding-top:2px}
+.ind-n{font-weight:700;font-size:.95rem;min-width:0}
+.ind-v{font-weight:700;font-variant-numeric:tabular-nums}
+.ind-s{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-weight:700;font-size:.88rem;line-height:1.5;color:var(--ink);background:var(--surface);border:1px solid var(--line)}
+.ind-s i{font-style:normal;font-weight:800;color:var(--muted)}
+.ind-s.g{background:color-mix(in srgb,var(--good) 22%,var(--surface));border-color:color-mix(in srgb,var(--good) 60%,var(--surface))}
+.ind-s.g i{color:var(--good)}
+.ind-s.y{background:var(--warn-bg);border-color:color-mix(in srgb,var(--warn-ink) 45%,var(--warn-bg))}
+.ind-s.y i{color:var(--warn-ink)}
+.ind-s.o{background:color-mix(in srgb,var(--s2) 24%,var(--surface));border-color:color-mix(in srgb,var(--s2) 65%,var(--surface))}
+.ind-s.o i{color:var(--s2)}
+.ind-s.r{background:color-mix(in srgb,var(--bad) 22%,var(--surface));border-color:color-mix(in srgb,var(--bad) 65%,var(--surface))}
+.ind-s.r i{color:var(--bad)}
+@media print{.ind,.ind-s{box-shadow:none}.ind-s{border-color:#000}}
+
+
+details.sec{border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0}
+details.sec summary{min-height:52px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;list-style:none;padding:0 14px;font-size:1rem}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary::after{content:"+";margin-inline-start:auto;color:var(--accent);font-weight:800;font-size:1.3rem;line-height:1;transition:transform .25s ease}
+details.sec[open] summary::after{content:"−"}
+details.sec .secbody{padding:0 14px 14px;display:grid;gap:12px;font-size:.97rem}
+details.sec .secbody ol{padding-inline-start:1.2rem;list-style:decimal;display:grid;gap:8px}
+.secbody h4{font-size:.98rem;margin-bottom:2px}
+.secbody .block{display:grid;gap:4px;padding-top:10px;border-top:1px solid var(--line-2)}
+.secbody .block:first-child{border-top:0;padding-top:0}
+
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.actions .btn{padding:6px 8px;font-size:.95rem}
+.copymsg{color:var(--muted);font-size:.93rem;min-height:1.4em;text-align:center}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* Register block («للتسجيل في الدفاتر»), extras row and daily tally */
+.regbox{border:1.5px solid var(--accent);border-radius:14px;padding:12px 14px;display:grid;gap:10px;min-width:0;background:var(--surface)}
+.regbox h3{font-size:1.02rem}
+.regnote{color:var(--muted);font-size:.9rem;line-height:1.6}
+.regt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.95rem}
+.regt th,.regt td{padding:8px 6px;border-bottom:1px solid var(--line-2);vertical-align:top;overflow-wrap:anywhere;text-align:start}
+.regt th{width:44%;color:var(--muted);font-weight:700}
+.regt td{font-weight:700}
+.tbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tbtns .btn{min-height:50px;font-size:.98rem;padding:6px 8px}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tcell{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:3px;min-width:0;align-content:start}
+.tcell h4{font-size:.95rem}
+.tcell p{font-weight:600;font-size:.93rem;overflow-wrap:anywhere}
+@media (min-width:680px){
+  .tbtns{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+.copybox{width:100%;min-height:120px;font-size:.95rem;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px}
+.src{font-size:.9rem;color:var(--muted);line-height:1.7;display:grid;gap:8px}
+.src b{color:var(--ink)}
+
+.foot{text-align:center;color:var(--muted);font-size:.92rem;padding:12px 6px 6px}
+.foot b{color:var(--ink)}
+
+/* Bottom bar (phone) */
+.bar{position:fixed;inset-inline:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(15,30,36,.10);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
+.bar .bnum{min-width:86px;border-radius:14px;padding:6px 10px;text-align:center;font-weight:800;font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--ink);transition:background .3s ease,color .3s ease}
+.bar .bnum small{display:block;font-size:.72rem;font-weight:700;opacity:.9}
+.bar .bnum.big{font-size:1.05rem}
+.bar .btxt{flex:1;min-width:0;display:grid;gap:2px;font-weight:700;font-size:.95rem;line-height:1.4}
+.bar .btxt span{color:var(--muted);font-weight:600;font-size:.88rem;overflow-wrap:anywhere}
+.bar .bgo{min-height:48px;padding:0 16px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:800;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+.bar .bgo[aria-disabled="true"]{opacity:.45;pointer-events:none;background:var(--muted)}
+
+/* Risk factors: quick chips in a collapsed box, and the read-only list in the result */
+.rfbox{border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0}
+.rfbox summary{min-height:52px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;font-weight:800;list-style:none;padding:8px 14px;font-size:1rem}
+.rfbox summary::-webkit-details-marker{display:none}
+.rfbox summary::after{content:"+";margin-inline-start:auto;color:var(--accent);font-weight:800;font-size:1.3rem;line-height:1}
+.rfbox[open] summary::after{content:"−"}
+.tally{border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0;margin:14px 0}
+.tally summary{min-height:52px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;font-weight:800;list-style:none;padding:8px 14px;font-size:1rem}
+.tally summary::-webkit-details-marker{display:none}
+.tally summary::after{content:"+";margin-inline-start:auto;color:var(--accent);font-weight:800;font-size:1.3rem;line-height:1}
+.tally[open] summary::after{content:"−"}
+.tally .rfbody{padding:0 14px 14px;display:grid;gap:10px}
+.rfcount{color:var(--accent);font-weight:700;font-size:.92rem}
+.rfbody{padding:0 14px 14px;display:grid;gap:10px;font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:700;font-size:.97rem;line-height:1.3;cursor:pointer;transition:background .2s ease,border-color .2s ease}
+.chip input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--accent)}
+.chip:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.rchip{display:inline-flex;align-items:center;min-height:30px;padding:3px 12px;border-radius:999px;background:var(--accent-soft);color:var(--ink);font-weight:700;font-size:.9rem;line-height:1.3}
+.rfres .chips{gap:6px}
+
+/* Wide screens: the result stays beside the steps */
+@media (min-width:680px){
+  .hero h1{font-size:1.7rem}
+  .pair{grid-template-columns:1.6fr 1fr}
+  .rnum{font-size:4.2rem}
+  .actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .kv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media (min-width:960px){
+  .wrap{padding-top:18px}
+  .layout{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}
+  .side{position:sticky;top:14px}
+  .bar{display:none}
+  body{padding-bottom:0}
+  .hero{border-radius:0}
+}
+
+/* ---------- Colour pass: one calm ink per block. The tint is that ink mixed 9-14% into the surface, so text stays AA in light and dark.
+ * Colour is never the only signal: every label, number and band name is still printed as text. */
+:root{--t-teal:#0a6064;--t-blue:#1f5a8f;--t-green:#17693a;--t-plum:#5a3f91;--t-amber:#7a4a00;--t-rose:#9c1d3e;--t-slate:#3d5560}
+@media (prefers-color-scheme: dark){:root:not([data-hyv-theme="light"]){--t-teal:#7fe0df;--t-blue:#9cc9f5;--t-green:#9be3b5;--t-plum:#d3c4f5;--t-amber:#ffe39a;--t-rose:#ffb3b8;--t-slate:#c9d7dd}}
+:root[data-hyv-theme="dark"]{--t-teal:#7fe0df;--t-blue:#9cc9f5;--t-green:#9be3b5;--t-plum:#d3c4f5;--t-amber:#ffe39a;--t-rose:#ffb3b8;--t-slate:#c9d7dd}
+
+/* Register block: teal header band, zebra rows, a teal dot before each row label */
+.regbox{padding:0 14px 12px;overflow:hidden;border-color:color-mix(in srgb,var(--t-teal) 55%,var(--line))}
+.regbox h3{margin:0 -14px;padding:12px 14px;background:color-mix(in srgb,var(--t-teal) 14%,var(--surface));color:var(--t-teal);border-bottom:1px solid color-mix(in srgb,var(--t-teal) 30%,var(--surface))}
+.regt tbody tr:nth-child(even){background:color-mix(in srgb,var(--t-teal) 7%,var(--surface))}
+.regt th{color:var(--t-teal)}
+.regt th::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--t-teal);margin-inline-end:8px;vertical-align:middle}
+
+/* Daily tally: plum header; each counter has its own category colour, the risk band cells use the WHO band colour as the stripe */
+.tally{border-color:color-mix(in srgb,var(--t-plum) 50%,var(--line))}
+.tally summary{background:color-mix(in srgb,var(--t-plum) 12%,var(--surface));color:var(--t-plum);border-radius:13px}
+.tally summary::after{color:var(--t-plum)}
+.tally .rfcount{color:var(--t-plum)}
+.tcell{--sc:var(--t-teal);--c:var(--ink);border:1px solid color-mix(in srgb,var(--sc) 40%,var(--line));border-inline-start:5px solid var(--sc);background:color-mix(in srgb,var(--sc) 10%,var(--surface))}
+.tcell h4{color:var(--c)}
+.tcell p{color:var(--c);font-weight:800;font-size:1.15rem;line-height:1.3}
+.tgrid>.tcell:nth-child(1){--sc:var(--t-teal);--c:var(--t-teal)}
+.tgrid>.tcell:nth-child(2),.tgrid>.tcell:nth-child(3){--sc:var(--t-blue);--c:var(--t-blue)}
+.tgrid>.tcell:nth-child(n+4):nth-child(-n+6){--sc:var(--t-green);--c:var(--t-green)}
+.tgrid>.tcell:nth-child(7),.tgrid>.tcell:nth-child(8){--sc:var(--t-plum);--c:var(--t-plum)}
+.tgrid>.tcell:nth-child(9),.tgrid>.tcell:nth-child(10){--sc:var(--t-amber);--c:var(--t-amber)}
+.tgrid>.tcell:nth-child(11){--sc:var(--b0)}
+.tgrid>.tcell:nth-child(12){--sc:var(--b1)}
+.tgrid>.tcell:nth-child(13){--sc:var(--b2)}
+.tgrid>.tcell:nth-child(14){--sc:var(--b3)}
+.tgrid>.tcell:nth-child(15),.tgrid>.tcell:nth-child(16),.tgrid>.tcell:nth-child(17){--sc:var(--t-rose);--c:var(--t-rose)}
+
+/* Indicators strip: slate header band, zebra rows, coloured row labels; status chips keep their own tints */
+.ind{padding:0 14px 10px;overflow:hidden;border-color:color-mix(in srgb,var(--t-slate) 45%,var(--line))}
+.ind h3{margin:0 -14px;padding:11px 14px;background:color-mix(in srgb,var(--t-slate) 14%,var(--surface));color:var(--t-slate);border-bottom:1px solid color-mix(in srgb,var(--t-slate) 30%,var(--surface))}
+.ind-i:nth-child(even){margin-inline:-14px;padding-inline:14px;background:color-mix(in srgb,var(--t-slate) 6%,var(--surface))}
+.ind-n{color:var(--t-slate)}
+.ind-s.g{background:color-mix(in srgb,var(--good) 24%,var(--surface));border-color:color-mix(in srgb,var(--good) 60%,var(--surface));color:var(--ink)}
+
+/* Follow-up (blue), BP status (green or rose), diabetes (plum), glucose and eligibility (blue), risk factors (amber) */
+.kv>.kvb:first-child:not(.bad){background:color-mix(in srgb,var(--t-blue) 9%,var(--surface));border-inline-start-color:var(--t-blue)}
+.kv>.kvb:first-child:not(.bad) h3{color:var(--t-blue)}
+.kvb.good{background:color-mix(in srgb,var(--good) 10%,var(--surface))}
+.kvb.good h3{color:var(--good)}
+.kvb.bad{background:color-mix(in srgb,var(--bad) 9%,var(--surface))}
+.kvb.bad h3{color:var(--bad)}
+.kvb.dm{border-inline-start-color:var(--t-plum);background:color-mix(in srgb,var(--t-plum) 9%,var(--surface))}
+.kvb.dm h3{color:var(--t-plum)}
+.kvb.glu,.kvb.elig{border-inline-start-color:var(--t-blue);background:color-mix(in srgb,var(--t-blue) 9%,var(--surface))}
+.kvb.glu h3,.kvb.elig h3{color:var(--t-blue)}
+.kvb.rfres{border-inline-start-color:var(--t-amber);background:color-mix(in srgb,var(--t-amber) 9%,var(--surface))}
+.kvb.rfres h3{color:var(--t-amber)}
+.rchip{background:color-mix(in srgb,var(--t-amber) 14%,var(--surface));color:var(--ink);border:1px solid color-mix(in srgb,var(--t-amber) 45%,var(--surface))}
+
+/* Treatment plan (teal), lifestyle (green), sources (slate): tinted summary bars and coloured sub-headings */
+details.sec[data-sec="drug"]{border-color:color-mix(in srgb,var(--t-teal) 45%,var(--line))}
+details.sec[data-sec="drug"] summary{background:color-mix(in srgb,var(--t-teal) 11%,var(--surface));color:var(--t-teal);border-radius:13px}
+details.sec[data-sec="drug"] summary::after{color:var(--t-teal)}
+details.sec[data-sec="drug"] .block h4{color:var(--t-teal)}
+details.sec[data-sec="life"]{border-color:color-mix(in srgb,var(--t-green) 45%,var(--line))}
+details.sec[data-sec="life"] summary{background:color-mix(in srgb,var(--t-green) 11%,var(--surface));color:var(--t-green);border-radius:13px}
+details.sec[data-sec="life"] summary::after{color:var(--t-green)}
+details.sec[data-sec="life"] ol li::marker{color:var(--t-green);font-weight:800}
+details.sec[data-sec="src"]{border-color:color-mix(in srgb,var(--t-slate) 40%,var(--line))}
+details.sec[data-sec="src"] summary{background:color-mix(in srgb,var(--t-slate) 10%,var(--surface));color:var(--t-slate);border-radius:13px}
+details.sec[data-sec="src"] summary::after{color:var(--t-slate)}
+
+/* Collapsible headers of the register (teal), risk factors (amber) and tally (plum) boxes */
+#regBox{border-color:color-mix(in srgb,var(--t-teal) 50%,var(--line))}
+#regBox>summary{background:color-mix(in srgb,var(--t-teal) 11%,var(--surface));color:var(--t-teal);border-radius:13px}
+#regBox>summary::after{color:var(--t-teal)}
+#rfBox{border-color:color-mix(in srgb,var(--t-amber) 45%,var(--line))}
+#rfBox>summary{background:color-mix(in srgb,var(--t-amber) 12%,var(--surface));color:var(--t-amber);border-radius:13px}
+#rfBox>summary::after{color:var(--t-amber)}
+#regBox>summary .rfcount,#rfBox>summary .rfcount{color:inherit}
+
+/* Risk band pill under the number: the WHO band colour, with its own dark or light ink */
+.rband{display:inline-block;padding:3px 14px;border-radius:999px;border:1.5px solid transparent}
+.rcard:has(.rtop.b0) .rband{background:var(--b0);color:var(--on-b0)}
+.rcard:has(.rtop.b1) .rband{background:var(--b1);color:var(--on-b1)}
+.rcard:has(.rtop.b2) .rband{background:var(--b2);color:var(--on-b2)}
+.rcard:has(.rtop.b3) .rband{background:var(--b3);color:var(--on-b3)}
+.rcard:has(.rtop.b4) .rband{background:var(--b4);color:var(--on-b4)}
+
+/* Print: greyscale. Tints go, borders and text stay black, zebra rows become light grey */
+@media print{
+  .regbox,.tally,.ind,.kvb,.tcell,.rchip,.ind-s,.rband,details.sec,.rfbox{background:#fff !important;color:#000 !important;border-color:#000 !important}
+  .regbox h3,.ind h3,.kvb h3,details.sec summary{background:#fff !important;color:#000 !important}
+  .regbox h3,.ind h3{border-bottom:1px solid #000 !important}
+  .regt th,.regt td,.ind-n,.ind-v,.ind-s,.tcell h4,.tcell p,.rchip,.kvb,.kvb.good,.kvb.bad,.rband,.tally summary,.tally .rfcount{color:#000 !important}
+  .regt th::before,.kvb,.tcell,.kvb.dm,.kvb.glu,.kvb.elig,.kvb.rfres{border-inline-start-color:#000 !important}
+  .regt th::before{background:#000 !important}
+  .regt tbody tr:nth-child(even),.ind-i:nth-child(even){background:#eee !important}
+  .ind-s{border:1px solid #000 !important}
+  .ind-s i{color:#000 !important}
+  .rband{border:2px solid #000 !important}
+  .rchip{border:1px solid #000 !important}
+}
+
+/* On-screen report sheet («التقرير النهائي» و«التقرير اليومي»). It opens over the page and is view only.
+   Colours come from the page theme variables, so light and dark both work. Print hides it (see @media print below). */
+html.rv-lock,html.rv-lock body{overflow:hidden !important}
+.rv{--rv-font:'Segoe UI','Noto Naskh Arabic','Noto Sans Arabic','Cairo',Tahoma,system-ui,sans-serif;position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;min-height:0;background:var(--bg);color:var(--ink);font-family:var(--rv-font);font-size:1rem;line-height:1.75;font-variant-numeric:tabular-nums;font-kerning:normal}
+.rv[hidden]{display:none !important}
+.rv h2,.rv h3,.rv h4{font-family:var(--rv-font)}
+.rv-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.rv-top-t{margin:0;font-weight:800;font-size:1.02rem;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.rv-close{flex:none;min-height:46px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:.98rem;display:inline-flex;align-items:center;gap:8px;transition:border-color .2s ease,background .2s ease}
+.rv-close:hover{border-color:var(--accent);background:var(--accent-soft)}
+.rv-close span{font-size:1rem;line-height:1}
+.rv-scroll{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 12px calc(32px + env(safe-area-inset-bottom))}
+.rv-sheet{max-width:960px;margin:0 auto;display:grid;gap:14px;min-width:0}
+.rv-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);min-width:0}
+.rv-w{grid-column:1 / -1}
+@media (min-width:680px){.rv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Header band */
+.rv-head{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:20px;border-radius:22px;background:var(--hero-bg);color:var(--hero-ink);box-shadow:var(--shadow)}
+.rv-head::after{content:"";position:absolute;inset-inline-end:-56px;top:-64px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+.rv-logo{width:76px;height:76px;border-radius:50%;background:#ffffff;padding:4px;object-fit:contain;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.18);position:relative}
+.rv-head-t{position:relative;flex:1 1 220px;min-width:0;display:grid;gap:2px}
+.rv-kicker{margin:0;font-size:.92rem;font-weight:700;opacity:.92;letter-spacing:.2px}
+.rv-h1{margin-top:2px;font-size:clamp(1.3rem,4.4vw,1.75rem);font-weight:800;line-height:1.3;text-wrap:balance}
+.rv-unit{margin:0;font-size:.95rem;opacity:.94}
+.rv-date{position:relative;margin:0;display:grid;gap:0;justify-items:center;padding:8px 16px;min-width:140px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);text-align:center}
+.rv-date span{font-size:.88rem;font-weight:600;opacity:.94}
+.rv-date b{font-size:1.2rem;font-weight:800;direction:ltr;unicode-bidi:isolate;line-height:1.5}
+
+/* Cards: a soft tint of one calm ink, with a coloured rail on the start side */
+.rv-card{--tint:var(--accent);min-width:0;display:grid;gap:12px;align-content:start;padding:16px 16px 18px;border-radius:18px;border:1px solid color-mix(in srgb,var(--tint) 30%,var(--line));border-inline-start:5px solid var(--tint);background:color-mix(in srgb,var(--tint) 8%,var(--surface));box-shadow:var(--shadow);overflow-wrap:anywhere}
+.rv-card>h3{font-size:1.1rem;font-weight:800;line-height:1.35;color:var(--tint)}
+.rv-c-accent{--tint:var(--accent)}
+.rv-c-teal{--tint:var(--t-teal)}
+.rv-c-blue{--tint:var(--t-blue)}
+.rv-c-plum{--tint:var(--t-plum)}
+.rv-c-amber{--tint:var(--t-amber)}
+.rv-c-green{--tint:var(--t-green)}
+.rv-muted{color:var(--muted);font-weight:600;font-size:.95rem;line-height:1.6}
+
+/* Risk: the band colour is the card tint; the text stays ink for contrast */
+.rv-risk{--tint:var(--accent);background:color-mix(in srgb,var(--tint) 14%,var(--surface))}
+.rv-risk>h3{color:var(--ink)}
+.rv-risk.tb0{--tint:var(--b0)} .rv-risk.tb1{--tint:var(--b1)} .rv-risk.tb2{--tint:var(--b2)} .rv-risk.tb3{--tint:var(--b3)} .rv-risk.tb4{--tint:var(--b4)}
+.rv-risk-in{display:grid;gap:10px;justify-items:center;align-items:center}
+.rv-gauge{width:min(230px,82%)}
+.rv-gauge svg{display:block;width:100%;height:auto;overflow:visible}
+.rv-risk-t{display:grid;gap:8px;justify-items:center;text-align:center}
+.rv-big{margin:0;font-size:clamp(2.8rem,12vw,3.8rem);font-weight:800;line-height:1;color:var(--ink);letter-spacing:-.01em}
+.rv-pill{margin:0;display:inline-block;padding:5px 16px;border-radius:999px;font-weight:800;font-size:1rem;line-height:1.5;background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.rv-pill.b0{background:var(--b0);color:var(--on-b0);border-color:transparent}
+.rv-pill.b1{background:var(--b1);color:var(--on-b1);border-color:transparent}
+.rv-pill.b2{background:var(--b2);color:var(--on-b2);border-color:transparent}
+.rv-pill.b3{background:var(--b3);color:var(--on-b3);border-color:transparent}
+.rv-pill.b4{background:var(--b4);color:var(--on-b4);border-color:transparent}
+.rv-risk .legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;margin:0}
+.rv-risk .legend li{font-size:.84rem;padding:6px 3px}
+.rv-risk .legend li i{height:7px}
+@media (min-width:560px){
+  .rv-risk-in{grid-template-columns:260px minmax(0,1fr);justify-items:stretch;gap:20px}
+  .rv-risk-t{justify-items:start;text-align:start}
+}
+
+/* Basics */
+.rv-facts{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rv-fact{margin:0;display:grid;gap:2px;align-content:start;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line-2);min-width:0}
+.rv-fact dt{font-size:.9rem;font-weight:600;color:var(--muted);line-height:1.5}
+.rv-fact dd{margin:0;font-size:1.05rem;font-weight:800;line-height:1.5;overflow-wrap:anywhere}
+
+/* Measurements */
+.rv-meas{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.rv-meas li{display:grid;gap:6px;align-content:start;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line-2);min-width:0}
+.rv-mn{font-size:.95rem;font-weight:700;color:var(--muted);line-height:1.45}
+.rv-mv{font-size:1.3rem;font-weight:800;line-height:1.3;direction:ltr;unicode-bidi:isolate;justify-self:start}
+.rv-chip{justify-self:start;display:inline-flex;align-items:center;gap:6px;max-width:100%;border-radius:999px;padding:3px 11px;font-size:.9rem;font-weight:700;line-height:1.5;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.rv-chip i{font-style:normal;font-weight:800;flex:none}
+.rv-chip.l0{background:color-mix(in srgb,var(--good) 20%,var(--surface));border-color:color-mix(in srgb,var(--good) 55%,var(--surface))}
+.rv-chip.l0 i{color:var(--good)}
+.rv-chip.l1{background:var(--warn-bg);border-color:color-mix(in srgb,var(--warn-ink) 40%,var(--warn-bg))}
+.rv-chip.l1 i{color:var(--warn-ink)}
+.rv-chip.l2{background:color-mix(in srgb,var(--s2) 22%,var(--surface));border-color:color-mix(in srgb,var(--s2) 60%,var(--surface))}
+.rv-chip.l2 i{color:var(--s2)}
+.rv-chip.l3{background:color-mix(in srgb,var(--bad) 20%,var(--surface));border-color:color-mix(in srgb,var(--bad) 60%,var(--surface))}
+.rv-chip.l3 i{color:var(--bad)}
+.rv-chip.l4 i{color:var(--muted)}
+
+/* Risk factors */
+.rv-tags{display:flex;flex-wrap:wrap;gap:8px}
+.rv-tags li{display:inline-block;max-width:100%;padding:6px 13px;border-radius:999px;font-weight:700;font-size:.97rem;line-height:1.5;background:color-mix(in srgb,var(--tint) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--tint) 45%,var(--line));color:var(--ink)}
+
+/* Treatment plan */
+.rv-plan{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);min-width:0}
+@media (min-width:620px){.rv-plan{grid-template-columns:repeat(2,minmax(0,1fr))}.rv-plan>.rv-wb{grid-column:1 / -1}}
+.rv-blk{display:grid;gap:6px;align-content:start;min-width:0;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line-2);border-inline-start:4px solid var(--accent)}
+.rv-blk h4{margin:0;font-size:1.02rem;font-weight:800;line-height:1.4;color:var(--accent)}
+.rv-blk p{margin:0;font-weight:600;line-height:1.7}
+.rv-blk ul{gap:4px}
+.rv-blk li{font-weight:600;line-height:1.65}
+.rv-blk.rv-alert{border-inline-start-color:var(--bad)}
+.rv-blk.rv-alert h4{color:var(--bad)}
+.rv-blk.rv-drug{border-inline-start-color:var(--t-blue)}
+.rv-blk.rv-drug h4{color:var(--t-blue)}
+.rv-wb{min-width:0}
+/* The diabetes and glucose blocks from the result panel, restyled for the sheet */
+.rv .kvb{box-shadow:none;background:var(--surface);border:1px solid var(--line-2);border-radius:14px;padding:12px 14px;gap:6px}
+.rv .kvb h3{font-size:1.02rem;font-weight:800;color:var(--ink)}
+.rv .kvb p,.rv .kvb li{font-weight:600;line-height:1.7}
+.rv .kvb ul{gap:6px}
+.rv .urgent{box-shadow:none}
+
+/* Follow-up and lifestyle */
+.rv-next{display:grid;gap:4px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line-2);line-height:1.7}
+.rv-next span{font-size:.92rem;font-weight:700;color:var(--muted)}
+.rv-next b{font-size:1.05rem;font-weight:800;line-height:1.6;overflow-wrap:anywhere}
+.rv-alertline{margin:0;font-weight:800;color:var(--bad);font-size:1.05rem}
+.rv-life{display:grid;gap:10px;list-style:none;counter-reset:lf;margin:0;padding:0}
+.rv-life li{counter-increment:lf;position:relative;padding-inline-start:42px;font-weight:600;line-height:1.7;min-width:0}
+.rv-life li::before{content:counter(lf);position:absolute;inset-inline-start:0;top:2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--tint) 18%,var(--surface));color:var(--ink);font-weight:800;font-size:.92rem;line-height:1}
+
+/* Daily report */
+.rv-total{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 20px;border-radius:20px;background:color-mix(in srgb,var(--t-teal) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--t-teal) 34%,var(--line));border-inline-start:5px solid var(--t-teal);box-shadow:var(--shadow)}
+.rv-total p{margin:0;font-size:1.1rem;font-weight:800;line-height:1.4}
+.rv-total b{font-size:clamp(2.6rem,11vw,3.4rem);font-weight:800;line-height:1;color:var(--t-teal)}
+.rv-rows{display:grid;gap:12px;list-style:none;margin:0;padding:0}
+.rv-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:700;font-size:1rem;line-height:1.5}
+.rv-row span{min-width:0;overflow-wrap:anywhere}
+.rv-row b{flex:none;font-size:1.25rem;font-weight:800;color:var(--tint)}
+.rv-bar{height:8px;margin-top:5px;border-radius:99px;background:color-mix(in srgb,var(--tint) 14%,var(--surface));overflow:hidden}
+.rv-bar i{display:block;height:100%;border-radius:99px;background:var(--tint)}
+.rv-d0{--tint:var(--t-teal)} .rv-d1{--tint:var(--t-blue)} .rv-d2{--tint:var(--t-green)}
+.rv-d3{--tint:var(--t-amber)} .rv-d4{--tint:var(--t-plum)} .rv-d5{--tint:var(--t-rose)}
+.rv-empty{justify-items:center;text-align:center;padding:30px 18px}
+.rv-empty p{margin:0;font-size:1.12rem;font-weight:700;line-height:1.7}
+
+/* Footer */
+.rv-foot{display:grid;gap:4px;justify-items:center;text-align:center;padding:16px 8px 0;margin-top:4px;border-top:1px solid var(--line);color:var(--muted);font-size:.93rem;line-height:1.7}
+.rv-foot p{margin:0}
+.rv-foot b{color:var(--ink);font-weight:800}
+@media print{.rv{display:none !important}}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important;animation:none !important;scroll-behavior:auto !important} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="brand">
+      <span class="logo">
+        <img src="data:image/jpeg;base64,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" alt="شعار وحدة طب الأسرة بعزب القصر" width="360" height="360" decoding="async">
+      </span>
+      <div>
+        <p class="kicker">مبادرة قلبك أمانة</p>
+        <h1>حاسبة خطورة أمراض القلب والأوعية</h1>
+      </div>
+    </div>
+    <p class="credit">تصميم وإنتاج وحدة طب الأسرة بعزب القصر</p>
+    <p class="lead">ادخل بيانات المريض خطوة خطوة، والنتيجة بتظهر لما الخانات الأساسية تكتمل.</p>
+    <div class="progress" aria-hidden="false">
+      <div class="ptrack"><div class="pbar" id="pbar"></div></div>
+      <p class="progtxt"><span id="ptxt">لسه ما بدأتش</span></p>
+    </div>
+    <div class="exrow">
+      <button class="linkbtn" id="exBtn" type="button">جرّب مثال</button>
+      <span class="exnote" id="exNote" hidden>دي بيانات مثال للتجربة، مش مريض حقيقي.</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <form class="steps" id="form" novalidate onsubmit="return false">
+
+      <section class="card step" id="st1" aria-labelledby="h-st1">
+        <div class="stephead">
+          <div class="sh"><span class="num" data-num="1">1</span><h2 id="h-st1">بيانات المريض</h2></div>
+          <button class="linkbtn" id="resetBtn" type="button">مريض جديد</button>
+        </div>
+        <fieldset>
+          <legend>الجنس</legend>
+          <div class="seg" role="group" aria-label="الجنس">
+            <button type="button" data-key="sex" data-val="m" aria-pressed="false">رجل</button>
+            <button type="button" data-key="sex" data-val="f" aria-pressed="false">سيدة</button>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="age">السن</label>
+          <div class="inp"><input id="age" data-in="age" inputmode="numeric" autocomplete="off" placeholder="مثلا 55"><span class="unit">سنة</span></div>
+          <p class="ferr" id="e-age" hidden></p>
+          <p class="fhint">الجدول بيغطي من 40 لـ 74 سنة.</p>
+        </div>
+        <fieldset>
+          <legend>هل بيدخن؟</legend>
+          <div class="seg" role="group" aria-label="التدخين">
+            <button type="button" data-key="smoker" data-val="true" aria-pressed="false">نعم</button>
+            <button type="button" data-key="smoker" data-val="false" aria-pressed="false">لا</button>
+          </div>
+          <p class="fhint">يشمل السجاير والتبغ المسخّن.</p>
+        </fieldset>
+        <fieldset>
+          <legend>هل عنده سكر؟</legend>
+          <div class="seg" role="group" aria-label="السكر">
+            <button type="button" data-key="dm" data-val="true" aria-pressed="false">نعم</button>
+            <button type="button" data-key="dm" data-val="false" aria-pressed="false">لا</button>
+          </div>
+        </fieldset>
+        <div class="hidden-box" id="dmBox" hidden>
+          <div class="field">
+            <label for="hba1c">السكر التراكمي (HbA1c) <span class="optional">اختياري</span></label>
+            <div class="inp"><input id="hba1c" data-in="hba1c" inputmode="decimal" autocomplete="off" placeholder="مثلا 7.2"><span class="unit">%</span></div>
+            <p class="ferr" id="e-hba1c" hidden></p>
+            <p class="fhint">الهدف في الدليل: أقل من 7%.</p>
+          </div>
+          <p class="fhint">السكر الواطي مش موجود في الدليل، فمش داخل في الحساب.</p>
+        </div>
+      </section>
+
+      <section class="card step" id="st2" aria-labelledby="h-st2">
+        <div class="stephead">
+          <div class="sh"><span class="num" data-num="2">2</span><h2 id="h-st2">ضغط الدم</h2></div>
+          <span class="fhint">ملليمتر زئبق</span>
+        </div>
+        <div class="pair">
+          <div class="field">
+            <label for="sbp">الرقم الكبير (الانقباضي)</label>
+            <div class="inp"><input id="sbp" data-in="sbp" inputmode="numeric" autocomplete="off" placeholder="مثلا 150"><span class="unit">mmHg</span></div>
+            <p class="ferr" id="e-sbp" hidden></p>
+          </div>
+          <div class="field">
+            <label for="dbp">الرقم الصغير (الانبساطي)</label>
+            <div class="inp"><input id="dbp" data-in="dbp" inputmode="numeric" autocomplete="off" placeholder="مثلا 90"><span class="unit">mmHg</span></div>
+            <p class="ferr" id="e-dbp" hidden></p>
+          </div>
+        </div>
+        <div class="glubox">
+          <div class="field">
+            <label for="glu">سكر الدم <span class="optional">اختياري</span></label>
+            <div class="inp"><input id="glu" data-in="glu" inputmode="numeric" autocomplete="off" placeholder="مثلا 110"><span class="unit">مجم/دل</span></div>
+            <p class="ferr" id="e-glu" hidden></p>
+          </div>
+          <div class="field">
+            <span class="flabel" id="gluKindL">نوع القياس</span>
+            <div class="seg small" role="group" aria-labelledby="gluKindL">
+              <button type="button" data-key="gluKind" data-val="fast" aria-pressed="false">صايم</button>
+              <button type="button" data-key="gluKind" data-val="rand" aria-pressed="false">عشوائي</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card step" id="st3" aria-labelledby="h-st3">
+        <div class="stephead">
+          <div class="sh"><span class="num" data-num="3">3</span><h2 id="h-st3">التحاليل أو الوزن</h2></div>
+          <span class="badge nb" id="chartBadge">الجدول: لسه ما اتحددش</span>
+        </div>
+
+        <fieldset>
+          <legend>معاك تحليل كوليسترول؟</legend>
+          <div class="seg" role="group" aria-label="وجود تحليل الكوليسترول">
+            <button type="button" data-key="hasLab" data-val="true" aria-pressed="false">نعم، معايا التحليل</button>
+            <button type="button" data-key="hasLab" data-val="false" aria-pressed="false">لا، مفيش تحليل</button>
+          </div>
+          <p class="fhint">لو مفيش تحليل، مش لازم تعمله: هنحسب بالطول والوزن.</p>
+        </fieldset>
+
+        <div class="hidden-box" id="labBox" hidden>
+          <fieldset>
+            <legend>وحدة الكوليسترول</legend>
+            <div class="seg small" role="group" aria-label="وحدة الكوليسترول">
+              <button type="button" data-key="cholUnit" data-val="mmol" aria-pressed="false">مول/لتر</button>
+              <button type="button" data-key="cholUnit" data-val="mgdl" aria-pressed="false">مجم/ديسيلتر</button>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="chol">الكوليسترول الكلي</label>
+            <div class="inp"><input id="chol" data-in="chol" inputmode="decimal" autocomplete="off" placeholder="مثلا 6"><span class="unit" id="cholUnit">مول/لتر</span></div>
+            <p class="ferr" id="e-chol" hidden></p>
+            <p class="conv" id="convHint"></p>
+          </div>
+          <div class="field">
+            <label for="ldl">الكوليسترول الضار LDL <span class="optional">اختياري</span></label>
+            <div class="inp"><input id="ldl" data-in="ldl" inputmode="numeric" autocomplete="off" placeholder="مثلا 160"><span class="unit">mg/dl</span></div>
+            <p class="ferr" id="e-ldl" hidden></p>
+            <p class="fhint">لو 190 أو أكتر، الحساب بيعتبره عالي جدًا.</p>
+          </div>
+        </div>
+
+        <div class="hidden-box" id="bmiBox" hidden>
+          <div class="pair">
+            <div class="field">
+              <label for="height">الطول</label>
+              <div class="inp"><input id="height" data-in="height" inputmode="numeric" autocomplete="off" placeholder="مثلا 170"><span class="unit">سم</span></div>
+              <p class="ferr" id="e-height" hidden></p>
+            </div>
+            <div class="field">
+              <label for="weight">الوزن</label>
+              <div class="inp"><input id="weight" data-in="weight" inputmode="decimal" autocomplete="off" placeholder="مثلا 90"><span class="unit">كجم</span></div>
+              <p class="ferr" id="e-weight" hidden></p>
+            </div>
+          </div>
+          <div class="bmichip" id="bmiChip" aria-live="polite"><span class="mut">هيتحسب مؤشر الكتلة لما تكتب الطول والوزن.</span></div>
+          <button class="linkish" id="bmiLink" type="button" aria-expanded="false">عندي مؤشر كتلة الجسم (BMI) جاهز</button>
+          <div class="field" id="bmiDirectBox" hidden>
+            <label for="bmi">مؤشر كتلة الجسم (BMI)</label>
+            <div class="inp"><input id="bmi" data-in="bmi" inputmode="decimal" autocomplete="off" placeholder="مثلا 31"><span class="unit">kg/m²</span></div>
+            <p class="ferr" id="e-bmi" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card step" id="st4" aria-labelledby="h-st4">
+        <div class="stephead">
+          <div class="sh"><span class="num" data-num="4">4</span><h2 id="h-st4">حالات خاصة</h2></div>
+          <span class="optional">اختياري</span>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" data-check="ascvd"><span class="ct">مرض مؤكد في القلب أو الشرايين<small>ذبحة، جلطة قلب، سكتة دماغية أو مؤقتة، أو تصلب شرايين الساقين. الخطورة بتتعامل على إنها أكتر من 20%.</small></span></label>
+          <label class="check"><input type="checkbox" data-check="ckd"><span class="ct">مرض كلوي مزمن<small>الخطورة بتتعامل على إنها أكتر من 20%.</small></span></label>
+          <label class="check"><input type="checkbox" data-check="dmTod"><span class="ct">سكر مع تلف في الأعضاء<small>تلف في الكلى أو العين أو الأعصاب أو الأوعية.</small></span></label>
+          <label class="check"><input type="checkbox" data-check="intol"><span class="ct">مش بيتحمل الستاتين</span></label>
+          <label class="check"><input type="checkbox" data-check="htn"><span class="ct">عنده ضغط عالي معروف / بياخد علاج ضغط</span></label>
+        </div>
+        <div class="hidden-box" id="drugBox" hidden>
+          <div class="field">
+            <label for="drugName">اسم العلاج <span class="optional">اختياري</span></label>
+            <div class="inp"><input id="drugName" data-in="drugName" maxlength="60" autocomplete="off" placeholder="مثال: ميتفورمين، أملوديبين"></div>
+            <p class="fhint">بيظهر في الدفتر والنسخ بس. مش بيتحفظ على الجهاز.</p>
+          </div>
+        </div>
+      </section>
+
+      <details class="rfbox no-print" id="regBox">
+        <summary>بيانات السجل <span class="optional">اختياري</span> <span class="rfcount" id="regCount"></span></summary>
+        <div class="rfbody">
+          <p class="fhint">دي خانات الدفتر بس. مش لازم تتملى عشان النتيجة تظهر.</p>
+          <fieldset>
+            <legend>نوع الزيارة</legend>
+            <div class="seg" role="group" aria-label="نوع الزيارة">
+              <button type="button" data-key="visitType" data-val="new" aria-pressed="false">جديد</button>
+              <button type="button" data-key="visitType" data-val="fu" aria-pressed="false">متردد (متابعة)</button>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="visitDate">تاريخ الزيارة</label>
+            <div class="inp"><input id="visitDate" type="date" data-in="visitDate"></div>
+            <p class="fhint">لو مكتبتهوش، بياخد تاريخ النهارده على الجهاز.</p>
+          </div>
+          <fieldset>
+            <legend>السكر</legend>
+            <div class="seg" role="group" aria-label="السكر: جديد أو معروف">
+              <button type="button" data-key="dmKind" data-val="new" aria-pressed="false">جديد اكتشاف اليوم</button>
+              <button type="button" data-key="dmKind" data-val="known" aria-pressed="false">معروف من قبل</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>الضغط</legend>
+            <div class="seg" role="group" aria-label="الضغط: جديد أو معروف">
+              <button type="button" data-key="htnKind" data-val="new" aria-pressed="false">جديد اكتشاف اليوم</button>
+              <button type="button" data-key="htnKind" data-val="known" aria-pressed="false">معروف من قبل</button>
+            </div>
+            <p class="fhint">"معروف من قبل" بيعمل نفس تأثير خانة "عنده ضغط عالي معروف" تحت.</p>
+          </fieldset>
+        </div>
+      </details>
+
+      <details class="rfbox no-print" id="rfBox">
+        <summary>عوامل الخطر <span class="optional">اختياري</span> <span class="rfcount" id="rfCount"></span></summary>
+        <div class="rfbody">
+          <p class="fhint">اختيارها بتسرّع الإدخال بس. المدخن والسكر والضغط بيتزامنوا مع الخانات اللي فوق. السمنة بتتحسب لوحدها لما مؤشر الكتلة يزيد عن 30. أي حاجة مش متعلّمة هنا معناها إنها مش متسجلة، مش إنها مش موجودة.</p>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" data-check="smoker"><span>مدخن</span></label>
+            <label class="chip"><input type="checkbox" data-check="sedentary"><span>قلة حركة</span></label>
+            <label class="chip"><input type="checkbox" data-check="famHx"><span>تاريخ عائلي لمرض قلب مبكر</span></label>
+            <label class="chip"><input type="checkbox" data-check="dyslip"><span>دهون عالية / كوليسترول عالي معروف</span></label>
+            <label class="chip"><input type="checkbox" data-check="htn"><span>ضغط عالي معروف</span></label>
+            <label class="chip"><input type="checkbox" data-check="dm"><span>سكر</span></label>
+          </div>
+          <p class="fhint">التاريخ العائلي: قريب من الدرجة الأولى (أب، أم، أخ، أخت، ابن، بنت) اتعمله مرض قلب أو شرايين مبكر: الراجل قبل 50 سنة، والست قبل 60 سنة.</p>
+        </div>
+      </details>
+
+    </form>
+
+    <aside class="side" aria-label="النتيجة">
+      <div class="result" id="result"></div>
+    </aside>
+  </div>
+
+  <details class="tally no-print" id="tally">
+    <summary>عداد اليوم <span class="optional">أرقام بس</span> <span class="rfcount" id="ttCount"></span></summary>
+    <div class="rfbody">
+      <p class="fhint">أرقام بس: مفيش أسماء ولا أرقام ملفات ولا تليفونات. العداد بيتمسح لوحده أول يوم جديد.</p>
+      <p class="fhint" id="ttWarn" hidden></p>
+      <div class="tbtns">
+        <button class="btn primary" id="ttAdd" type="button">سجّل الحالة في العداد</button>
+        <button class="btn ghost" id="ttUndo" type="button">تراجع</button>
+        <button class="btn ghost" id="ttReset" type="button">تصفير</button>
+        <button class="btn ghost" id="ttCopy" type="button">نسخ ملخص العداد</button>
+        <button class="btn ghost" id="ttView" type="button" aria-haspopup="dialog">عرض التقرير اليومي</button>
+      </div>
+      <p class="copymsg" id="ttMsg" role="status"></p>
+      <textarea id="ttBox" class="copybox no-print" readonly hidden></textarea>
+      <div class="tgrid" id="ttGrid"></div>
+    </div>
+  </details>
+
+  <p class="foot"><b>بيانات المريض ما بتتحفظش ولا بتتبعت.</b> كل الحسابات بتتم على جهازك وبس. عداد اليوم بيحفظ أرقام بس على جهازك، ومن غير أي بيانات مريض.</p>
+</main>
+
+<nav class="bar" id="bar" aria-label="ملخص النتيجة">
+  <div class="bnum" id="bnum">—</div>
+  <div class="btxt"><b id="btxt">ابدأ بالجنس والسن</b><span id="bsub"></span></div>
+  <a class="bgo" id="bgo" href="#result" aria-disabled="true">شوف النتيجة</a>
+</nav>
+
+<div class="rv" id="rv" role="dialog" aria-modal="true" aria-labelledby="rvTitle" hidden>
+  <div class="rv-top"><p class="rv-top-t" id="rvTitle"></p><button class="rv-close" id="rvClose" type="button">إغلاق</button></div>
+  <div class="rv-scroll" id="rvScroll"><div id="rvBody"></div></div>
+</div>
+<script>
+(function(){
+'use strict';
+var CH = {"lab":{"nodm":{"70-74":{"M_NS":[[37,40,43,46,50],[31,33,36,40,43],[26,28,31,34,37],[21,23,26,28,31],[18,19,21,24,26]],"M_S":[[45,48,52,56,60],[38,41,45,48,52],[32,35,38,42,45],[27,29,32,35,39],[22,24,27,30,33]],"W_NS":[[29,31,32,33,34],[26,27,28,29,30],[22,23,24,25,26],[19,20,21,22,23],[16,17,18,19,20]],"W_S":[[39,40,41,43,45],[34,35,36,38,39],[30,31,32,33,35],[26,27,28,29,30],[22,23,24,25,26]]},"65-69":{"M_NS":[[29,32,35,38,42],[24,26,29,32,35],[19,21,24,26,29],[16,17,19,22,24],[13,14,16,18,20]],"M_S":[[38,41,45,49,54],[31,35,38,42,46],[26,29,32,35,39],[21,23,26,29,32],[17,19,21,24,27]],"W_NS":[[23,25,26,27,29],[20,21,22,23,24],[17,18,19,20,21],[14,15,16,17,18],[12,13,13,14,15]],"W_S":[[33,35,36,38,40],[29,30,31,33,35],[24,26,27,28,30],[21,22,23,24,26],[18,19,20,21,22]]},"60-64":{"M_NS":[[23,25,28,31,35],[18,20,23,25,29],[14,16,18,20,23],[11,13,14,16,19],[9,10,11,13,15]],"M_S":[[32,35,39,43,48],[26,29,32,36,40],[21,23,26,29,33],[16,19,21,24,27],[13,15,17,19,22]],"W_NS":[[19,20,21,22,23],[15,16,17,18,20],[13,14,14,15,16],[11,11,12,13,14],[9,9,10,11,11]],"W_S":[[28,30,32,34,36],[24,25,27,29,30],[20,21,23,24,26],[17,18,19,20,22],[14,15,16,17,18]]},"55-59":{"M_NS":[[18,20,22,25,29],[14,16,18,20,23],[11,12,14,16,18],[8,9,11,12,14],[6,7,8,10,11]],"M_S":[[27,30,34,38,42],[21,24,27,30,35],[16,19,21,24,28],[13,15,17,19,22],[10,11,13,15,18]],"W_NS":[[15,16,17,18,19],[12,13,14,15,16],[10,10,11,12,13],[8,8,9,10,11],[6,7,7,8,9]],"W_S":[[24,26,28,30,32],[20,21,23,25,27],[16,18,19,20,22],[13,14,16,17,18],[11,12,13,14,15]]},"50-54":{"M_NS":[[14,16,18,20,23],[10,12,14,16,18],[8,9,10,12,14],[6,7,8,9,11],[4,5,6,7,8]],"M_S":[[22,25,29,33,37],[17,19,22,26,30],[13,15,17,20,24],[10,11,13,16,18],[7,9,10,12,14]],"W_NS":[[11,12,13,14,16],[9,10,11,12,13],[7,8,9,9,10],[6,6,7,7,8],[5,5,5,6,7]],"W_S":[[20,22,24,26,28],[17,18,19,21,23],[13,14,16,17,19],[11,12,13,14,15],[9,9,10,11,13]]},"45-49":{"M_NS":[[11,12,14,16,19],[8,9,10,12,14],[6,7,8,9,11],[4,5,6,7,8],[3,4,4,5,6]],"M_S":[[19,21,24,28,33],[14,16,18,22,25],[10,12,14,17,20],[8,9,11,13,15],[6,7,8,10,12]],"W_NS":[[9,10,11,12,13],[7,8,8,9,10],[5,6,7,7,8],[4,5,5,6,6],[3,4,4,4,5]],"W_S":[[17,19,21,23,25],[14,15,16,18,20],[11,12,13,15,16],[9,9,10,12,13],[7,7,8,9,10]]},"40-44":{"M_NS":[[8,9,11,13,15],[6,7,8,9,11],[4,5,6,7,8],[3,4,4,5,6],[2,3,3,4,5]],"M_S":[[15,18,20,24,28],[11,13,15,18,22],[8,9,11,14,16],[6,7,8,10,12],[4,5,6,8,9]],"W_NS":[[7,8,8,9,10],[5,6,6,7,8],[4,4,5,6,6],[3,3,4,4,5],[2,3,3,3,4]],"W_S":[[15,16,18,20,22],[11,13,14,16,17],[9,10,11,12,14],[7,8,9,10,11],[5,6,7,8,9]]}},"dm":{"70-74":{"M_NS":[[47,51,55,59,63],[40,44,48,52,56],[34,37,41,44,48],[29,31,35,38,42],[24,26,29,32,35]],"M_S":[[57,61,65,69,73],[49,53,57,61,66],[42,46,50,54,58],[36,39,43,47,51],[30,33,36,40,44]],"W_NS":[[41,42,44,45,47],[36,37,39,40,42],[31,33,34,35,37],[27,28,30,31,32],[24,25,26,27,28]],"W_S":[[52,54,55,57,59],[46,48,50,51,53],[41,42,44,46,47],[36,37,39,40,42],[31,33,34,35,37]]},"65-69":{"M_NS":[[40,44,48,52,57],[34,37,40,45,49],[28,31,34,37,41],[23,25,28,31,35],[18,21,23,26,29]],"M_S":[[51,56,60,65,70],[43,48,52,56,61],[36,40,44,48,53],[30,33,37,41,46],[25,28,31,34,38]],"W_NS":[[35,36,38,40,42],[30,31,33,35,36],[26,27,28,30,31],[22,23,24,26,27],[19,20,21,22,23]],"W_S":[[48,50,52,54,56],[42,43,45,48,50],[36,38,40,42,44],[31,33,34,36,38],[27,28,30,31,33]]},"60-64":{"M_NS":[[34,38,42,46,51],[28,31,34,38,42],[22,25,28,31,35],[18,20,22,25,29],[14,16,18,21,23]],"M_S":[[46,51,55,61,66],[38,42,47,52,57],[31,35,39,43,48],[25,28,32,36,41],[20,23,26,30,34]],"W_NS":[[29,31,33,35,37],[25,26,28,30,31],[21,22,23,25,27],[17,18,20,21,23],[14,15,16,18,19]],"W_S":[[43,46,48,51,53],[37,39,42,44,47],[32,34,36,38,40],[27,29,30,32,35],[23,24,26,28,30]]},"55-59":{"M_NS":[[29,32,36,40,45],[23,25,29,32,37],[18,20,23,26,30],[14,16,18,21,24],[11,12,14,16,19]],"M_S":[[42,46,51,56,62],[34,38,42,47,53],[27,30,34,39,44],[21,24,27,31,36],[17,19,22,25,29]],"W_NS":[[25,26,28,30,32],[20,22,23,25,27],[17,18,19,21,23],[14,15,16,17,19],[11,12,13,14,15]],"W_S":[[40,42,45,47,51],[33,36,38,41,43],[28,30,32,34,37],[23,25,27,29,31],[19,21,22,24,26]]},"50-54":{"M_NS":[[24,27,30,34,39],[18,21,24,27,31],[14,16,18,21,25],[11,12,14,16,19],[8,9,11,13,15]],"M_S":[[37,42,47,52,58],[29,33,38,43,48],[23,26,30,34,40],[18,20,23,27,32],[13,16,18,21,25]],"W_NS":[[21,22,24,26,28],[17,18,20,21,23],[13,15,16,17,19],[11,12,13,14,15],[9,9,10,11,13]],"W_S":[[36,38,41,44,48],[30,32,35,37,40],[24,26,29,31,34],[20,22,24,26,28],[16,18,19,21,23]]},"45-49":{"M_NS":[[20,23,26,30,34],[15,17,20,23,27],[11,13,15,17,21],[8,10,11,13,16],[6,7,8,10,12]],"M_S":[[33,38,42,48,55],[26,29,33,38,44],[19,22,26,30,36],[15,17,20,24,28],[11,13,15,18,22]],"W_NS":[[17,19,21,23,25],[14,15,16,18,20],[11,12,13,14,16],[8,9,10,11,13],[7,7,8,9,10]],"W_S":[[32,35,38,41,45],[26,29,31,34,38],[21,23,26,28,31],[17,19,21,23,26],[14,15,17,19,21]]},"40-44":{"M_NS":[[17,19,22,25,30],[12,14,16,19,22],[9,10,12,14,17],[6,7,9,10,13],[5,5,6,8,10]],"M_S":[[30,34,39,44,51],[22,26,30,35,41],[16,19,22,27,32],[12,14,17,20,25],[9,10,13,15,19]],"W_NS":[[15,16,18,19,21],[11,12,14,15,17],[9,10,11,12,13],[7,7,8,9,10],[5,6,6,7,8]],"W_S":[[29,32,35,39,42],[23,26,28,31,35],[18,20,23,25,28],[14,16,18,20,23],[11,13,14,16,19]]}}},"nl":{"70-74":{"M_NS":[[40,42,44,47,50],[33,35,38,40,42],[28,30,32,34,36],[23,25,26,28,30],[19,20,22,23,25]],"M_S":[[49,51,54,57,60],[42,44,47,49,52],[35,37,40,42,45],[29,31,33,36,38],[24,26,28,30,32]],"W_NS":[[33,34,35,36,37],[29,29,30,31,32],[25,25,26,27,28],[21,22,23,23,24],[18,19,19,20,21]],"W_S":[[43,44,46,47,48],[38,39,40,41,42],[33,34,35,36,37],[29,30,30,31,32],[25,26,26,27,28]]},"65-69":{"M_NS":[[31,34,36,39,42],[26,28,30,32,35],[21,22,24,27,29],[17,18,20,22,23],[13,15,16,17,19]],"M_S":[[42,45,48,51,55],[35,37,40,43,47],[28,31,33,36,39],[23,25,27,30,32],[19,20,22,24,26]],"W_NS":[[27,28,29,30,31],[23,24,24,25,26],[19,20,21,21,22],[16,17,17,18,19],[13,14,15,15,16]],"W_S":[[38,39,41,42,43],[33,34,35,36,37],[28,29,30,31,32],[24,25,25,26,27],[20,21,22,22,23]]},"60-64":{"M_NS":[[25,27,30,32,36],[19,21,24,26,29],[15,17,19,21,23],[12,13,15,16,18],[9,10,12,13,14]],"M_S":[[35,39,42,46,50],[28,31,34,38,41],[23,25,28,31,34],[18,20,22,25,27],[14,16,18,20,22]],"W_NS":[[22,23,23,24,25],[18,19,19,20,21],[15,15,16,17,17],[12,13,13,14,14],[10,10,11,11,12]],"W_S":[[34,35,36,37,39],[28,29,30,32,33],[23,24,25,27,28],[19,20,21,22,23],[16,17,18,18,19]]},"55-59":{"M_NS":[[19,21,24,27,30],[15,16,18,21,23],[11,13,14,16,18],[9,10,11,12,14],[6,7,8,9,11]],"M_S":[[30,33,37,41,45],[23,26,29,33,37],[18,20,23,26,29],[14,16,18,20,23],[11,12,14,16,18]],"W_NS":[[18,18,19,20,21],[14,15,15,16,17],[11,12,12,13,14],[9,9,10,10,11],[7,8,8,8,9]],"W_S":[[29,31,32,33,35],[24,25,26,28,29],[20,21,22,23,24],[16,17,18,18,19],[13,13,14,15,16]]},"50-54":{"M_NS":[[15,17,19,22,25],[11,13,14,16,19],[8,9,11,12,14],[6,7,8,9,11],[4,5,6,7,8]],"M_S":[[25,28,32,36,41],[19,22,25,28,32],[14,16,19,22,25],[11,12,14,17,19],[8,9,11,13,15]],"W_NS":[[14,15,15,16,17],[11,12,12,13,13],[9,9,10,10,11],[7,7,7,8,8],[5,6,6,6,7]],"W_S":[[26,27,28,29,31],[20,21,23,24,25],[16,17,18,19,20],[13,14,14,15,16],[10,11,11,12,13]]},"45-49":{"M_NS":[[11,13,15,17,20],[8,10,11,13,15],[6,7,8,9,11],[4,5,6,7,8],[3,4,4,5,6]],"M_S":[[21,24,27,32,37],[15,18,21,24,28],[11,13,15,18,21],[8,10,11,14,16],[6,7,8,10,12]],"W_NS":[[11,12,12,13,14],[9,9,10,10,11],[7,7,7,8,8],[5,5,6,6,6],[4,4,4,5,5]],"W_S":[[22,23,25,26,28],[17,18,19,21,22],[13,14,15,16,17],[10,11,12,13,14],[8,9,9,10,11]]},"40-44":{"M_NS":[[9,10,12,14,17],[6,7,8,10,12],[4,5,6,7,9],[3,4,4,5,6],[2,3,3,4,4]],"M_S":[[17,20,24,28,33],[12,15,17,21,25],[9,11,13,15,18],[6,8,9,11,13],[4,5,7,8,10]],"W_NS":[[9,9,10,11,11],[7,7,7,8,8],[5,5,6,6,6],[4,4,4,5,5],[3,3,3,3,4]],"W_S":[[19,20,22,23,24],[15,16,17,18,19],[11,12,13,14,15],[8,9,10,10,11],[6,7,7,8,9]]}}};
+var PRESET = null;
+
+var EX = {sex:'m', age:'55', smoker:true, dm:false, hba1c:'', sbp:'150', dbp:'90', hasLab:true, cholUnit:'mmol', chol:'6', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, sedentary:false, famHx:false, dyslip:false};
+var BLANK = {sex:null, age:'', smoker:null, dm:null, hba1c:'', sbp:'', dbp:'', glu:'', gluKind:null, hasLab:null, cholUnit:null, chol:'', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, sedentary:false, famHx:false, dyslip:false, visitType:null, visitDate:'', dmKind:null, htnKind:null, drugName:''};
+/* Daily tally state (counters only). TT.c = counts by key, TT.h = history of keys for undo, TT.d = day. */
+var TT = null, TT_MEM = false, ADDED_SIG = null;
+
+var S = clone(BLANK);
+var isExample = false, bmiOpen = false, LAST = null;
+if (PRESET){ S = merge(BLANK, PRESET); bmiOpen = !!S.bmi; }
+
+var BANDS = ['أقل من 5%', 'من 5% لأقل من 10%', 'من 10% لأقل من 20%', 'من 20% لأقل من 30%', '30% أو أكتر'];
+var LEG = ['أقل من 5%', '5 لأقل من 10', '10 لأقل من 20', '20 لأقل من 30', '30 أو أكتر'];
+var FOLLOW = {
+  lt5: 'كل 12 شهر.',
+  m5: 'كل 3 شهور، وبعد كده كل 6 لـ 9 شهور.',
+  m10: 'كل 3 لـ 6 شهور.',
+  gt20: 'كل 3 شهور. ولو مفيش انخفاض في الخطورة بعد 6 شهور، حوّل المريض للمستوى الأعلى.'
+};
+var DOSE_HIGH = 'أتورفاستاتين 40 لـ 80 مج، أو روزوفاستاتين 20 لـ 40 مج. (بيخفض الـ LDL أكتر من 50%)';
+var DOSE_MOD = 'أتورفاستاتين 20 مج، أو روزوفاستاتين 5 لـ 10 مج. (بيخفض الـ LDL من 30% لـ 50%)';
+var MSG = {
+  age: 'السن لازم يكون رقم صحيح من 1 لـ 120.',
+  sbp: 'الرقم الكبير لازم يكون بين 60 و300.',
+  dbp: 'الرقم الصغير لازم يكون بين 30 و200.',
+  pair: 'الرقم الصغير لازم يكون أقل من الكبير. راجع الأرقام.',
+  cholM: 'الكوليسترول لازم يكون بين 1 و25 مول/لتر.',
+  cholG: 'الكوليسترول لازم يكون بين 40 و800 مجم/ديسيلتر.',
+  ldl: 'الـ LDL لازم يكون بين 20 و400 مجم/ديسيلتر.',
+  height: 'الطول لازم يكون بين 100 و230 سم.',
+  weight: 'الوزن لازم يكون بين 25 و300 كجم.',
+  bmi: 'المؤشر لازم يكون بين 10 و70.',
+  hba1c: 'السكر التراكمي لازم يكون بين 3 و20%.',
+  glu: 'السكر لازم يكون بين 20 و800 مجم/ديسيلتر.'
+};
+var ERRLBL = {age:'السن', sbp:'الرقم الكبير', dbp:'الرقم الصغير', chol:'الكوليسترول', ldl:'LDL', height:'الطول', weight:'الوزن', bmi:'مؤشر الكتلة', hba1c:'HbA1c', glu:'السكر'};
+var FIELDS = ['age','sbp','dbp','glu','chol','ldl','height','weight','bmi','hba1c'];
+var LIFE_ITEMS = [
+  '<b>اقلع عن التدخين</b> تمامًا، مش بس تقلل الكمية. مفيش حد آمن للتدخين.',
+  '<b>اتحرك:</b> 150 دقيقة نشاط هوائي معتدل في الأسبوع (مثلا 30 دقيقة مشي سريع 5 أيام).',
+  '<b>كُل أحسن:</b> فواكه، خضار، حبوب كاملة، ألبان قليلة الدسم، دواجن، سمك، ومكسرات. قلّل السكريات والدهون والمصنّع والملح.',
+  '<b>وزن صحي:</b> مؤشر كتلة طبيعي.'
+];
+var OPEN = {};
+
+function $(id){ return document.getElementById(id); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function merge(a, b){ var o = clone(a); for (var k in b) if (Object.prototype.hasOwnProperty.call(b, k)) o[k] = b[k]; return o; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function ul(items){ return '<ul>' + items.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
+
+function norm(v){
+  return String(v == null ? '' : v)
+    .replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); })
+    .replace(/[۰-۹]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); })
+    .replace(/[٫،,]/g, '.')
+    .replace(/\s/g, '');
+}
+function num(v){
+  var t = norm(v);
+  if (t === '') return null;
+  var n = Number(t);
+  return Number.isFinite(n) ? n : NaN;
+}
+/* returns {st:'empty'|'ok'|'bad', v} */
+function field(raw, lo, hi, isInt){
+  var n = num(raw);
+  if (n === null) return {st:'empty', v:null};
+  if (!Number.isFinite(n) || (isInt && !Number.isInteger(n)) || n < lo || n > hi) return {st:'bad', v:null};
+  return {st:'ok', v:n};
+}
+function r1(x){ return Math.round((x + 1e-9) * 10) / 10; }
+function sbpRow(s){ return s >= 180 ? 0 : s >= 160 ? 1 : s >= 140 ? 2 : s >= 120 ? 3 : 4; }
+function cholCol(c){ return c < 4 ? 0 : c < 5 ? 1 : c < 6 ? 2 : c < 7 ? 3 : 4; }
+function bmiCol(b){ return b < 20 ? 0 : b < 25 ? 1 : b < 30 ? 2 : b < 35 ? 3 : 4; }
+function ageKey(a){ var lo = Math.floor((a - 40) / 5) * 5 + 40; return lo + '-' + (lo + 4); }
+function bmiCat(b){ return b < 20 ? {t:'نحافة', c:'var(--info)'} : b < 25 ? {t:'وزن طبيعي', c:'var(--good)'} : b < 30 ? {t:'زيادة وزن', c:'#c76a00'} : {t:'سمنة', c:'var(--bad)'}; }
+
+/* BMI from height and weight first; the direct BMI field is only a fallback */
+function bmiInfo(s){
+  var h = field(s.height, 100, 230, false), w = field(s.weight, 25, 300, false), d = field(s.bmi, 10, 70, false);
+  if (h.st === 'ok' && w.st === 'ok') return {v: w.v / Math.pow(h.v / 100, 2), src:'hw'};
+  if (d.st === 'ok') return {v: d.v, src:'d'};
+  return null;
+}
+
+/* ESC BP categories (f05 p.2). The higher of the two numbers decides the category. Index is used by the result. */
+var BP_CATS = [
+  {t:'مثالي', r:'أقل من 120 و80', a:'ضمن المثالي. كمّل المتابعة.'},
+  {t:'طبيعي', r:'من 120 لـ 129 و/أو من 80 لـ 84', a:'طبيعي. كمّل المتابعة.'},
+  {t:'طبيعي عالي', r:'من 130 لـ 139 و/أو من 85 لـ 89', a:'الدليل بيقول تغيير نمط الحياة، وإعادة القياس كل سنة.'},
+  {t:'درجة 1', r:'من 140 لـ 159 و/أو من 90 لـ 99', a:'أعد التقييم بعد شهر. لو الضغط مش متحكّم فيه، ابدأ العلاج الدوائي.'},
+  {t:'درجة 2', r:'من 160 لـ 179 و/أو من 100 لـ 109', a:'ابدأ العلاج الدوائي.'},
+  {t:'درجة 3 (شديد)', r:'180 أو أكتر و/أو 110 أو أكتر', a:'حوّل المريض فورًا للعلاج العاجل.'}
+];
+function bpCat(sb, db){
+  if (sb >= 180 || db >= 110) return 5;
+  if (sb >= 160 || db >= 100) return 4;
+  if (sb >= 140 || db >= 90) return 3;
+  if (sb >= 130 || db >= 85) return 2;
+  if (sb >= 120 || db >= 80) return 1;
+  return 0;
+}
+
+function compute(s){
+  var o = {errors:{}, missing:[]};
+  function err(k, m){ o.errors[k] = m; }
+  function miss(m){ o.missing.push(m); }
+  var age = field(s.age, 1, 120, true);
+  var sbp = field(s.sbp, 60, 300, true);
+  var dbp = field(s.dbp, 30, 200, true);
+  var glu = field(s.glu, 20, 800, false);
+  if (glu.st === 'bad') err('glu', MSG.glu);
+  /* Urgent BP (f05 p.2: 180 or more, or 110 or more). Shown even when other fields are missing. */
+  var urgent = (sbp.st === 'ok' && sbp.v >= 180) || (dbp.st === 'ok' && dbp.v >= 110);
+  if (age.st === 'bad') err('age', MSG.age); else if (age.st === 'empty') miss('السن');
+  if (sbp.st === 'bad') err('sbp', MSG.sbp); else if (sbp.st === 'empty') miss('الرقم الكبير للضغط');
+  if (dbp.st === 'bad') err('dbp', MSG.dbp); else if (dbp.st === 'empty') miss('الرقم الصغير للضغط');
+  if (sbp.st === 'ok' && dbp.st === 'ok' && dbp.v >= sbp.v) err('dbp', MSG.pair);
+  if (!s.sex) miss('الجنس');
+  if (s.smoker === null) miss('هل بيدخن؟');
+  if (s.dm === null) miss('هل عنده سكر؟');
+  var a1c = null;
+  if (s.dm === true){
+    var hb = field(s.hba1c, 3, 20, false);
+    if (hb.st === 'bad') err('hba1c', MSG.hba1c); else if (hb.st === 'ok') a1c = hb.v;
+  }
+
+  var override = !!(s.ascvd || s.ckd);
+  var ageOK = age.st === 'ok';
+  var inRange = ageOK && age.v >= 40 && age.v <= 74;
+  var needChart = !override && !(ageOK && !inRange);
+
+  var cholM = null, tcMg = null, ldl = null, bmi = null;
+  if (needChart && s.hasLab === null) miss('معاك تحليل كوليسترول؟');
+  if (s.hasLab === true){
+    var unitOK = s.cholUnit === 'mgdl' || s.cholUnit === 'mmol';
+    var c = field(s.chol, s.cholUnit === 'mgdl' ? 40 : 1, s.cholUnit === 'mgdl' ? 800 : 25, false);
+    if (c.st === 'bad' && unitOK) err('chol', s.cholUnit === 'mgdl' ? MSG.cholG : MSG.cholM);
+    else if (c.st === 'bad' || (c.st === 'ok' && !unitOK)){ if (c.st === 'ok') miss('وحدة الكوليسترول (مول/لتر أو مجم/ديسيلتر)'); else err('chol', MSG.cholM); }
+    else if (c.st === 'empty'){ if (needChart) miss('الكوليسترول الكلي'); }
+    else if (s.cholUnit === 'mgdl'){ tcMg = c.v; cholM = c.v / 38.7; }
+    else { cholM = c.v; tcMg = c.v * 38.7; }
+    var l = field(s.ldl, 20, 400, false);
+    if (l.st === 'bad') err('ldl', MSG.ldl); else if (l.st === 'ok') ldl = l.v;
+  } else if (s.hasLab === false){
+    var h = field(s.height, 100, 230, false), w = field(s.weight, 25, 300, false), d = field(s.bmi, 10, 70, false);
+    if (h.st === 'bad') err('height', MSG.height);
+    if (w.st === 'bad') err('weight', MSG.weight);
+    if (d.st === 'bad') err('bmi', MSG.bmi);
+    var bi = bmiInfo(s);
+    if (bi) bmi = bi.v;
+    else if (needChart && !o.errors.height && !o.errors.weight && !o.errors.bmi) miss('الطول والوزن');
+  }
+
+  /* progress counts: 6 basics, plus 2 for the chart when it is needed */
+  var basics = [s.sex, ageOK, s.smoker !== null, s.dm !== null, sbp.st === 'ok', dbp.st === 'ok'].filter(Boolean).length;
+  var chartDone = 0;
+  if (needChart){
+    if (s.hasLab === true) chartDone = (cholM !== null) ? 2 : 1;
+    else if (s.hasLab === false) chartDone = bmi !== null ? 2 : 1;
+    else chartDone = 0;
+  }
+  o.progDone = basics + chartDone;
+  o.progNeed = 6 + (needChart ? 2 : 0);
+  o.chartStep = needChart ? (chartDone === 2) : true;
+  o.basicsOK = basics === 6;
+  o.chartState = s.hasLab === null ? 'none' : s.hasLab ? 'lab' : 'nl';
+  o.bmi = bmi; o.cholM = cholM; o.tcMg = tcMg; o.ldl = ldl;
+  o.dm = s.dm === true; o.dmTod = !!s.dmTod; o.a1c = a1c; o.htn = !!s.htn;
+  o.ageV = ageOK ? age.v : null;
+  o.sbpV = sbp.st === 'ok' ? sbp.v : null; o.dbpV = dbp.st === 'ok' ? dbp.v : null;
+  o.urgent = urgent;
+  o.glu = glu.st === 'ok' ? glu.v : null; o.gluKind = s.gluKind || null;
+  o.dmKind = s.dmKind || null; o.htnKind = s.htnKind || null;
+
+  o.ok = false;
+  if (Object.keys(o.errors).length || o.missing.length) return o;
+
+  var ldlHigh = ldl !== null && ldl >= 190;
+  var tcHigh = tcMg !== null && tcMg > 320;
+  var sb = sbp.v, db = dbp.v, a = age.v;
+  var value = null, chart = null;
+  if (inRange){
+    var sk = (s.sex === 'm' ? 'M' : 'W') + (s.smoker ? '_S' : '_NS');
+    var ak = ageKey(a), row = sbpRow(sb);
+    if (cholM !== null){
+      value = CH.lab[s.dm ? 'dm' : 'nodm'][ak][sk][row][cholCol(cholM)];
+      chart = 'lab';
+    } else if (bmi !== null){
+      value = CH.nl[ak][sk][row][bmiCol(bmi)];
+      chart = 'nl';
+    }
+  }
+  if (inRange && !override && value === null){
+    o.missing.push('الكوليسترول (للجدول المعملي)، أو الطول والوزن (للجدول غير المعملي)');
+    return o;
+  }
+
+  var cat = null, bandIdx = null;
+  if (override){ cat = 'gt20'; bandIdx = 3; }
+  else if (value !== null){
+    cat = value < 5 ? 'lt5' : value < 10 ? 'm5' : value < 20 ? 'm10' : 'gt20';
+    bandIdx = value < 5 ? 0 : value < 10 ? 1 : value < 20 ? 2 : value < 30 ? 3 : 4;
+  }
+
+  var high = cat === 'gt20';
+  var tS = high ? 130 : 140, tD = high ? 80 : 90;
+  var bpAbove = sb >= tS || db >= tD;
+
+  var st = [];
+  if (s.ascvd){
+    st.push({lvl:2, t:'مرض ثابت في القلب أو الشرايين (وقاية ثانوية): ستاتين عالي الشدة.'});
+  } else {
+    if (value !== null && value >= 30) st.push({lvl:2, t:'الخطورة 30% أو أكتر: ستاتين عالي الشدة.'});
+    else if (high) st.push({lvl:1, t:'الخطورة أكتر من 20%: ستاتين متوسط الشدة.'});
+    if (s.dm){
+      if (s.dmTod) st.push({lvl:2, t:'سكر مع تلف في الأعضاء: ستاتين عالي الشدة.'});
+      else st.push({lvl:1, t:'سكر من غير تلف في الأعضاء: ستاتين متوسط الشدة. لو فيه عوامل خطر متعددة تانية، الستاتين بيبقى عالي الشدة، والطبيب يقرر.'});
+    }
+    if (ldlHigh || tcHigh) st.push({lvl:2, t:'LDL 190 مجم/ديسيلتر أو أكتر، أو الكوليسترول الكلي أكتر من 320 مجم/ديسيلتر: ستاتين عالي الشدة.'});
+  }
+  var topLvl = 0;
+  st.forEach(function(x){ if (x.lvl > topLvl) topLvl = x.lvl; });
+
+  var tg = [];
+  if (s.ascvd) tg.push(70);
+  else if (value !== null && value >= 30) tg.push(70);
+  else if (high) tg.push(100);
+  if (s.dm) tg.push(s.dmTod ? 70 : 100);
+  var ldlTarget = tg.length ? Math.min.apply(null, tg) : null;
+
+  var bpc = bpCat(sb, db);
+  var refer = [];
+  /* Urgent BP is not repeated here: the banner above the result carries it once. */
+  /* Consider referral, not automatic (f05 p.4): grade 2 or more under 40 may be secondary hypertension. */
+  if (a < 40 && bpc >= 4) refer.push('ضغط في سن أقل من 40 مع درجة 2 أو أكتر: فكّر في الإحالة لاحتمال ضغط ثانوي (الدليل بيذكره كسبب إحالة).');
+  /* Interpretation (f08 p.4): total cholesterol above 310 is a DM referral flag. It is shown as a check only, not merged with the 320 statin rule. */
+  if (tcMg !== null && tcMg > 310) refer.push('راجع: الكوليسترول الكلي أكتر من 310 مجم/ديسيلتر. بروتوكول السكر بيعتبره سبب للإحالة. ده حد مختلف عن حد الستاتين (320)، والأداة مابتدمجهمش.');
+  if (ldlHigh) refer.push('LDL 190 أو أكتر: حوّل المريض لتقييم فرط الكوليسترول الوراثي (FH)، مع فحص أفراد العائلة.');
+  if (s.intol) refer.push('مش بيتحمل الستاتين: حوّل المريض للمتابعة المتخصصة.');
+
+  var notes = [];
+  if (override) notes.push('مرض ثابت في القلب أو الشرايين، أو مرض كلوي مزمن: الخطورة بتتعامل على إنها أكتر من 20%.');
+  /* Under 40 is explained once, in the risk box (riskMsg). Notes only cover ages above 74 here. */
+  if (!inRange && !override && a >= 40) notes.push('الجدول بيغطي الأعمار من 40 لـ 74 سنة بس، فمش هنعرف نسبة الخطورة لسن ' + a + '. ركّز على عوامل الخطر: الضغط، السكر، الكوليسترول، التدخين، الوزن، والنشاط البدني.');
+  if (chart === 'nl' && !override && value >= 10) notes.push('الخطورة 10% أو أكتر: قيس الكوليسترول والسكر، وأعد الحساب بالجدول المعملي.');
+
+  var aspirin;
+  if (s.ascvd) aspirin = 'مرض ثابت: يُفكّر فيه (وقاية ثانوية).';
+  else if (high && a >= 40 && a <= 70) aspirin = 'ممكن يتفكر فيه للوقاية الأولية لو الخطورة أكتر من 20% ومخاطر النزيف قليلة، والطبيب يقرر. مش متوصي بيه للوقاية الروتينية.';
+  else aspirin = 'مش متوصي بيه للوقاية الروتينية.';
+
+  var sk2 = (s.sex === 'm' ? 'M' : 'W') + (s.smoker ? '_S' : '_NS');
+  o.ok = true;
+  o.age = a; o.sbp = sb; o.dbp = db; o.inRange = inRange; o.override = override;
+  o.value = value; o.chart = chart; o.cat = cat; o.bandIdx = bandIdx;
+  o.tS = tS; o.tD = tD; o.bpAbove = bpAbove; o.bpc = bpc;
+  o.st = st; o.topLvl = topLvl; o.ldlTarget = ldlTarget;
+  o.refer = refer; o.notes = notes; o.aspirin = aspirin;
+  return o;
+}
+
+/* ---------- Register helpers («للتسجيل في الدفاتر») ----------
+ * Age bands for the registers: 18-40 / 40-65 / >65.
+ * DECISION (a register convention, not a guide rule): ages 18 to 39 go to "18-40";
+ * ages 40 to 65 go to "40-65" (40 is the first age the chart covers, 65 is included);
+ * ages 66 and over go to ">65". Under 18 has no register band and is left blank.
+ * Ages 75+ fall outside the chart; the register still shows the band.
+ */
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function todayISO(){ var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function visitISO(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s.visitDate || '') ? s.visitDate : todayISO(); }
+function fmtDMY(iso){ var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+/* Adds n months to an ISO date. If the day does not exist in the target month, it is clamped to that month's last day (31 Jan + 3 months = 30 Apr). */
+function addMonths(iso, n){
+  var p = iso.split('-'), y = +p[0], m = +p[1] - 1 + n, d = +p[2];
+  y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+  var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  if (d > last) d = last;
+  return y + '-' + pad2(m + 1) + '-' + pad2(d);
+}
+/* First interval of the guide per risk band, in months (lt5 12 months; the others 3 months first). */
+var FU_FIRST = {lt5: 12, m5: 3, m10: 3, gt20: 3};
+var FU_FIRST_LBL = {lt5: 'أقل من 5%', m5: 'من 5% لأقل من 10%', m10: 'من 10% لأقل من 20%', gt20: 'أكتر من 20%'};
+function regAgeLabel(s){
+  var a = num(s.age);
+  if (a === null || !Number.isFinite(a)) return '—';
+  if (a < 18) return 'أقل من 18 (مفيش خانة في الدفتر)';
+  if (a <= 39) return '18-40';
+  if (a <= 65) return '40-65';
+  return '>65';
+}
+function regBMI(s){
+  var b = bmiInfo(s);
+  if (!b) return '—';
+  return (Math.round(b.v * 10) / 10) <= 30 ? '<30' : '>30';
+}
+/* Risk band label for the register. The guide bands are 10 to <20 and 20 to <30, so exactly 20 goes to the top band ("أكبر من 20" on the paper register, read as 20 and above). Same rule as the result card. */
+function regRisk(o){
+  if (!o || !o.ok) return '—';
+  if (o.override) return 'أكبر من 20';
+  if (o.value === null) return '—';
+  if (o.value < 5) return 'أقل من 5';
+  if (o.value < 10) return '5-10';
+  if (o.value < 20) return '10-20';
+  return 'أكبر من 20';
+}
+function regHTN(s){ return s.htn === true || s.htnKind === 'new'; }
+function regKind(k){ return k === 'new' ? 'جديد' : k === 'known' ? 'متردد' : 'لم يُحدد'; }
+function regClass(s){
+  var d = s.dm === true, h = regHTN(s);
+  var dk = regKind(s.dmKind), hk = s.htn === true ? 'متردد' : 'جديد';
+  if (d && h) return 'سكر+ضغط (سكر: ' + dk + '، ضغط: ' + hk + ')';
+  if (d) return 'سكر: ' + dk;
+  if (h) return 'ضغط: ' + hk;
+  return '—';
+}
+function regFollow(s, o){
+  if (!o || !o.ok || !o.cat) return 'حسب تقييم الطبيب';
+  var m = FU_FIRST[o.cat];
+  return fmtDMY(addMonths(visitISO(s), m)) + ' (بعد ' + m + ' شهر، أول فترة للخطورة ' + FU_FIRST_LBL[o.cat] + ')';
+}
+/* Rows in register column order. Referral row only when a guide rule applies. No emergency (طارئة/عادية) row: the guide has no such rule. */
+function regRows(s, o){
+  var R = [];
+  R.push(['التاريخ', fmtDMY(visitISO(s))]);
+  R.push(['جديد / متردد', s.visitType === 'new' ? 'جديد' : s.visitType === 'fu' ? 'متردد' : 'لم يُحدد']);
+  R.push(['السن', regAgeLabel(s)]);
+  R.push(['النوع', s.sex === 'm' ? 'ذكر' : s.sex === 'f' ? 'أنثى' : '—']);
+  R.push(['الطول', s.height ? s.height + ' سم' : '—']);
+  R.push(['الوزن', s.weight ? s.weight + ' كجم' : '—']);
+  R.push(['BMI', regBMI(s)]);
+  R.push(['الكوليسترول', o.cholM !== null && o.cholM !== undefined ? o.cholM.toFixed(1) + ' مول/لتر' : '—']);
+  R.push(['LDL', o.ldl !== null && o.ldl !== undefined ? o.ldl + ' مجم/ديسيلتر' : '—']);
+  R.push(['قياس الضغط', s.sbp && s.dbp ? s.sbp + '/' + s.dbp : '—']);
+  R.push(['التصنيف (سكر / ضغط)', regClass(s)]);
+  R.push(['الموقف من التدخين', s.smoker === true ? 'مدخن' : s.smoker === false ? 'غير مدخن' : '—']);
+  R.push(['التاريخ المرضي لأفراد الأسرة', s.famHx ? 'موجود (مرض قلب مبكر)' : 'مش متسجل']);
+  R.push(['تقييم المخاطر', regRisk(o)]);
+  R.push(['الإجراءات المتخذة', 'ضغط: ____ · سكر: ____ · ستاتين: ____ · أسبرين: ____']);
+  var refs = (o.refer || []).slice();
+  /* Explicit guide rule: >20% with no drop after 6 months, refer to the next level. */
+  if (o.cat === 'gt20') refs.push('لو مفيش انخفاض في الخطورة بعد 6 شهور، حوّل للمستوى الأعلى.');
+  if (refs.length) R.push(['الإحالة', refs.join(' — ')]);
+  R.push(['تاريخ المتابعة القادمة / الاستدعاء', regFollow(s, o)]);
+  if (s.drugName) R.push(['اسم العلاج (اختياري)', s.drugName]);
+  return R;
+}
+function regBlockHTML(s, o){
+  var rows = regRows(s, o), t = '';
+  rows.forEach(function(r){ t += '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; });
+  return '<section class="regbox" aria-labelledby="regH"><h3 id="regH">للتسجيل في الدفاتر</h3>'
+    + '<p class="regnote">الترتيب ده زي الدفتر. الإجراءات المتخذة سيبها فاضية تكتبها إنت، لأن الأداة مش عارفة إيه اللي اتعمل فعلًا.</p>'
+    + '<table class="regt"><tbody>' + t + '</tbody></table></section>';
+}
+function cleanCell(x){ return String(x).replace(/[\t\r\n]+/g, ' '); }
+/* Tab-separated header and values (for pasting into Excel), then a readable version. */
+function regCopyText(s, o){
+  var rows = regRows(s, o);
+  var L = [rows.map(function(r){ return cleanCell(r[0]); }).join('\t'), rows.map(function(r){ return cleanCell(r[1]); }).join('\t'), ''];
+  L.push('قلبك أمانة: بيانات التسجيل في الدفاتر');
+  rows.forEach(function(r){ L.push(r[0] + ': ' + r[1]); });
+  L.push('أداة مساعدة لقرار الطبيب، ومش بديل عن الفحص.');
+  return L.join('\n');
+}
+
+/* ---------- Daily tally («عداد اليوم»): counters only, keyed by day ----------
+ * Stored: a day stamp, counter numbers, and the list of counter keys per added case (for undo).
+ * Nothing else. Other days are removed on load. If localStorage is not available, the tally lives in memory only.
+ */
+var TT_PREFIX = 'qalbak_tally_';
+var TT_KEYS = [['total','الإجمالي'],['v_new','جديد'],['v_fu','متردد'],['a_1840','18-40'],['a_4065','40-65'],['a_65p','>65'],['s_m','ذكر'],['s_f','أنثى'],['b_lt30','BMI أقل من 30'],['b_gt30','BMI 30 أو أكتر'],['r_lt5','خطورة أقل من 5'],['r_5_10','خطورة 5-10'],['r_10_20','خطورة 10-20'],['r_gt20','خطورة أكتر من 20'],['c_dm','سكر'],['c_htn','ضغط'],['c_both','سكر+ضغط']];
+var RISK_KEY = {'أقل من 5':'r_lt5','5-10':'r_5_10','10-20':'r_10_20','أكبر من 20':'r_gt20'};
+var AGE_KEY = {'18-40':'a_1840','40-65':'a_4065','>65':'a_65p'};
+function ttLoad(){
+  var day = todayISO(), fresh = {d: day, c: {}, h: []};
+  try {
+    var ls = window.localStorage, i, k, old = [];
+    for (i = 0; i < ls.length; i++){ k = ls.key(i); if (k && k.indexOf(TT_PREFIX) === 0 && k !== TT_PREFIX + day) old.push(k); }
+    old.forEach(function(x){ ls.removeItem(x); });
+    var raw = ls.getItem(TT_PREFIX + day);
+    if (raw){
+      var p = JSON.parse(raw);
+      if (p && p.d === day && p.c && Array.isArray(p.h)) fresh = p;
+    }
+  } catch (err){ TT_MEM = true; }
+  TT = fresh;
+}
+function ttCheck(){ if (!TT || TT.d !== todayISO()){ ttLoad(); ADDED_SIG = null; } }
+function ttSave(){
+  if (TT_MEM) return;
+  try { window.localStorage.setItem(TT_PREFIX + TT.d, JSON.stringify(TT)); }
+  catch (err){ TT_MEM = true; }
+}
+/* Counter keys that one case adds to the tally. */
+function caseKeys(s, o){
+  var k = ['total'];
+  if (s.visitType === 'new') k.push('v_new'); else if (s.visitType === 'fu') k.push('v_fu');
+  var ab = AGE_KEY[regAgeLabel(s)]; if (ab) k.push(ab);
+  if (s.sex === 'm') k.push('s_m'); else if (s.sex === 'f') k.push('s_f');
+  var bm = regBMI(s); if (bm === '<30') k.push('b_lt30'); else if (bm === '>30') k.push('b_gt30');
+  var rk = RISK_KEY[regRisk(o)]; if (rk) k.push(rk);
+  var dm = s.dm === true, ht = regHTN(s);
+  if (dm && ht) k.push('c_both'); else if (dm) k.push('c_dm'); else if (ht) k.push('c_htn');
+  return k;
+}
+function caseSig(s, o){ return caseKeys(s, o).slice().sort().join('|'); }
+function ttMsg(t){ $('ttMsg').textContent = t; }
+function ttRender(){
+  if (!TT) return;
+  ttCheck();
+  var html = '';
+  TT_KEYS.forEach(function(p){ html += '<div class="tcell"><h4>' + esc(p[1]) + '</h4><p>' + (TT.c[p[0]] || 0) + '</p></div>'; });
+  $('ttGrid').innerHTML = html;
+  $('ttCount').textContent = 'اليوم: ' + (TT.c.total || 0);
+  $('ttAdd').disabled = !!(LAST && LAST.ok && caseSig(S, LAST) === ADDED_SIG);
+  $('ttUndo').disabled = !TT.h.length;
+  var w = $('ttWarn');
+  w.hidden = !TT_MEM;
+  w.textContent = TT_MEM ? 'الحفظ على الجهاز مش متاح في المتصفح ده. العداد هيتمسح لما تقفل الصفحة.' : '';
+}
+function ttAdd(){
+  ttCheck();
+  if (!LAST || !LAST.ok){ ttMsg('الحالة لسه ناقصة. كمّل الخانات الأساسية الأول.'); return; }
+  var keys = caseKeys(S, LAST), sig = keys.slice().sort().join('|');
+  if (sig === ADDED_SIG){ ttMsg('الحالة دي اتسجلت قبل كده. لو حالة تانية، غيّر الخانات الأول.'); return; }
+  keys.forEach(function(k){ TT.c[k] = (TT.c[k] || 0) + 1; });
+  TT.h.push(keys);
+  ADDED_SIG = sig;
+  ttSave(); ttRender();
+  ttMsg(TT_MEM ? 'اتسجلت الحالة. الحفظ مش متاح، العداد هيفضل لحد ما تقفل الصفحة.' : 'اتسجلت الحالة في عداد اليوم.');
+}
+function ttUndo(){
+  ttCheck();
+  var keys = TT.h.pop();
+  if (!keys){ ttMsg('مفيش حاجة تتراجع.'); ttRender(); return; }
+  keys.forEach(function(k){ TT.c[k] = (TT.c[k] || 1) - 1; if (TT.c[k] <= 0) delete TT.c[k]; });
+  ADDED_SIG = null;
+  ttSave(); ttRender();
+  ttMsg('اتراجعت آخر حالة اتسجلت.');
+}
+function ttReset(){
+  ttCheck();
+  var ok = false;
+  try { ok = window.confirm('تصفير عداد اليوم؟ كل الأرقام هتتمسح.'); } catch (err){ ok = false; }
+  if (!ok) return;
+  TT.c = {}; TT.h = []; ADDED_SIG = null;
+  ttSave(); ttRender();
+  ttMsg('اتصفّر العداد.');
+}
+function ttSummary(){
+  ttCheck();
+  var c = TT.c, g = function(k){ return c[k] || 0; };
+  return ['عداد قلبك أمانة — ' + fmtDMY(TT.d),
+    'إجمالي الحالات: ' + g('total'),
+    'جديد: ' + g('v_new') + ' — متردد: ' + g('v_fu'),
+    'السن: 18-40: ' + g('a_1840') + ' — 40-65: ' + g('a_4065') + ' — أكتر من 65: ' + g('a_65p'),
+    'النوع: ذكر ' + g('s_m') + ' — أنثى ' + g('s_f'),
+    'مؤشر الكتلة: أقل من 30: ' + g('b_lt30') + ' — 30 أو أكتر: ' + g('b_gt30'),
+    'الخطورة: أقل من 5: ' + g('r_lt5') + ' — 5-10: ' + g('r_5_10') + ' — 10-20: ' + g('r_10_20') + ' — أكتر من 20: ' + g('r_gt20'),
+    'التصنيف: سكر ' + g('c_dm') + ' — ضغط ' + g('c_htn') + ' — سكر+ضغط ' + g('c_both'),
+    'أداة مساعدة لقرار الطبيب، ومش بديل عن الفحص.'].join('\n');
+}
+
+function isPristine(s){
+  return s.sex === null && s.smoker === null && s.dm === null && s.hasLab === null && s.gluKind === null && !s.glu && !s.age && !s.sbp && !s.dbp &&
+    !s.chol && !s.ldl && !s.height && !s.weight && !s.bmi && !s.ascvd && !s.ckd && !s.dmTod && !s.intol && !s.hba1c && !s.htn &&
+    !s.sedentary && !s.famHx && !s.dyslip && !s.visitType && !s.visitDate && !s.dmKind && !s.htnKind && !s.drugName;
+}
+
+/* ---------- Gauge ---------- */
+function gaugeSVG(bandIdx, value, over){
+  var R = 84, CX = 100, CY = 100;
+  var edges = [0, 5, 10, 20, 30, 40];
+  function pt(f){ var th = Math.PI * (1 - f); return [(CX + R * Math.cos(th)).toFixed(2), (CY - R * Math.sin(th)).toFixed(2)]; }
+  var s = '<svg class="gauge" viewBox="0 0 200 116" role="img" aria-label="' + (bandIdx === null ? 'مقياس الخطورة' : 'مقياس الخطورة، الخانة ' + (bandIdx + 1) + ' من 5') + '">';
+  for (var i = 0; i < 5; i++){
+    var a = pt(edges[i] / 40), b = pt(edges[i + 1] / 40);
+    if (bandIdx === null){
+      s += '<path class="gbg" d="M' + a[0] + ' ' + a[1] + ' A' + R + ' ' + R + ' 0 0 1 ' + b[0] + ' ' + b[1] + '"/>';
+    } else {
+      s += '<path class="gb b' + i + (bandIdx === i ? '' : ' dim') + '" d="M' + a[0] + ' ' + a[1] + ' A' + R + ' ' + R + ' 0 0 1 ' + b[0] + ' ' + b[1] + '"/>';
+    }
+  }
+  if (value !== null && !over){
+    var f = Math.min(value, 40) / 40, th = Math.PI * (1 - f);
+    var x = CX + (R - 14) * Math.cos(th), y = CY - (R - 14) * Math.sin(th);
+    s += '<line class="needle" x1="' + CX + '" y1="' + CY + '" x2="' + x.toFixed(2) + '" y2="' + y.toFixed(2) + '"/><circle class="hub" cx="' + CX + '" cy="' + CY + '" r="7"/>';
+  }
+  return s + '</svg>';
+}
+function legendHTML(idx){
+  return '<ol class="legend" aria-label="الألوان">' + LEG.map(function(t, i){
+    return '<li class="' + (idx === i ? 'on' : '') + '"><i style="background:var(--b' + i + ')"></i>' + esc(t) + '</li>';
+  }).join('') + '</ol>';
+}
+
+/* ---------- Panels ---------- */
+function emptyHTML(){
+  return '<div class="empty"><div class="gwrap">' + gaugeSVG(null, null, false) + '</div>'
+    + '<h2>الصفحة فاضية لحد دلوقتي</h2>'
+    + '<p>ابدأ بالجنس والسن والتدخين والسكر، وبعدين الضغط. النتيجة هتظهر هنا أول ما الخانات الأساسية تكتمل.</p>'
+    + '<button class="btn primary" type="button" data-act="example">جرّب مثال</button>'
+    + '<p class="muted" style="font-size:.9rem">المثال بيوضّح شكل النتيجة بس.</p></div>';
+}
+
+var ERR_TXT = {};
+function pendingHTML(o){
+  var rows = [];
+  FIELDS.forEach(function(k){
+    if (o.errors[k]) rows.push('<li class="bad"><span class="dot"></span><span><b>' + ERRLBL[k] + ':</b> ' + esc(o.errors[k]) + '</span></li>');
+  });
+  o.missing.forEach(function(m){ rows.push('<li><span class="dot"></span><span>' + esc(m) + '</span></li>'); });
+  var hasErr = Object.keys(o.errors).length > 0;
+  return '<div class="pending"><p class="ptitle">' + (hasErr ? 'في خانة محتاجة تراجعها' : 'باقي شوية عشان تظهر النتيجة') + '</p>'
+    + '<ul class="todo">' + rows.join('') + '</ul>'
+    + lowBPHTML(o)
+    + gluHTML(o)
+    + (o.dm ? dmBlockHTML(o) : '')
+    + '<p class="muted" style="font-size:.95rem">أول ما تكمّل الخانات دي، النتيجة هتظهر هنا فورًا.</p></div>';
+}
+
+function chartLabel(o){
+  if (o.chart === 'lab') return 'الجدول المعملي (بالكوليسترول والسكر)';
+  if (o.chart === 'nl') return 'الجدول غير المعملي (بمؤشر كتلة الجسم ' + o.bmi.toFixed(1) + ')';
+  return o.override ? 'بدون جدول: حالة ثابتة' : 'مفيش جدول لهذا السن';
+}
+
+/* One urgent banner at most. Only for the BP rule (f05 p.2). Calm wording, no list. */
+function urgentHTML(o){
+  if (!o.urgent) return '';
+  return '<div class="urgent" role="alert"><p class="ut">ضغط عالي جدًا: 180 أو أكتر، أو 110 أو أكتر</p>'
+    + '<p>الدليل بيقول: حوّل المريض فورًا للعلاج العاجل.</p>'
+    + '<p class="usub">بروتوكول السكر بيحدد أكتر من 200/110 للحالة العاجلة، والأداة بتاخد الحد الأشد. القرار للطبيب.</p></div>';
+}
+
+/* Glucose reading: the guide's thresholds (f08 p.2, p.4). Fasting and random are read differently. Post-prandial is not used (the source column is unclear). */
+function gluLabel(o){
+  if (o.glu === null) return '';
+  if (o.gluKind === 'fast'){
+    if (o.glu < 100) return 'طبيعي';
+    if (o.glu < 126) return 'ما قبل السكر';
+    return 'في نطاق السكر';
+  }
+  if (o.gluKind === 'rand'){
+    return o.glu >= 200 ? 'في نطاق السكر لو فيه أعراض' : 'مش كفاية لتشخيص السكر';
+  }
+  return '';
+}
+function gluHTML(o){
+  if (o.glu === null) return '';
+  var g = o.glu, L = [];
+  if (g < 50) L.push('سكر منخفض جدًا (أقل من 50): ادي المريض مشروب فيه سكر، أو ملعقة أو اتنين سكر، فورًا. لو فاقد الوعي، حوّله المستشفى فورًا.');
+  else if (g < 70) L.push('سكر منخفض (أقل من 70): لو بيتكرر أكتر من مرة في الأسبوع، حوّله لمتخصص.');
+  if (g >= 300) L.push('سكر 300 أو أكتر: اعمل تحليل كيتونات في البول. لو فيه كيتونات، حوّله الطوارئ فورًا.');
+  if (g > 300) L.push('سكر أكتر من 300: الدليل بيقول حوّل المستشفى فورًا، مع أو من غير أعراض.');
+  else if (g >= 270) L.push('سكر من 270 لـ 300 مع أعراض: حوّل المستشفى فورًا. (من الدليل، وصفحة المصدر مش واضحة، فراجع الأصل.)');
+  if (!o.gluKind) L.push('اختار نوع القياس (صايم أو عشوائي) عشان نفسّر الرقم.');
+  else if (o.gluKind === 'fast' && !o.dm){
+    if (g >= 126) L.push('السكر الصايم 126 أو أكتر: ده في نطاق السكر. لو مفيش أعراض، لازم قياسين غير طبيعيين قبل التشخيص. أكّد بتحليل تاني.');
+    else if (g >= 100) L.push('نطاق ما قبل السكر (من 100 لـ 125). الإجراء: تغيير نمط الحياة، وإعادة قياس السكر الصايم أو السكر التراكمي (HbA1c) كل سنة. الميتفورمين بس لو مفيش تحسن بتغيير نمط الحياة، ولو الخطورة من الجدول 30% أو أكتر، أو مؤشر الكتلة 35 أو أكتر.');
+    else L.push('السكر الصايم أقل من 100: طبيعي.');
+  } else if (o.gluKind === 'rand' && !o.dm){
+    if (g >= 200) L.push('السكر العشوائي 200 أو أكتر: ده تشخيص لو فيه أعراض واضحة (عطش شديد، تبول كتير، نقص وزن من غير سبب). لو مفيش أعراض، لازم قياسين غير طبيعيين قبل التشخيص.');
+    else L.push('السكر العشوائي أقل من 200: مش كفاية لتشخيص السكر لوحده.');
+  }
+  if (o.dm) L.push('المريض عنده سكر مشخّص أصلًا: القياس ده للمتابعة، والعلاج حسب بروتوكول السكر.');
+  if (!L.length) return '';
+  return '<div class="kvb glu"><h3>قياس السكر: ' + esc(o.glu) + ' مجم/ديسيلتر' + (gluLabel(o) ? ' (' + esc(gluLabel(o)) + ')' : '') + '</h3>' + ul(L) + '</div>';
+}
+
+/* ECG due (f05 p.2, p.4; f08 p.2). Only the due reminder; the tool does not read the ECG. */
+function ecgHTML(o){
+  var due = [];
+  if (o.htn) due.push('ضغط معروف: رسم القلب مرة كل سنة ضمن فحص أضرار الضغط على الأعضاء');
+  else if (o.htnKind === 'new') due.push('ضغط جديد: رسم القلب من ضمن الفحوص عند التشخيص');
+  if (o.dm && o.dmKind === 'new') due.push('سكر جديد: رسم قلب أساسي');
+  if (!due.length) return '';
+  return '<p class="infobox ecg"><b>رسم القلب مستحق:</b> ' + due.map(esc).join('. و') + '. الأداة مابتقراش الرسم.</p>';
+}
+
+/* Screening reminder for people 40+ without diabetes (f08 p.1). Due dates only. */
+function dmScreenHTML(o){
+  if (o.dm || o.ageV === null || o.ageV < 40) return '';
+  return '<p class="infobox">فحص السكر: كل 3 سنين لو النتيجة طبيعية، وكل سنة لو فيه عوامل خطر زي السمنة (BMI 25 أو أكتر)، أو الضغط، أو تاريخ عائلي.</p>';
+}
+
+/* Diabetes guidance: shown for every diabetic, with or without a score */
+function dmBlockHTML(o){
+  /* Statin and LDL target for diabetes are in the drug section only, so they are not repeated here. */
+  var h = '<div class="kvb dm"><h3>السكر (حسب الدليل)</h3><ul>';
+  var a1 = '<li><b>السكر التراكمي (HbA1c):</b> الهدف أقل من 7%. (الدليل بيقول أقل من أو يساوي 7% للمريض اللايق، وأقل من 8% للمريض الهشّ. الأداة بتعرض الهدف الأشد.)';
+  if (o.a1c !== null) a1 += ' نتيجتك ' + o.a1c + '%: ' + (o.a1c < 7 ? 'في الهدف' : 'فوق الهدف') + '.';
+  h += a1 + '</li>';
+  if (o.a1c !== null && o.a1c > 10) h += '<li><b>خطة السكر:</b> السكر التراكمي فوق 10%: حوّل المريض.</li>';
+  else if (o.a1c !== null && o.a1c >= 7.5) h += '<li><b>خطة السكر:</b> من 7.5 لـ 10%: زوّد دوا تاني حسب بروتوكول السكر. ما تغيّرش العلاج على قراءة واحدة.</li>';
+  h += '<li><b>المتابعة:</b> كل 1 لـ 3 شهور، ولو مستقر كل 6 شهور. السكر التراكمي مرة كل 3 شهور على الأقل. فحص القدم كل زيارة لو الخطورة عالية، وغير كده مرة في السنة. الدهون وتقييم الخطورة القلبية مرة في السنة.</li>';
+  h += '<li><b>أدوية السكر:</b> حسب بروتوكول السكر.</li>';
+  return h + '</ul></div>';
+}
+
+/* Grey note for a low reading: the guide has no advice for low BP */
+function lowBPHTML(o){
+  var low = (o.sbpV !== null && o.sbpV < 90) || (o.dbpV !== null && o.dbpV < 60);
+  return low ? '<p class="infobox">قيمة منخفضة: الدليل مفيهوش توصية للضغط المنخفض، راجع الحالة إكلينيكيًا</p>' : '';
+}
+
+/* Risk factors: the list is built from the form, the BP from compute(); BMI comes from height and weight, or the direct field */
+var RF_ORDER = ['smoker','obesity','sedentary','htn','dm','dyslip','famHx','ascvd','ckd'];
+var RF_LABEL = {
+  smoker: 'مدخن',
+  obesity: 'السمنة (مؤشر الكتلة أكتر من 30)',
+  sedentary: 'قلة حركة',
+  htn: 'ضغط عالي (معروف، أو القياس 140/90 أو أكتر)',
+  dm: 'سكر',
+  dyslip: 'دهون عالية (كوليسترول عالي معروف)',
+  famHx: 'تاريخ عائلي لمرض قلب مبكر',
+  ascvd: 'مرض ثابت في القلب أو الشرايين',
+  ckd: 'مرض كلوي مزمن'
+};
+/* Life's Simple 7 lines from the guide, one per factor; famHx and ckd have no separate line */
+var RF_TIP = {
+  smoker: 'اقلع عن التدخين تمامًا، وده يشمل التبغ المسخّن. مفيش حد آمن للتدخين.',
+  obesity: 'وزن صحي: خلّي مؤشر كتلة الجسم طبيعي، وصرف سعرات أكتر ما بتاكل.',
+  sedentary: 'اتحرك: 150 دقيقة نشاط هوائي معتدل في الأسبوع، مثلا 30 دقيقة مشي سريع 5 أيام.',
+  htn: 'الضغط: أقل من 140/90 في معظم الحالات، أو 130/80 لو المريض بيتحمله.',
+  dm: 'السكر: التحكم فيه من أهم حاجة لتقليل الخطورة.',
+  dyslip: 'الكوليسترول: أكل صحي، ورياضة، وستاتين لو لزم.',
+  ascvd: 'نمط الحياة الصحي مطلوب في كل فئات الخطر، ومنعتمدش على الدوا لوحده.'
+};
+function riskList(s, o){
+  var out = [];
+  var bi = bmiInfo(s);
+  if (s.smoker === true) out.push('smoker');
+  if (bi && r1(bi.v) > 30) out.push('obesity');
+  if (s.sedentary) out.push('sedentary');
+  if (s.htn || (o.sbpV !== null && o.sbpV >= 140) || (o.dbpV !== null && o.dbpV >= 90)) out.push('htn');
+  if (s.dm === true) out.push('dm');
+  if (s.dyslip) out.push('dyslip');
+  if (s.famHx) out.push('famHx');
+  if (s.ascvd) out.push('ascvd');
+  if (s.ckd) out.push('ckd');
+  return out;
+}
+/* Campaign eligibility (digest 3n; f01 slides, f10 p.12). Screen all adults over 40. Adults 18 to 39 only with one of these five factors.
+ * Under 18 is outside this screening path. Only these five count: sedentary, dyslipidaemia, established disease and CKD do not. */
+var ELIG_ORDER = ['smoker','dm','htn','obesity','famHx'];
+var ELIG_LABEL = {
+  smoker: 'مدخن',
+  dm: 'سكر',
+  htn: 'ضغط عالي',
+  obesity: 'السمنة (مؤشر الكتلة أكتر من 30)',
+  famHx: 'تاريخ عائلي مبكر'
+};
+function under40Adult(a){ return a !== null && a >= 18 && a < 40; }
+function eligFactors(s, o){
+  var rl = riskList(s, o);
+  return ELIG_ORDER.filter(function(k){ return rl.indexOf(k) !== -1; });
+}
+/* Eligibility text for ages under 40; null for 40 and over. t is the verdict, sub is an optional note. */
+function eligInfo(s, o){
+  var a = o.ageV;
+  if (a === null || a >= 40) return null;
+  if (a < 18) return {t: 'تحت 18: خارج مسار الفحص', sub: 'الحالة دي بتتتابع في خدمات تانية.'};
+  var f = eligFactors(s, o);
+  if (f.length){
+    var r = {t: 'مستحق للفحص في المبادرة: ' + f.map(function(k){ return ELIG_LABEL[k]; }).join('، ') + '.'};
+    if (f.indexOf('famHx') !== -1) r.sub = 'التاريخ العائلي المبكر: قريب من الدرجة الأولى اتعمله مرض قلب أو شرايين، والراجل قبل 50 سنة، والست قبل 60. الخانة دي ما بتتأكدش من السن والجنس، فتأكد منهم.';
+    return r;
+  }
+  if (s.ascvd || s.ckd) return {t: 'المبادرة بتقيس الخمس عوامل دول بس. المرض الثابت أو الكلوي بيتعامل على إنه أكتر من 20%، فراجع الحالة مع الطبيب.'};
+  return {t: 'غير مستحق حاليًا: مفيش عامل خطر من الخمسة.', sub: 'ده على اللي متسجل في الأداة. لو عامل منهم مش متعلّم (زي الطول والوزن، أو التاريخ العائلي المبكر)، علّمه وشوف تاني.'};
+}
+function eligHTML(s, o){
+  var e = eligInfo(s, o);
+  if (!e) return '';
+  return '<div class="kvb elig"><h3>الأهلية للمبادرة</h3><p>' + esc(e.t) + '</p>' + (e.sub ? '<p class="sub">' + esc(e.sub) + '</p>' : '') + '</div>';
+}
+/* Under 40 the chart has no score; the eligibility line above gives the verdict */
+/* One sentence for every case under 40. The guide says known diabetes or known hypertension is enough to assess risk factors before 40. */
+function riskMsg(age, n, o){
+  if (age === null || age >= 40) return '';
+  var t = 'الجدول بيبدأ من 40، فمفيش نسبة خطورة قبل سن 40.';
+  if (age >= 18 && (o.htn || o.dm)) t += ' الضغط أو السكر المعروف كفاية لتقييم عوامل الخطر حتى قبل 40.';
+  else if (n > 0 && age >= 18) t += ' ركّز على عوامل الخطر ونمط الحياة.';
+  return t;
+}
+function riskResultHTML(o){
+  var list = riskList(S, o);
+  var msg = riskMsg(o.ageV, list.length, o);
+  var h = '<div class="kvb rfres"><h3>عوامل الخطر عند المريض (' + list.length + ')</h3>';
+  if (list.length) h += '<div class="chips">' + list.map(function(k){ return '<span class="rchip">' + esc(RF_LABEL[k]) + '</span>'; }).join('') + '</div>';
+  else h += '<p>مفيش عوامل خطر متسجلة.</p>';
+  if (msg) h += '<p>' + esc(msg) + '</p>';
+  var tips = list.map(function(k){ return RF_TIP[k]; }).filter(Boolean);
+  if (tips.length) h += '<p><b>نمط الحياة حسب الحالة دي:</b></p><ul>' + tips.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+  return h + '</div>';
+}
+
+/* BP text in the result: the target check is unchanged; known HTN adds the guide's steps */
+function bpTextHTML(o){
+  var c = BP_CATS[o.bpc];
+  var h = '<p><b>التصنيف: ' + c.t + '</b> (' + c.r + ' ملليمتر زئبق).' + (o.urgent ? '' : ' ' + c.a) + '</p>';
+  h += '<p class="sub">التصنيف بياخد الرقم الأعلى. والتشخيص بيعتمد على قراءات متكررة في أكتر من زيارة، إلا في الحالات الشديدة.</p>';
+  /* The target itself is in the status box above; this part is only the guidance. */
+  var t;
+  if (o.urgent) t = 'الضغط عالي جدًا: تغيير نمط الحياة لوحده مش كفاية هنا. حوّل المريض الآن (البانر فوق).';
+  else if (o.bpAbove) t = 'ابدأ بتغيير نمط الحياة. ولو فضل عالي بعد التغيير، فكّر في علاج الضغط حسب بروتوكول الضغط.';
+  else t = o.htn ? 'عندك ضغط معروف: كمّل المتابعة، والعلاج حسب بروتوكول الضغط.' : 'كمّل المتابعة.';
+  h += '<p>' + t + '</p>';
+  return h;
+}
+
+function openState(){
+  var d = document.querySelectorAll('#result details[data-sec]');
+  for (var i = 0; i < d.length; i++) OPEN[d[i].getAttribute('data-sec')] = d[i].open;
+}
+
+/* ---------- Indicator strip («مؤشرات القياسات») ----------
+ * Only entered items show. Levels: 0 normal, 1 borderline, 2 high, 3 very high or urgent, 4 no band in the guide (neutral).
+ * Thresholds are only the ones already in the tool or the guide digest. No new bands are invented.
+ */
+var IND_LVL = [{c:'g', i:'✓'}, {c:'y', i:'~'}, {c:'o', i:'▲'}, {c:'r', i:'!!'}, {c:'n', i:'•'}];
+function indicatorRows(o){
+  var R = [];
+  function add(n, v, lvl, lbl){ R.push({n:n, v:v, lvl:lvl, lbl:lbl}); }
+  if (o.sbpV !== null && o.dbpV !== null){
+    var bp = [[0,'ضمن المثالي'],[0,'ضغط طبيعي'],[1,'طبيعي عالي'],[2,'ارتفاع درجة 1'],[2,'ارتفاع درجة 2'],[3,'عالي جدًا - عاجل']][o.bpc];
+    add('ضغط الدم', o.sbpV + '/' + o.dbpV, bp[0], bp[1]);
+  }
+  if (o.glu !== null){
+    var g = o.glu, gl;
+    if (g < 50) gl = [3, 'منخفض جدًا - عاجل'];
+    else if (g < 70) gl = [2, 'سكر منخفض'];
+    else if (o.gluKind === 'fast') gl = g < 100 ? [0, 'سكر طبيعي'] : g < 126 ? [1, 'ما قبل السكر'] : g <= 300 ? [2, 'في نطاق السكر'] : [3, 'عالي جدًا - عاجل'];
+    else if (o.gluKind === 'rand') gl = g > 300 ? [3, 'عالي جدًا - عاجل'] : g >= 200 ? [2, 'نطاق السكر لو أعراض'] : [4, 'مش كفاية للتشخيص'];
+    else gl = [4, 'اختار نوع القياس'];
+    var gn = o.gluKind === 'fast' ? 'السكر الصايم' : o.gluKind === 'rand' ? 'السكر العشوائي' : 'السكر';
+    add(gn, g + ' مجم/ديسيلتر', gl[0], gl[1]);
+  }
+  if (S.dm === true && o.a1c !== null){
+    var a = o.a1c, ha = a < 7 ? [0, 'في الهدف'] : a <= 10 ? [2, 'فوق الهدف'] : [3, 'عالي جدًا - حوّل'];
+    add('السكر التراكمي (HbA1c)', a + '%', ha[0], ha[1]);
+  }
+  if (S.hasLab === false && o.bmi !== null){
+    var b = o.bmi, bl = b < 20 ? [1, 'أقل من الطبيعي'] : b < 25 ? [0, 'وزن طبيعي'] : b < 30 ? [1, 'زيادة وزن'] : [2, 'سمنة (30 أو أكتر)'];
+    add('مؤشر كتلة الجسم (BMI)', b.toFixed(1), bl[0], bl[1]);
+  }
+  if (S.hasLab === true && o.tcMg !== null){
+    var t = o.tcMg, tl = t > 320 ? [2, 'عالي، راجع العلاج'] : t > 310 ? [1, 'يحتاج مراجعة'] : [4, 'أقل من حد المراجعة'];
+    var tv = S.cholUnit === 'mgdl' ? Math.round(t) + ' مجم/ديسيلتر' : o.cholM.toFixed(1) + ' مول/لتر';
+    add('الكوليسترول الكلي', tv, tl[0], tl[1]);
+  }
+  if (S.hasLab === true && o.ldl !== null){
+    var l = o.ldl, ll;
+    if (l >= 190) ll = [3, 'عالي جدًا - راجع'];
+    else if (o.ldlTarget !== null) ll = l < o.ldlTarget ? [0, 'في الهدف'] : [2, 'فوق الهدف'];
+    else ll = [4, 'مفيش هدف هنا'];
+    add('LDL', l + ' مجم/ديسيلتر', ll[0], ll[1]);
+  }
+  return R;
+}
+function indicatorHTML(o){
+  var R = indicatorRows(o);
+  if (!R.length) return '';
+  var h = '<section class="ind" aria-labelledby="indH"><h3 id="indH">مؤشرات القياسات</h3><ul class="indlist">';
+  R.forEach(function(r){
+    var k = IND_LVL[r.lvl];
+    h += '<li class="ind-i"><span class="ind-n">' + esc(r.n) + '</span><span class="ind-v" dir="ltr">' + esc(r.v) + '</span>'
+      + '<span class="ind-s ' + k.c + '"><i aria-hidden="true">' + k.i + '</i>' + esc(r.lbl) + '</span></li>';
+  });
+  return h + '</ul></section>';
+}
+/* The medication name belongs to diabetes or known HTN. Clear it when neither is set, or when one of them is switched off. */
+function dropDrugIfOff(pd, ph){
+  var on = S.dm === true || S.htn === true;
+  if (!on || (pd && S.dm !== true) || (ph && S.htn !== true)) S.drugName = '';
+}
+function readyHTML(o){
+  var idx = o.bandIdx;
+  var big = o.override ? 'أكتر من 20%' : (o.value !== null ? o.value + '%' : '—');
+  var bandLbl = o.override ? 'مرض ثابت: بنتعامل معاه على إنه أكتر من 20%'
+    : (idx !== null ? BANDS[idx] : 'السن ده خارج الجدول');
+  var h = '<article class="rcard" aria-label="نتيجة الحساب">';
+  h += '<div class="rtop' + (idx === null ? '' : ' b' + idx) + '"></div>';
+  h += '<div class="rhead"><p class="rlabel">الخطورة خلال 10 سنين</p>'
+    + '<div class="gauge-in">' + gaugeSVG(idx, o.value, o.override) + '</div>'
+    + '<p class="rnum' + (o.override ? ' small' : '') + '">' + big + '</p>'
+    + '<p class="rband">' + esc(bandLbl) + '</p>'
+    + '<p class="rchart">' + esc(chartLabel(o)) + '</p>'
+    + legendHTML(idx) + '</div>';
+  h += '<div class="rbody">';
+  h += indicatorHTML(o);
+  h += eligHTML(S, o);
+  if (o.dm && o.chart === 'nl') h += '<div class="warnbox dmwarn"><b>تنبيه السكر:</b> الجدول غير المعملي ما بيحسبش السكر، فالنسبة ممكن تكون أقل من الحقيقي. اعمل تحليل الكوليسترول، وأعد الحساب بالجدول المعملي.</div>';
+  if (o.notes.length) h += '<div class="warnbox">' + ul(o.notes) + '</div>';
+  /* Urgent BP replaces the routine follow-up: no "every 3 months" while the patient needs referral now. */
+  var fu = o.urgent
+    ? '<div class="kvb bad"><h3>المتابعة</h3><p>حوّل المريض الآن للعلاج العاجل.</p><p class="sub">المتابعة الروتينية مش مناسبة قبل ما الحالة تتقيّم.</p></div>'
+    : '<div class="kvb"><h3>المتابعة</h3><p>' + (o.cat ? esc(FOLLOW[o.cat]) : 'حسب تقييم الطبيب.') + '</p><p class="sub">لو ظهرت أعراض، رجّع المريض بدري.</p></div>';
+  h += '<div class="kv">' + fu
+    + '<div class="kvb ' + (o.bpc >= 3 ? 'bad' : 'good') + '"><h3>حالة الضغط</h3><p>' + (o.bpAbove ? 'أعلى من الهدف' : 'ضمن الهدف') + '</p><p class="sub">التصنيف: ' + esc(BP_CATS[o.bpc].t) + '. الهدف: أقل من ' + o.tS + '/' + o.tD + ' ملليمتر زئبق</p></div>'
+    + '</div>';
+  h += lowBPHTML(o);
+  h += gluHTML(o);
+  if (o.dm) h += dmBlockHTML(o);
+  h += dmScreenHTML(o);
+  h += ecgHTML(o);
+  h += riskResultHTML(o);
+
+  var d = '';
+  if (o.st.length){
+    d += '<div class="block"><h4>الستاتين (الدهون)</h4>' + ul(o.st.map(function(x){ return x.t; })) + '</div>';
+    d += '<div class="block"><h4>الجرعة المرجعية</h4><p>' + (o.topLvl === 2 ? DOSE_HIGH : DOSE_MOD) + '</p></div>';
+  } else {
+    d += '<div class="block"><h4>الستاتين (الدهون)</h4><p>الإرشادات ما بتحددش ستاتين للحالة دي لوحدها. قيّم الدهون حسب بروتوكول الدهون.</p></div>';
+  }
+  if (o.ldlTarget !== null){
+    d += '<div class="block"><h4>هدف الـ LDL</h4><p>أقل من ' + o.ldlTarget + ' مجم/ديسيلتر. أعد قياس الدهون بعد 4 لـ 6 أسابيع. لو الهدف مش متحقق: زوّد الستاتين لأقصى جرعة يتحملها المريض، وممكن تضيف إيزيتيميب 10 مج يوميًا. ولو لسه مش متحقق، حوّل لخدمة متخصصة.</p></div>';
+  }
+  d += '<div class="block"><h4>الأسبرين</h4><p>' + esc(o.aspirin) + '</p></div>';
+  if (o.refer.length) d += '<div class="block"><h4>إحالة</h4>' + ul(o.refer) + '</div>';
+  d += '<div class="block"><h4>الضغط</h4>' + bpTextHTML(o) + '</div>';
+
+  var life = '<ol>' + LIFE_ITEMS.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol><p class="muted">النصيحة دي بتتكرر في كل زيارة.</p>';
+  h += regBlockHTML(S, o);
+  h += '<details class="sec" data-sec="drug"' + (OPEN.drug ? ' open' : '') + '><summary>العلاج بالدواء والدهون</summary><div class="secbody">' + d + '</div></details>';
+  h += '<details class="sec" data-sec="life"' + (OPEN.life ? ' open' : '') + '><summary>نمط الحياة</summary><div class="secbody">' + life + '</div></details>';
+
+  h += '<div class="actions no-print"><button class="btn primary" id="copyBtn" type="button">نسخ النتيجة</button>'
+    + '<button class="btn" id="regCopyBtn" type="button">نسخ للسجل</button>'
+    + '<button class="btn" id="viewCaseBtn" type="button" aria-haspopup="dialog">عرض التقرير</button>'
+    + '<button class="btn ghost" id="newBtn" type="button">مريض جديد</button></div>';
+  h += '<p class="copymsg no-print" id="copyMsg" role="status"></p>';
+  h += '<textarea id="copyBox" class="copybox no-print" readonly hidden></textarea>';
+
+  h += '<details class="sec" data-sec="src"' + (OPEN.src ? ' open' : '') + '><summary>المصدر والتنبيه</summary><div class="secbody src">'
+    + '<p><b>تنبيه:</b> أداة مساعدة لقرار الطبيب، ومش بديل عن الفحص والحكم الإكلينيكي. الإرشادات دي مش روشتة علاج.</p>'
+    + '<p>المصدر: Assessment and Management of Cardiovascular Risk in Primary Health Care، وزارة الصحة والسكان المصرية، ديسمبر 2021، مكيّف من إرشادات منظمة الصحة العالمية 2019. جداول الخطورة: WHO CVD risk charts, North Africa and Middle East (EGYPT).</p>'
+    + '<p>الكوليسترول بيتقرّب لرقم عشري واحد قبل ما يدخل الجدول. التحويل: مجم/ديسيلتر ÷ 38.7.</p></div></details>';
+  h += '</div></article>';
+  return h;
+}
+
+function copyText(o){
+  var L = [];
+  L.push('قلبك أمانة: نتيجة حساب الخطورة');
+  L.push('السن: ' + S.age + ' — ' + (S.sex === 'm' ? 'رجل' : 'سيدة') + ' — التدخين: ' + (S.smoker ? 'نعم' : 'لا') + ' — السكر: ' + (S.dm ? 'نعم' : 'لا'));
+  var bp = 'الضغط: ' + S.sbp + '/' + S.dbp;
+  if (o.chart === 'lab') bp += ' — الكوليسترول: ' + o.cholM.toFixed(1) + ' مول/لتر';
+  if (o.chart === 'nl') bp += ' — مؤشر الكتلة: ' + o.bmi.toFixed(1);
+  L.push(bp);
+  if (o.urgent) L.push('ضغط عالي جدًا (180 أو أكتر، أو 110 أو أكتر): حوّل المريض فورًا للعلاج العاجل.');
+  indicatorRows(o).forEach(function(r){ L.push(r.n + ': ' + r.v + ' — ' + r.lbl); });
+  var el = eligInfo(S, o);
+  if (el){ L.push('الأهلية للمبادرة: ' + el.t); if (el.sub) L.push(el.sub); }
+  if (o.ok && o.bpc !== undefined) L.push('تصنيف الضغط: ' + BP_CATS[o.bpc].t + (o.urgent ? '' : ' — ' + BP_CATS[o.bpc].a));
+  if (o.override) L.push('الخطورة: أكتر من 20% (مرض ثابت)');
+  else if (o.value !== null) L.push('الخطورة: ' + o.value + '% (' + BANDS[o.bandIdx] + ')');
+  else L.push('الخطورة: العمر خارج الجدول');
+  L.push('المتابعة: ' + (o.urgent ? 'حوّل المريض الآن للعلاج العاجل (مش متابعة روتينية)' : o.cat ? FOLLOW[o.cat] : 'حسب تقييم الطبيب'));
+  L.push('هدف الضغط: أقل من ' + o.tS + '/' + o.tD + ' — ' + (o.bpAbove ? 'الضغط أعلى من الهدف' : 'الضغط ضمن الهدف'));
+  var rl = riskList(S, o);
+  L.push('عوامل الخطر المسجلة (' + rl.length + ')' + (rl.length ? ': ' + rl.map(function(k){ return RF_LABEL[k]; }).join('، ') : ': مفيش'));
+  var rm = riskMsg(o.ageV, rl.length, o);
+  if (rm) L.push(rm);
+  var rtips = rl.map(function(k){ return RF_TIP[k]; }).filter(Boolean);
+  if (rtips.length){ L.push('نمط الحياة حسب الحالة دي:'); rtips.forEach(function(t){ L.push('- ' + t); }); }
+  if (o.htn) L.push('عنده ضغط عالي معروف أو بياخد علاج ضغط: الدليل بيقول تغيير نمط الحياة الأول، وعلاج الضغط حسب بروتوكول الضغط لو فضل عالي.');
+  if (o.st.length) L.push('الستاتين: ' + (o.topLvl === 2 ? 'عالي الشدة' : 'متوسط الشدة'));
+  if (o.ldlTarget !== null) L.push('هدف LDL: أقل من ' + o.ldlTarget + ' مجم/ديسيلتر');
+  if (o.dm){
+    L.push('السكر التراكمي HbA1c: الهدف أقل من 7%' + (o.a1c !== null ? ' — نتيجة ' + o.a1c + '%: ' + (o.a1c < 7 ? 'في الهدف' : 'فوق الهدف') : ''));
+    if (o.chart === 'nl') L.push('تنبيه: الجدول غير المعملي ما بيحسبش السكر، فالنسبة ممكن تكون أقل من الحقيقي. اعمل تحليل الكوليسترول وأعد الحساب بالجدول المعملي.');
+  }
+  if (o.glu !== null){
+    L.push('السكر: ' + o.glu + ' مجم/ديسيلتر (' + (o.gluKind === 'fast' ? 'صايم' : o.gluKind === 'rand' ? 'عشوائي' : 'نوع القياس غير محدد') + ')' + (gluLabel(o) ? ' — ' + gluLabel(o) : ''));
+  }
+  if (S.drugName) L.push('اسم العلاج (اختياري): ' + S.drugName);
+  if (o.refer && o.refer.length) L.push('نظر في الإحالة: ' + o.refer.join(' | '));
+  if (o.sbpV !== null && (o.sbpV < 90 || (o.dbpV !== null && o.dbpV < 60))) L.push('قيمة منخفضة: الدليل مفيهوش توصية للضغط المنخفض، راجع الحالة إكلينيكيًا.');
+  L.push('أداة مساعدة لقرار الطبيب، ومش بديل عن الفحص.');
+  return L.join('\n');
+}
+
+/* ---------- Top-level UI ---------- */
+function setBadge(){
+  var b = $('chartBadge');
+  var t, cls;
+  if (S.hasLab === true){ t = 'الجدول: معملي'; cls = 'badge lab'; }
+  else if (S.hasLab === false){ t = 'الجدول: غير معملي'; cls = 'badge nl'; }
+  else { t = 'الجدول: لسه ما اتحددش'; cls = 'badge nb'; }
+  b.className = cls; b.textContent = t;
+}
+
+function setChip(){
+  var chip = $('bmiChip');
+  var bi = bmiInfo(S);
+  if (!bi){
+    chip.className = 'bmichip';
+    chip.style.removeProperty('--c');
+    chip.innerHTML = '<span class="mut">هيتحسب مؤشر الكتلة لما تكتب الطول والوزن.</span>';
+    return;
+  }
+  var v = Math.round(bi.v * 10) / 10;
+  var c = bmiCat(v);
+  chip.className = 'bmichip has';
+  chip.style.setProperty('--c', c.c.replace('var(--', 'var(--').replace(/^var\((.*)\)$/, '$1') === c.c ? c.c : c.c);
+  chip.innerHTML = '<span class="bl">مؤشر كتلة الجسم</span><span class="bv">' + v.toFixed(1) + '</span><span class="cat">' + c.t + '</span>';
+}
+
+function setErrors(o){
+  FIELDS.forEach(function(k){
+    var el = $('e-' + k), inp = document.querySelector('[data-in="' + k + '"]');
+    var msg = o.errors[k] || '';
+    var show = !!msg && (!inp || document.activeElement !== inp);
+    if (el){ el.textContent = msg; el.hidden = !show; }
+    if (inp){
+      inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      inp.closest('.inp') && inp.closest('.inp').classList.toggle('is-bad', !!msg);
+    }
+  });
+}
+
+function setProgress(o){
+  var pct = o.progNeed ? Math.round((o.progDone / o.progNeed) * 100) : 0;
+  $('pbar').style.width = pct + '%';
+  var txt = o.progDone === 0 && isPristine(S) ? 'لسه ما بدأتش'
+    : o.ok ? 'كل الخانات الأساسية اتكملت'
+    : 'اتكمل ' + o.progDone + ' من ' + o.progNeed + ' خانات أساسية';
+  $('ptxt').textContent = txt;
+  var steps = {st1: !!S.sex && S.age !== '' && S.smoker !== null && S.dm !== null, st2: S.sbp !== '' && S.dbp !== ''};
+  steps.st3 = o.ok || (S.hasLab === true && o.cholM !== null) || (S.hasLab === false && o.bmi !== null) || (!o.chartStep && S.hasLab !== null && false);
+  steps.st1 = steps.st1 && !o.errors.age;
+  steps.st2 = steps.st2 && !o.errors.sbp && !o.errors.dbp;
+  for (var k in steps){ $(k).classList.toggle('done', !!steps[k]); }
+  var nums = document.querySelectorAll('.num[data-num]');
+  for (var i = 0; i < nums.length; i++){
+    var sec = nums[i].closest('.step');
+    nums[i].textContent = sec.classList.contains('done') ? '✓' : nums[i].getAttribute('data-num');
+  }
+}
+
+function setBar(o){
+  var bnum = $('bnum'), btxt = $('btxt'), bsub = $('bsub'), bgo = $('bgo');
+  var errN = Object.keys(o.errors).length, n = o.missing.length + errN;
+  if (o.ok){
+    var idx = o.bandIdx;
+    bnum.className = 'bnum' + (o.override ? ' big' : '');
+    bnum.style.background = idx === null ? '' : 'var(--b' + idx + ')';
+    bnum.style.color = idx === null ? '' : 'var(--on-b' + idx + ')';
+    bnum.innerHTML = o.override ? 'أكتر من 20%' : (o.value !== null ? o.value + '%' : '—');
+    btxt.textContent = o.override ? 'مرض ثابت' : (idx !== null ? BANDS[idx] : 'السن ده خارج الجدول');
+    bsub.textContent = o.chart === 'lab' ? 'الجدول المعملي' : o.chart === 'nl' ? 'الجدول غير المعملي' : '';
+    bgo.setAttribute('aria-disabled', 'false');
+    return;
+  }
+  bnum.className = 'bnum'; bnum.style.background = ''; bnum.style.color = '';
+  bnum.textContent = '—';
+  bgo.setAttribute('aria-disabled', 'true');
+  if (isPristine(S)){ btxt.textContent = 'ابدأ بالجنس والسن'; bsub.textContent = ''; return; }
+  var first = errN ? ERRLBL[Object.keys(o.errors)[0]] + ': ' + o.errors[Object.keys(o.errors)[0]] : o.missing[0];
+  btxt.textContent = errN ? 'راجع خانة واحدة على الأقل' : 'باقي ' + n + (n === 1 ? ' خانة' : ' خانات');
+  bsub.textContent = first;
+}
+
+function render(){
+  openState();
+  var o = compute(S);
+  LAST = o;
+  $('exNote').hidden = !isExample;
+  var conv = $('convHint');
+  var cn = num(S.chol);
+  if (S.cholUnit === 'mgdl' && cn !== null && Number.isFinite(cn)) conv.textContent = 'محوّل: ' + r1(cn / 38.7).toFixed(1) + ' مول/لتر';
+  else conv.textContent = '';
+  setBadge();
+  setChip();
+  setErrors(o);
+  setProgress(o);
+  setBar(o);
+  var res = $('result');
+  if (isPristine(S)) res.innerHTML = emptyHTML();
+  else if (!o.ok) res.innerHTML = urgentHTML(o) + pendingHTML(o);
+  else res.innerHTML = urgentHTML(o) + readyHTML(o);
+  $('labBox').hidden = S.hasLab !== true;
+  $('bmiBox').hidden = S.hasLab !== false;
+  $('dmBox').hidden = S.dm !== true;
+  $('drugBox').hidden = !(S.dm === true || S.htn === true);
+  var rfn = riskList(S, o).length;
+  $('rfCount').textContent = rfn ? 'مسجّل: ' + rfn : '';
+  $('bmiDirectBox').hidden = !(bmiOpen || S.bmi !== '');
+  var bl = $('bmiLink');
+  bl.setAttribute('aria-expanded', String(!$('bmiDirectBox').hidden));
+  bl.hidden = !$('bmiBox').hidden ? false : true;
+  $('regCount').textContent = S.visitType === 'new' ? 'زيارة: جديد' : S.visitType === 'fu' ? 'زيارة: متردد' : '';
+  ttRender();
+}
+
+function syncUI(){
+  var inputs = document.querySelectorAll('[data-in]');
+  for (var i = 0; i < inputs.length; i++){
+    var k = inputs[i].getAttribute('data-in');
+    var v = S[k] == null ? '' : S[k];
+    /* Visit date shows the device date while no date was typed. */
+    if (k === 'visitDate' && !v) v = todayISO();
+    inputs[i].value = v;
+  }
+  var segs = document.querySelectorAll('[data-key][data-val]');
+  for (var j = 0; j < segs.length; j++){
+    var b = segs[j];
+    var key = b.getAttribute('data-key'), val = b.getAttribute('data-val');
+    var on;
+    /* HTN "known" is the htn checkbox itself; "new" is a separate flag. */
+    if (key === 'htnKind') on = val === 'new' ? S.htnKind === 'new' : S.htn === true;
+    else on = String(S[key]) === val;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  var checks = document.querySelectorAll('[data-check]');
+  for (var c = 0; c < checks.length; c++){ checks[c].checked = !!S[checks[c].getAttribute('data-check')]; }
+  $('cholUnit').textContent = S.cholUnit === 'mgdl' ? 'مجم/ديسيلتر' : S.cholUnit === 'mmol' ? 'مول/لتر' : '—';
+}
+
+function touch(){ isExample = false; }
+
+function setExample(){
+  S = merge(BLANK, EX); isExample = true; bmiOpen = false;
+  syncUI(); render();
+  $('exNote').hidden = false;
+}
+function newPatient(){
+  S = clone(BLANK); isExample = false; bmiOpen = false; OPEN = {}; ADDED_SIG = null;
+  /* Drop the old result first, otherwise render() reads its open panels back into OPEN. */
+  var rz = $('result'); if (rz) rz.innerHTML = '';
+  /* The optional register and risk panels go back to closed. The daily tally is not touched. */
+  var rb = $('regBox'), rf = $('rfBox');
+  if (rb) rb.open = false;
+  if (rf) rf.open = false;
+  syncUI(); render();
+  $('form').scrollIntoView({behavior:'auto', block:'start'});
+  /* Focus the first field without scrolling again and without opening a keyboard. */
+  var first = document.querySelector('button[data-key="sex"][data-val="m"]');
+  if (first && first.focus){ try { first.focus({preventScroll:true}); } catch (err) { first.focus(); } }
+}
+
+/* Copies txt to the clipboard. Falls back to a visible read-only box for manual copy. */
+function copyTxt(txt, okMsg, msgEl, boxEl){
+  var msg = msgEl || $('copyMsg'), box = boxEl || $('copyBox');
+  var done = function(ok){
+    if (ok){ msg.textContent = okMsg; box.hidden = true; }
+    else { box.hidden = false; box.value = txt; box.focus(); box.select(); msg.textContent = 'حدّد النص وانسخه يدويًا'; }
+  };
+  var fallback = function(){
+    box.hidden = false; box.value = txt; box.focus(); box.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    done(ok);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ done(true); }, fallback);
+  } else fallback();
+}
+function copyResult(){
+  if (!LAST || !LAST.ok) return;
+  copyTxt(copyText(LAST), 'اتنسخت النتيجة');
+}
+function copyRegister(){
+  if (!LAST || !LAST.ok) return;
+  copyTxt(regCopyText(S, LAST), 'اتنسخ السطر بتاع الدفتر');
+}
+function copyTally(){
+  ttCheck();
+  copyTxt(ttSummary(), 'اتنسخ ملخص العداد', $('ttMsg'), $('ttBox'));
+}
+
+document.addEventListener('click', function(e){
+  var t = e.target;
+  var seg = t.closest ? t.closest('[data-key][data-val]') : null;
+  if (seg){
+    var key = seg.getAttribute('data-key'), val = seg.getAttribute('data-val');
+    var pd = S.dm === true, ph = S.htn === true;
+    /* A second tap on the chosen option clears it back to "not selected". */
+    if (key === 'htnKind'){
+      /* "new today" means no known hypertension; "known" ticks the known-HTN box. */
+      var on = val === 'new' ? S.htnKind === 'new' : S.htn === true;
+      if (on){ S.htn = false; S.htnKind = null; }
+      else if (val === 'new'){ S.htn = false; S.htnKind = 'new'; }
+      else { S.htn = true; S.htnKind = null; }
+    }
+    else {
+      var was = String(S[key]) === val;
+      if (was) S[key] = null;
+      else if (key === 'smoker' || key === 'dm' || key === 'hasLab') S[key] = (val === 'true');
+      else S[key] = val;
+    }
+    dropDrugIfOff(pd, ph);
+    touch(); syncUI(); render(); return;
+  }
+  if (!t.closest) return;
+  if (t.closest('#resetBtn') || t.closest('#newBtn')){ newPatient(); return; }
+  if (t.closest('#exBtn') || t.closest('[data-act="example"]')){ setExample(); return; }
+  if (t.closest('#copyBtn')){ copyResult(); return; }
+  if (t.closest('#regCopyBtn')){ copyRegister(); return; }
+  if (t.closest('#ttAdd')){ ttAdd(); return; }
+  if (t.closest('#ttUndo')){ ttUndo(); return; }
+  if (t.closest('#ttReset')){ ttReset(); return; }
+  if (t.closest('#ttCopy')){ copyTally(); return; }
+  if (t.closest('#viewCaseBtn')){ rvOpen('case', t.closest('#viewCaseBtn')); return; }
+  if (t.closest('#ttView')){ rvOpen('day', t.closest('#ttView')); return; }
+  if (t.closest('#rvClose')){ rvClose(); return; }
+  if (t.closest('#bmiLink')){ bmiOpen = !bmiOpen; render(); if (bmiOpen) $('bmi').focus(); return; }
+  var ag = t.closest('#bgo');
+  if (ag){
+    e.preventDefault();
+    if (ag.getAttribute('aria-disabled') === 'true') return;
+    $('result').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+});
+
+document.addEventListener('input', function(e){
+  var el = e.target;
+  if (el.hasAttribute && el.hasAttribute('data-in')){
+    var dk = el.getAttribute('data-in');
+    S[dk] = dk === 'drugName' ? String(el.value).slice(0, 60) : el.value;
+    touch(); render();
+  }
+});
+document.addEventListener('focusout', function(e){
+  var el = e.target;
+  if (el.hasAttribute && el.hasAttribute('data-in')) render();
+});
+document.addEventListener('change', function(e){
+  var el = e.target;
+  if (el.hasAttribute && el.hasAttribute('data-check')){
+    var ck = el.getAttribute('data-check');
+    var pd = S.dm === true, ph = S.htn === true;
+    S[ck] = el.checked;
+    /* The HTN box settles the new/known question, so drop the "new today" flag. */
+    if (ck === 'htn') S.htnKind = null;
+    dropDrugIfOff(pd, ph);
+    touch(); syncUI(); render();
+  }
+});
+
+/* ---------- On-screen reports («التقرير النهائي» و«التقرير اليومي») ----------
+ * Built on demand from values already on screen and shown in a full-screen view.
+ * Closing clears the view. Nothing is stored and no patient identifier is kept.
+ */
+var RV_OPENER = null;
+function rvLogo(){
+  var im = document.querySelector('.logo img');
+  var src = im ? im.getAttribute('src') : '';
+  return src ? '<img class="rv-logo" alt="" src="' + esc(src) + '">' : '';
+}
+function rvHead(title, dateLbl, dateTxt){
+  return '<header class="rv-head">' + rvLogo()
+    + '<div class="rv-head-t"><p class="rv-kicker">مبادرة قلبك أمانة</p><h2 class="rv-h1">' + esc(title) + '</h2>'
+    + '<p class="rv-unit">وحدة طب الأسرة بعزب القصر – محافظة الوادي الجديد</p></div>'
+    + '<p class="rv-date"><span>' + esc(dateLbl) + '</span><b dir="ltr">' + esc(dateTxt) + '</b></p></header>';
+}
+function rvFoot(){
+  return '<footer class="rv-foot"><p><b>تصميم وإنتاج وحدة طب الأسرة بعزب القصر</b></p><p>أداة مساعدة، والقرار الطبي للطبيب</p></footer>';
+}
+function rvCard(cls, title, inner){
+  return '<section class="rv-card ' + cls + '"><h3>' + title + '</h3>' + inner + '</section>';
+}
+function rvFact(k, v){
+  return '<div class="rv-fact"><dt>' + k + '</dt><dd>' + esc(v) + '</dd></div>';
+}
+function rvBlk(cls, title, inner){
+  return '<div class="rv-blk ' + cls + '"><h4>' + title + '</h4>' + inner + '</div>';
+}
+function caseReportHTML(s, o){
+  var idx = o.bandIdx;
+  var big = o.override ? 'أكتر من 20%' : (o.value !== null ? o.value + '%' : '—');
+  var bandLbl = o.override ? 'مرض ثابت: بنتعامل معاه على إنه أكتر من 20%' : (idx !== null ? BANDS[idx] : 'السن ده خارج الجدول');
+  var bi = bmiInfo(s);
+  var rf = riskList(s, o);
+  var h = '<div class="rv-sheet">' + rvHead('التقرير النهائي للحالة', 'تاريخ الزيارة', fmtDMY(visitISO(s)));
+  if (o.urgent) h += urgentHTML(o);
+  h += '<div class="rv-grid">';
+  h += '<section class="rv-card rv-risk rv-w' + (idx === null ? '' : ' tb' + idx) + '"><h3>الخطورة خلال 10 سنين</h3>'
+    + '<div class="rv-risk-in"><div class="rv-gauge">' + gaugeSVG(idx, o.value, o.override) + '</div>'
+    + '<div class="rv-risk-t"><p class="rv-big">' + esc(big) + '</p>'
+    + '<p class="rv-pill' + (idx === null ? '' : ' b' + idx) + '">' + esc(bandLbl) + '</p>'
+    + '<p class="rv-muted">' + esc(chartLabel(o)) + '</p></div></div>' + legendHTML(idx) + '</section>';
+  h += rvCard('rv-c-teal', 'بيانات المريض', '<dl class="rv-facts">'
+    + rvFact('الفئة العمرية', regAgeLabel(s))
+    + rvFact('النوع', s.sex === 'm' ? 'ذكر' : s.sex === 'f' ? 'أنثى' : '—')
+    + rvFact('التدخين', s.smoker === true ? 'مدخن' : s.smoker === false ? 'غير مدخن' : '—')
+    + rvFact('مؤشر كتلة الجسم', bi ? bi.v.toFixed(1) : '—')
+    + rvFact('السكر', s.dm === true ? 'عنده سكر' : s.dm === false ? 'مفيش سكر' : '—')
+    + '</dl>');
+  h += rvCard('rv-c-amber', 'عوامل الخطر الموجودة', rf.length
+    ? '<ul class="rv-tags">' + rf.map(function(k){ return '<li>' + esc(RF_LABEL[k]) + '</li>'; }).join('') + '</ul>'
+    : '<p class="rv-muted">مفيش عوامل خطر مسجلة.</p>');
+  var R = indicatorRows(o);
+  h += rvCard('rv-w rv-c-blue', 'القياسات', R.length
+    ? '<ul class="rv-meas">' + R.map(function(r){
+        var k = IND_LVL[r.lvl];
+        return '<li><span class="rv-mn">' + esc(r.n) + '</span><span class="rv-mv" dir="ltr">' + esc(r.v) + '</span>'
+          + '<span class="rv-chip l' + r.lvl + '"><i aria-hidden="true">' + k.i + '</i> ' + esc(r.lbl) + '</span></li>';
+      }).join('') + '</ul>'
+    : '<p class="rv-muted">مفيش قياسات مسجلة.</p>');
+  var t = '<div class="rv-plan">';
+  t += rvBlk('', 'الضغط', '<p>الهدف أقل من ' + o.tS + '/' + o.tD + ' ملليمتر زئبق. التصنيف: ' + esc(BP_CATS[o.bpc].t) + '.</p>');
+  t += rvBlk('', 'الستاتين (الدهون)', o.st.length
+    ? ul(o.st.map(function(x){ return x.t; })) + '<p><b>الجرعة المرجعية:</b> ' + (o.topLvl === 2 ? DOSE_HIGH : DOSE_MOD) + '</p>'
+    : '<p>الإرشادات ما بتحددش ستاتين للحالة دي لوحدها. قيّم الدهون حسب بروتوكول الدهون.</p>');
+  if (o.ldlTarget !== null) t += rvBlk('', 'هدف الـ LDL', '<p>أقل من ' + o.ldlTarget + ' مجم/ديسيلتر. أعد قياس الدهون بعد 4 لـ 6 أسابيع.</p>');
+  t += rvBlk('', 'الأسبرين', '<p>' + esc(o.aspirin) + '</p>');
+  if (o.refer.length) t += rvBlk('rv-alert', 'إحالة', ul(o.refer));
+  if (o.notes.length) t += rvBlk('', 'ملاحظات', ul(o.notes));
+  if (o.dm) t += '<div class="rv-wb">' + dmBlockHTML(o) + '</div>';
+  if (S.drugName) t += rvBlk('rv-drug', 'اسم العلاج (اختياري)', '<p>' + esc(S.drugName) + '</p>');
+  t += '</div>';
+  h += rvCard('rv-w rv-c-accent', 'العلاج والخطة', t);
+  var f = '';
+  if (o.urgent) f += '<p class="rv-alertline">حوّل المريض فورًا للعلاج العاجل.</p>';
+  else {
+    f += '<div class="rv-next"><span>الموعد القادم</span><b>' + esc(regFollow(s, o)) + '</b></div>';
+    if (o.cat) f += '<p class="rv-muted">' + esc(FOLLOW[o.cat]) + '</p>';
+  }
+  f += '<p class="rv-muted">لو ظهرت أعراض، رجّع المريض بدري.</p>';
+  h += rvCard('rv-c-green', 'المتابعة', f);
+  h += rvCard('rv-c-plum', 'نمط الحياة', '<ol class="rv-life">' + LIFE_ITEMS.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>');
+  h += '</div>' + rvFoot() + '</div>';
+  return h;
+}
+function dayReportHTML(){
+  ttCheck();
+  var c = TT.c || {}, g = function(k){ return c[k] || 0; };
+  var total = g('total');
+  var groups = [
+    ['الزيارة', [['جديد','v_new'],['متردد','v_fu']]],
+    ['السن', [['18-40','a_1840'],['40-65','a_4065'],['أكتر من 65','a_65p']]],
+    ['النوع', [['ذكر','s_m'],['أنثى','s_f']]],
+    ['مؤشر كتلة الجسم', [['أقل من 30','b_lt30'],['30 أو أكتر','b_gt30']]],
+    ['الخطورة', [['أقل من 5%','r_lt5'],['من 5% لأقل من 10%','r_5_10'],['من 10% لأقل من 20%','r_10_20'],['20% أو أكتر','r_gt20']]],
+    ['التصنيف', [['سكر','c_dm'],['ضغط','c_htn'],['سكر وضغط','c_both']]]
+  ];
+  var h = '<div class="rv-sheet">' + rvHead('التقرير اليومي', 'تاريخ اليوم', fmtDMY(TT.d));
+  if (!total){
+    h += '<section class="rv-card rv-empty rv-c-accent"><p>مفيش حالات مسجلة في العداد النهارده.</p></section>';
+  } else {
+    h += '<div class="rv-total"><p>إجمالي الحالات</p><b>' + total + '</b></div>';
+    h += '<div class="rv-grid">';
+    groups.forEach(function(G, gi){
+      h += '<section class="rv-card rv-d' + gi + '"><h3>' + G[0] + '</h3><ul class="rv-rows">';
+      G[1].forEach(function(r){
+        var n = g(r[1]);
+        var pct = Math.round(n * 100 / total);
+        h += '<li><div class="rv-row"><span>' + esc(r[0]) + '</span><b>' + n + '</b></div>'
+          + '<div class="rv-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div></li>';
+      });
+      h += '</ul></section>';
+    });
+    h += '</div>';
+  }
+  h += rvFoot() + '</div>';
+  return h;
+}
+function rpCanCase(){ return !!(LAST && LAST.ok && !isPristine(S)); }
+function rvOpen(kind, opener){
+  var html, title;
+  if (kind === 'case'){
+    if (!rpCanCase()) return;
+    html = caseReportHTML(S, LAST);
+    title = 'التقرير النهائي للحالة';
+  } else {
+    html = dayReportHTML();
+    title = 'التقرير اليومي';
+  }
+  RV_OPENER = opener || document.activeElement;
+  $('rvTitle').textContent = title;
+  $('rvBody').innerHTML = html;
+  $('rv').hidden = false;
+  document.documentElement.classList.add('rv-lock');
+  $('rvScroll').scrollTop = 0;
+  $('rvClose').focus();
+}
+function rvClose(){
+  var rv = $('rv');
+  if (rv.hidden) return;
+  rv.hidden = true;
+  $('rvBody').innerHTML = '';
+  $('rvTitle').textContent = '';
+  document.documentElement.classList.remove('rv-lock');
+  var op = RV_OPENER;
+  RV_OPENER = null;
+  if (op && document.contains(op) && typeof op.focus === 'function') op.focus();
+}
+/* While the view is open, Escape closes it and Tab stays on the close button. */
+document.addEventListener('keydown', function(e){
+  if ($('rv').hidden) return;
+  if (e.key === 'Escape' || e.key === 'Esc'){ e.preventDefault(); rvClose(); return; }
+  if (e.key === 'Tab'){ e.preventDefault(); $('rvClose').focus(); }
+});
+/* Details panels open while printing, and go back after. */
+window.addEventListener('beforeprint', function(){
+  var d = document.querySelectorAll('details.sec');
+  for (var i = 0; i < d.length; i++){ d[i].setAttribute('data-was', d[i].open ? '1' : '0'); d[i].open = true; }
+});
+window.addEventListener('afterprint', function(){
+  var d = document.querySelectorAll('details.sec');
+  for (var i = 0; i < d.length; i++){ d[i].open = d[i].getAttribute('data-was') === '1'; }
+});
+
+ttLoad();
+syncUI();
+render();
+})();
+</script>
+</body>
+</html>
