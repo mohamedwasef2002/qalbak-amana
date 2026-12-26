@@ -1032,6 +1032,11 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
 .nmode #st3,.nmode #st4,.nmode #labBox,.nmode #bmiBox,.nmode #bmiDirectBox,.nmode #bmiLink,.nmode #dmBox,.nmode #regBox,.nmode #rfBox,.nmode #tally,.nmode #drugBox,.nmode .exrow,.nmode .nurse,.nmode .actions,.nmode .pdfrow,.nmode .copymsg,.nmode .walink-wrap,.nmode details.sec[data-sec="src"]{display:none!important}
 .nmode .docrow{margin-top:14px}
 .nmode .docrow{display:flex;justify-content:center}
+/* v13: nursing mode puts the patient fields (name, file no., phone) above the steps. */
+.nmode .layout{display:flex;flex-direction:column}
+.nmode .side{display:contents}
+.nmode .pidbox{order:-1;border:2px solid var(--t-teal,#2a7f8a)}
+.pidtitle{margin:0;font-weight:800}
 .docrow .btn{min-width:60%;padding:14px 16px;font-size:1.05em}
 @media (prefers-reduced-motion: reduce){.dangerbox{animation:none!important}}
 /* ===== Performance pass: lighter scrolling, same look. ===== */
@@ -1391,10 +1396,15 @@ details.sec[data-sec="life"] .pc-body>.muted{font-size:.92rem;padding-inline:2px
     </form>
 
     <aside class="side" aria-label="النتيجة">
-      <div class="pidbox no-print">
-        <div class="field"><label for="patientId">اسم أو رقم المريض <span class="optional">اختياري</span></label>
-          <div class="inp"><input id="patientId" data-in="patientId" maxlength="60" autocomplete="off" placeholder="مثال: أ. محمد — ملف 12"></div>
-          <p class="fhint">بيدخل في رسالة التمريض وفي ملف الـ PDF لو اخترت، ومش بيتحفظ على الجهاز. لو فاضي، الرسالة والملف بيتعملوا من غيره.</p></div>
+      <div class="pidbox no-print" id="pidBox">
+        <p class="pidtitle">بيانات المريض</p>
+        <div class="field"><label for="patientId">اسم المريض <span class="optional">اختياري</span></label>
+          <div class="inp"><input id="patientId" data-in="patientId" maxlength="60" autocomplete="off" placeholder="مثال: أ. محمد"></div></div>
+        <div class="field"><label for="famFile">رقم الملف العائلى <span class="optional">اختياري</span></label>
+          <div class="inp"><input id="famFile" data-in="famFile" type="text" inputmode="numeric" maxlength="30" autocomplete="off" placeholder="مثال: 1234"></div></div>
+        <div class="field"><label for="phone">رقم الموبايل <span class="optional">اختياري</span></label>
+          <div class="inp"><input id="phone" data-in="phone" type="tel" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="01xxxxxxxxx"></div>
+          <p class="fhint">بيتحفظوا على الجهاز ده بس. بيدخلوا في الدفاتر الـ3، ورسالة التمريض، ورسالة الدكتور، وملف الـ PDF لو اخترت. الحالة الجديدة بتمسحهم.</p></div>
         <button class="linkbtn" id="nurseSetBtn" type="button" aria-haspopup="dialog">أرقام التمريض</button>
       </div>
       <div class="result" id="result"></div>
@@ -1419,7 +1429,7 @@ details.sec[data-sec="life"] .pc-body>.muted{font-size:.92rem;padding-inline:2px
     </div>
   </details>
 
-  <p class="foot"><b>بيانات المريض ما بتتحفظش على الجهاز.</b> ومش بتتبعت لوحدها: رسالة التمريض بتتفتح في واتساب، والضغط على إرسال بتعمله إنت. كل الحسابات بتتم على جهازك وبس. عداد اليوم بيحفظ أرقام بس على جهازك، ومن غير أي بيانات مريض.</p>
+  <p class="foot"><b>بيانات المريض (الاسم ورقم الملف والموبايل) بتتحفظ على الجهاز ده بس.</b> ومش بتتبعت لوحدها: رسالة التمريض بتتفتح في واتساب، والضغط على إرسال بتعمله إنت. كل الحسابات بتتم على جهازك وبس. عداد اليوم بيحفظ أرقام بس على جهازك، ومن غير أي بيانات مريض.</p>
   <p class="perf-row"><button class="linkbtn" id="liteBtn" type="button">وضع الأداء الخفيف: تلقائي</button></p>
 </main>
 
@@ -1493,7 +1503,7 @@ var CH = {"lab":{"nodm":{"70-74":{"M_NS":[[37,40,43,46,50],[31,33,36,40,43],[26,
 var PRESET = null;
 
 var EX = {sex:'m', age:'55', smoker:true, dm:false, hba1c:'', sbp:'150', dbp:'90', hasLab:true, cholUnit:'mmol', chol:'6', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, sedentary:false, famHx:false, dyslip:false};
-var BLANK = {patientId:'', sex:null, age:'', smoker:null, dm:null, hba1c:'', sbp:'', dbp:'', glu:'', gluKind:null, hasLab:null, cholUnit:null, chol:'', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, sedentary:false, famHx:false, dyslip:false, visitType:null, visitDate:'', dmKind:null, htnKind:null, drugName:''};
+var BLANK = {patientId:'', famFile:'', phone:'', sex:null, age:'', smoker:null, dm:null, hba1c:'', sbp:'', dbp:'', glu:'', gluKind:null, hasLab:null, cholUnit:null, chol:'', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, sedentary:false, famHx:false, dyslip:false, visitType:null, visitDate:'', dmKind:null, htnKind:null, drugName:''};
 /* Daily tally state (counters only). TT.c = counts by key, TT.h = history of keys for undo, TT.d = day. */
 var TT = null, TT_MEM = false, ADDED_SIG = null;
 
@@ -2119,16 +2129,32 @@ function regNamesSave(map){
 }
 /* Name, file no. and phone: typed by the nurse, kept on this device only. Never sent anywhere (not in the message, the PDF or the case link). */
 var REG_P_KEY = 'qalbak_regperson', REG_P_MEM = null;
-function regPerson(){
+/* Name, file no. and phone: one set (the side box), stored on this device only (never sent to a server). */
+function personOf(s){
+  function g(k, n){ return String(s && s[k] != null ? s[k] : '').trim().slice(0, n); }
+  return {name: g('patientId', 60), file: g('famFile', 30), phone: g('phone', 20)};
+}
+function personStored(){
   var raw = null;
   if (REG_P_MEM !== null) raw = REG_P_MEM;
   else { try { raw = JSON.parse(window.localStorage.getItem(REG_P_KEY) || 'null'); } catch (err) { raw = null; } }
-  function g(k){ var v = raw && typeof raw[k] === 'string' ? raw[k].trim() : ''; return v.slice(0, REG_NAME_MAX); }
-  return {name: g('name'), file: g('file'), phone: g('phone')};
+  function g(k, n){ var v = raw && typeof raw[k] === 'string' ? raw[k].trim() : ''; return (v.length <= n && !/[<>]/.test(v)) ? v : ''; }
+  return {name: g('name', 60), file: g('file', 30), phone: g('phone', 20)};
 }
+function regPerson(){ return personOf(S); }
 function regPersonSave(p){
-  REG_P_MEM = p;
-  try { window.localStorage.setItem(REG_P_KEY, JSON.stringify(p)); } catch (err) {}
+  REG_P_MEM = {name: p.name || '', file: p.file || '', phone: p.phone || ''};
+  try { window.localStorage.setItem(REG_P_KEY, JSON.stringify(REG_P_MEM)); } catch (err) {}
+}
+function personPersist(){ regPersonSave(personOf(S)); }
+function personInit(){ var P = personStored(); S.patientId = P.name; S.famFile = P.file; S.phone = P.phone; }
+/* The lines that carry the patient fields in the message, the doctor link and the file. Empty fields are left out. */
+function personLines(){
+  var P = personOf(S), R = [];
+  if (P.name) R.push('المريض: ' + P.name);
+  if (P.file) R.push('رقم الملف العائلى: ' + P.file);
+  if (P.phone) R.push('رقم الموبايل: ' + P.phone);
+  return R;
 }
 function regPersonClear(){ regPersonSave({name: '', file: '', phone: ''}); }
 /* Which registers apply to this case. The daily register always applies once there is a result. */
@@ -2144,11 +2170,7 @@ function regCardHTML(s, o){
   var N = regNamesLoad(), P = regPerson(), h = '';
   h += '<section class="regbox regcard" aria-labelledby="regH"><h3 id="regH">سجّل في الدفاتر</h3>';
   h += '<p class="regnote">الخانات اللي الأداة عارفاها بتتملى لوحدها، والباقي فاضي تكتبه إنت. كل دفتر في قسم لوحده، اضغط على اسمه عشان تفتحه.</p>';
-  h += '<div class="regperson no-print"><p class="regpt">بيانات المريض للدفاتر: بتتحفظ على الجهاز ده بس، ومش بتتبعت في الرسالة ولا في ملف PDF ولا في رابط الحالة.</p>'
-    + '<label class="rgl" for="regP_name">الاسم</label><input class="regin" id="regP_name" type="text" maxlength="60" autocomplete="off" value="' + esc(P.name) + '">'
-    + '<label class="rgl" for="regP_file">رقم الملف العائلى</label><input class="regin" id="regP_file" type="text" maxlength="60" autocomplete="off" value="' + esc(P.file) + '">'
-    + '<label class="rgl" for="regP_phone">رقم الموبايل</label><input class="regin" id="regP_phone" type="tel" maxlength="60" autocomplete="off" value="' + esc(P.phone) + '">'
-    + '</div>';
+  h += '<p class="regpt no-print">الاسم ورقم الملف العائلى ورقم الموبايل بتتكتب فوق في «بيانات المريض»، وبتتملى هنا لوحدها.</p>';
   regsList(s, o).forEach(function(k){
     var t = '';
     regRowsFor(k, s, o).forEach(function(r){ t += '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + regCellHTML(r[1]) + '</td></tr>'; });
@@ -2168,13 +2190,13 @@ function regPaintPerson(){
     td.innerHTML = regCellHTML(map[th.textContent]);
   }
 }
-/* One block per register for the nurse message and the PDF: title, then the filled columns. Personal fields are left out. */
+/* One block per register for the nurse message and the PDF: title, then the filled columns (name, file no. and phone included). */
 function regSectionsFor(s, o){
   var N = regNamesLoad();
   return regsList(s, o).map(function(k){
     var parts = [];
     regRowsFor(k, s, o).forEach(function(r){
-      if (r[1] === '' || r[0] === 'م' || REG_PERSON_COLS.indexOf(r[0]) !== -1) return;
+      if (r[1] === '' || r[0] === 'م') return;
       parts.push(r[0].replace(/\s*\([^)]*\)$/, '') + ': ' + r[1]);
     });
     return {k: k, title: N[k], parts: parts};
@@ -2239,7 +2261,7 @@ function caseLoadFromHash(){
     else if (b === null && (v === null || (typeof v === 'string' && v.length <= 20 && !/[<>]/.test(v)))) next[k] = v;
   });
   if (!ok) return;
-  S = next; isExample = false; bmiOpen = false; OPEN = {}; CASE_FROM = true;
+  S = next; isExample = false; bmiOpen = false; OPEN = {}; CASE_FROM = true; personPersist();
 }
 function waOpenLink(url){
   var a = document.createElement('a');
@@ -2258,8 +2280,7 @@ function docSend(){
   var o = LAST, L = [];
   L.push('حالة من وحدة التمريض — قلبك أمانة');
   L.push('التاريخ: ' + fmtDMY(visitISO(S)) + ' — الوقت: ' + nowHMS());
-  var pid = String(S.patientId || '').trim();
-  if (pid) L.push('المريض: ' + pid);
+  personLines().forEach(function(x){ L.push(x); });
   L.push('الضغط: ' + (S.sbp && S.dbp ? S.sbp + '/' + S.dbp : '—'));
   if (o.glu !== null && o.glu !== undefined) L.push('السكر: ' + o.glu + ' مجم/دل');
   if (dangerList(o).length) L.push('تنبيه: قراءة خطيرة، محتاجة تشوفها دلوقتي.');
@@ -2791,9 +2812,13 @@ function syncUI(){
 }
 
 function touch(){ isExample = false; }
+/* Arabic-Indic and Persian digits become 0-9 (phone and file no.). */
+function toWesternDigits(v){
+  return String(v).replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); }).replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); });
+}
 
 function setExample(){
-  S = merge(BLANK, EX); isExample = true; bmiOpen = false;
+  var KP = personOf(S); S = merge(BLANK, EX); S.patientId = KP.name; S.famFile = KP.file; S.phone = KP.phone; isExample = true; bmiOpen = false;
   syncUI(); render();
   $('exNote').hidden = false;
 }
@@ -2929,18 +2954,16 @@ document.addEventListener('click', function(e){
   }
 });
 
-document.addEventListener('change', function(e){
-  var el = e.target;
-  if (!el || !el.id || el.id.indexOf('regP_') !== 0) return;
-  regPersonSave({name: $('regP_name').value, file: $('regP_file').value, phone: $('regP_phone').value});
-  regPaintPerson();
-});
-
 document.addEventListener('input', function(e){
   var el = e.target;
   if (el.hasAttribute && el.hasAttribute('data-in')){
     var dk = el.getAttribute('data-in');
-    S[dk] = (dk === 'drugName' || dk === 'patientId') ? String(el.value).slice(0, 60) : el.value;
+    if (dk === 'famFile' || dk === 'phone'){
+      var nd = toWesternDigits(el.value);
+      if (nd !== el.value) el.value = nd;
+      S[dk] = nd.slice(0, dk === 'phone' ? 20 : 30);
+    } else S[dk] = (dk === 'drugName' || dk === 'patientId') ? String(el.value).slice(0, 60) : el.value;
+    if (dk === 'patientId' || dk === 'famFile' || dk === 'phone') personPersist();
     touch(); render();
   }
 });
@@ -3184,7 +3207,7 @@ function pdfModel(withPid, notes){
   if (o.dm) plan.push({h: 'السكر (حسب الدليل)', lines: pdfHtmlLines(dmBlockHTML(o)).slice(1)});
   if (s.drugName) plan.push({h: 'اسم العلاج (اختياري)', lines: [pdfDecode(s.drugName)]});
   return {
-    pid: withPid ? String(s.patientId || '').trim() : '',
+    pid: withPid ? personLines() : [],
     date: fmtDMY(visitISO(s)),
     urgent: !!o.urgent,
     urgentLines: o.urgent ? pdfHtmlLines(urgentHTML(o)) : [],
@@ -3304,7 +3327,8 @@ function pdfHeader(m){
   pdfDraw('وحدة طب الأسرة بعزب القصر – محافظة الوادي الجديد', PDF_RX - 74, 80, {f: '400 9px Cairo', c: PDF_RGB.muted, a: 'right'});
   pdfDraw('تاريخ الزيارة ووقت الملف', PDF_LX, 40, {f: '400 9px Cairo', c: PDF_RGB.muted, a: 'left'});
   pdfDraw(m.date + '  ' + nowHMS(), PDF_LX, 60, {f: '700 13px Cairo', c: PDF_RGB.ink, a: 'left', dir: 'ltr'});
-  if (m.pid) pdfDraw('المريض: ' + m.pid, PDF_LX, 80, {f: '700 10px Cairo', c: PDF_RGB.ink, a: 'left', max: 170});
+  if (m.pid && m.pid.length) pdfDraw(m.pid[0], PDF_LX, 80, {f: '700 10px Cairo', c: PDF_RGB.ink, a: 'left', max: 200});
+  if (m.pid && m.pid.length > 1) pdfDraw(m.pid.slice(1).join(' | '), PDF_LX, 92, {f: '700 8.5px Cairo', c: PDF_RGB.ink, a: 'left', max: 200});
   pdfRule(98);
   PDF.y = 116;
 }
@@ -3555,10 +3579,10 @@ function pdfOpen(opener, nurse){
   PDF_NURSE = !!nurse;
   var pt = $('pdfTitle'); if (pt) pt.textContent = PDF_NURSE ? 'إرسال PDF للتمريض' : 'ملف الحالة PDF';
   var pg0 = $('pdfGo'); if (pg0 && !PDF_BUSY) pg0.textContent = pdfGoLabel();
-  var pid = String(S.patientId || '').trim();
+  var PL = personLines(), pid = PL.length ? PL.join(' | ') : '';
   var cb = $('pdfPid'), tx = $('pdfPidTxt');
-  if (cb){ cb.disabled = !pid; cb.checked = !!pid; }
-  if (tx) tx.textContent = pid ? ('اكتب في الملف: ' + pid) : 'مفيش اسم أو رقم مكتوب في الحقل، فالملف هيتعمل من غيره.';
+  if (cb){ cb.disabled = !PL.length; cb.checked = !!PL.length; }
+  if (tx) tx.textContent = pid ? ('اكتب في الملف: ' + pid) : 'مفيش بيانات مريض مكتوبة، فالملف هيتعمل من غيرها.';
   var ta = $('pdfNotes'); if (ta) ta.value = PDF_NOTES;
   pdfSetMsg('');
   sheetOpen('pdfSheet', opener, 'pdfGo');
@@ -3694,8 +3718,7 @@ function nurseText(o){
   var L = [], M = [], P = [];
   L.push('ملخص للتمريض — قلبك أمانة');
   L.push('التاريخ: ' + fmtDMY(visitISO(S)) + ' — الوقت: ' + nowHMS());
-  var pid = String(S.patientId || '').trim();
-  if (pid) L.push('المريض: ' + pid);
+  personLines().forEach(function(x){ L.push(x); });
   if (dangerList(o).length) L.push('تنبيه: قراءة خطيرة، محتاجة الدكتور دلوقتي.');
   L.push('السن: ' + (S.age ? S.age + ' سنة' : '—'));
   if (S.sex === 'm' || S.sex === 'f') L.push('الجنس: ' + (S.sex === 'm' ? 'رجل' : 'سيدة'));
@@ -3960,6 +3983,7 @@ clockTick();
 setInterval(clockTick, 1000);
 document.querySelectorAll('[data-kin]').forEach(kinSplit);
 
+personInit();
 caseLoadFromHash();
 ttLoad();
 syncUI();
