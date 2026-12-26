@@ -1046,6 +1046,81 @@ html.lite .logo,html.lite .kicker::before,html.lite .ecg-live,html.lite .kin::af
 html.lite .ecg-live{filter:none}
 html.lite .kin .k{text-shadow:none}
 html.lite .rcard,html.lite .rv-card{transform:none !important;transition:none !important}
+/* ===== v11: professional cards for drug treatment (teal), lipids (plum) and lifestyle (green) and follow-up (slate).
+   Each card has a coloured title bar with a small icon (CSS masks, no images), items are tidy rows or numbered chips.
+   Presentation only: same text, same classes the tests read. No motion added, no blur, print stays plain. ===== */
+:root{
+  --ic-pill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='rotate(-45 12 12)' fill='none' stroke='%23000' stroke-width='2'%3E%3Crect x='2' y='8' width='20' height='8' rx='4'/%3E%3Cpath d='M12 8v8'/%3E%3C/g%3E%3C/svg%3E");
+  --ic-drop:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.5s6 6.3 6 10.7a6 6 0 0 1-12 0C6 9.8 12 3.5 12 3.5z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --ic-leaf:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 19C5 10 10 5 20 4c0 10-5 15-15 15z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M5 19l7-7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --ic-cross:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 3h6v6h6v6h-6v6H9v-6H3V9h6z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --ic-heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --ic-cal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+/* Shared icon: a mask filled with the current colour. The icon is chosen per card with --ic. */
+.pc-h::before,.rv-blk h4::before,.rv-card>h3::before,details.sec[data-sec="drug"] summary::before,details.sec[data-sec="life"] summary::before{
+  content:"";flex:none;width:20px;height:20px;background:currentColor;
+  -webkit-mask:var(--ic,var(--ic-pill)) center/contain no-repeat;mask:var(--ic,var(--ic-pill)) center/contain no-repeat}
+
+/* Inline result: the two sections keep their collapsible bar, now with an icon. */
+details.sec[data-sec="drug"] summary,details.sec[data-sec="life"] summary{min-height:56px;gap:10px;font-size:1.02rem;border-radius:14px;padding:0 14px 0 16px}
+details.sec[data-sec="drug"] summary{--ic:var(--ic-pill);background:color-mix(in srgb,var(--t-teal) 16%,var(--surface));border-bottom:1px solid color-mix(in srgb,var(--t-teal) 30%,var(--line))}
+details.sec[data-sec="life"] summary{--ic:var(--ic-leaf);background:color-mix(in srgb,var(--t-green) 16%,var(--surface));border-bottom:1px solid color-mix(in srgb,var(--t-green) 30%,var(--line))}
+details.sec[data-sec="drug"][open] summary,details.sec[data-sec="life"][open] summary{border-radius:14px 14px 0 0}
+details.sec[data-sec="drug"] summary::before{color:var(--t-teal)}
+details.sec[data-sec="life"] summary::before{color:var(--t-green)}
+details.sec[data-sec="drug"],details.sec[data-sec="life"]{overflow:hidden;padding:0}
+details.sec[data-sec="drug"] .secbody,details.sec[data-sec="life"] .secbody{padding:12px;gap:12px}
+details.sec[data-sec="drug"] .secbody{gap:12px}
+
+/* Inline cards: lipid (plum) and drug (teal). Title bar, then rows. */
+details.sec .pcard{--tint:var(--t-teal);display:grid;align-content:start;min-width:0;border:1px solid color-mix(in srgb,var(--tint) 35%,var(--line));border-inline-start:4px solid var(--tint);border-radius:14px;overflow:hidden;background:var(--surface)}
+details.sec .pc-lipid{--tint:var(--t-plum);--ic:var(--ic-drop)}
+details.sec .pc-drug{--tint:var(--t-teal);--ic:var(--ic-pill)}
+details.sec .pcard>.pc-h{margin:0;display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:1.02rem;font-weight:800;line-height:1.4;color:var(--tint);background:color-mix(in srgb,var(--tint) 14%,var(--surface));border-bottom:1px solid color-mix(in srgb,var(--tint) 28%,var(--line))}
+details.sec .pc-body{padding:12px;display:grid;gap:10px;align-content:start}
+details.sec .pc-body>.block{display:grid;gap:4px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--tint) 20%,var(--line-2));background:color-mix(in srgb,var(--tint) 6%,var(--surface));border-top:1px solid color-mix(in srgb,var(--tint) 20%,var(--line-2))}
+details.sec .pc-body>.block:first-child{padding-top:10px}
+details.sec .pc-body>.block h4{color:var(--tint);font-size:.98rem;font-weight:800}
+details.sec .pc-body>.block p{font-weight:600}
+details.sec .pc-body>.block li{font-weight:600}
+
+/* Lifestyle inline: numbered chips, each its own row */
+details.sec .secbody .pc-list{display:grid;gap:8px;list-style:none;counter-reset:lf;padding:0;margin:0}
+details.sec .secbody .pc-list li{counter-increment:lf;position:relative;min-width:0;padding:10px 12px 10px 48px;border-radius:12px;font-weight:600;line-height:1.7;background:color-mix(in srgb,var(--t-green) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--t-green) 24%,var(--line))}
+details.sec .secbody .pc-list li::before{content:counter(lf);position:absolute;inset-inline-start:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--t-green);color:var(--surface);font-weight:800;font-size:.86rem;line-height:1}
+details.sec[data-sec="life"] .pc-body>.muted{font-size:.92rem;padding-inline:2px}
+
+/* Report sheet: the treatment card has a teal bar, lipid rows are plum, BP rows blue-slate; life is green, follow-up slate. */
+.rv-c-accent>h3,.rv-c-green>h3,.rv-c-slate>h3{display:flex;align-items:center;gap:10px;margin:-16px -16px 0;padding:12px 16px;border-bottom:1px solid color-mix(in srgb,var(--tint) 30%,var(--line));background:color-mix(in srgb,var(--tint) 15%,var(--surface));color:var(--tint)}
+.rv-c-accent>h3{--ic:var(--ic-pill)}
+.rv-c-green>h3{--ic:var(--ic-leaf)}
+.rv-c-slate{--tint:var(--t-slate)}
+.rv-c-slate>h3{--ic:var(--ic-cal)}
+.rv-c-slate>h3::before{background:var(--t-slate)}
+.rv-card>h3::before{background:var(--tint)}
+.rv-blk{border-radius:14px}
+.rv-blk h4{display:flex;align-items:center;gap:8px}
+.rv-blk h4::before{--ic:var(--ic-pill);color:var(--accent)}
+.rv-blk.rv-lipid{border-inline-start-color:var(--t-plum);background:color-mix(in srgb,var(--t-plum) 6%,var(--surface))}
+.rv-blk.rv-lipid h4{color:var(--t-plum)}
+.rv-blk.rv-lipid h4::before{--ic:var(--ic-drop);color:var(--t-plum)}
+.rv-blk.rv-bp{border-inline-start-color:var(--t-blue);background:color-mix(in srgb,var(--t-blue) 6%,var(--surface))}
+.rv-blk.rv-bp h4{color:var(--t-blue)}
+.rv-blk.rv-bp h4::before{--ic:var(--ic-heart);color:var(--t-blue)}
+.rv-blk.rv-alert h4::before{--ic:var(--ic-cross);color:var(--bad)}
+.rv-blk.rv-drug h4::before{color:var(--t-blue)}
+.rv-card .rv-life{gap:8px}
+.rv-card .rv-life li{padding:10px 12px 10px 50px;border-radius:12px;background:color-mix(in srgb,var(--tint) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--tint) 24%,var(--line))}
+.rv-card .rv-life li::before{inset-inline-start:11px;top:50%;transform:translateY(-50%);width:28px;height:28px;background:var(--tint);color:var(--surface);font-size:.92rem}
+
+@media print{
+  details.sec .pcard,details.sec .pc-body>.block,.rv-blk{background:#fff !important;color:#000 !important;border-color:#000 !important}
+  details.sec .pcard>.pc-h{background:#fff !important;color:#000 !important;border-bottom:1px solid #000 !important}
+  details.sec .pc-h::before,details.sec summary::before{background:#000 !important}
+  details.sec .secbody .pc-list li{background:#fff !important;border:1px solid #000 !important;color:#000 !important}
+  details.sec .secbody .pc-list li::before{background:#000 !important;color:#fff !important}
+}
 </style>
 </head>
 <body>
@@ -2479,21 +2554,24 @@ function readyHTML(o){
   h += ecgHTML(o);
   h += riskResultHTML(o);
 
-  var d = '';
+  /* Lipid rows (statin, dose, LDL target) and drug rows (aspirin, referral, BP) sit in two cards. Same text as before. */
+  var dl = '', dd = '';
   if (o.st.length){
-    d += '<div class="block"><h4>الستاتين (الدهون)</h4>' + ul(o.st.map(function(x){ return x.t; })) + '</div>';
-    d += '<div class="block"><h4>الجرعة المرجعية</h4><p>' + (o.topLvl === 2 ? DOSE_HIGH : DOSE_MOD) + '</p></div>';
+    dl += '<div class="block"><h4>الستاتين (الدهون)</h4>' + ul(o.st.map(function(x){ return x.t; })) + '</div>';
+    dl += '<div class="block"><h4>الجرعة المرجعية</h4><p>' + (o.topLvl === 2 ? DOSE_HIGH : DOSE_MOD) + '</p></div>';
   } else {
-    d += '<div class="block"><h4>الستاتين (الدهون)</h4><p>الإرشادات ما بتحددش ستاتين للحالة دي لوحدها. قيّم الدهون حسب بروتوكول الدهون.</p></div>';
+    dl += '<div class="block"><h4>الستاتين (الدهون)</h4><p>الإرشادات ما بتحددش ستاتين للحالة دي لوحدها. قيّم الدهون حسب بروتوكول الدهون.</p></div>';
   }
   if (o.ldlTarget !== null){
-    d += '<div class="block"><h4>هدف الـ LDL</h4><p>أقل من ' + o.ldlTarget + ' مجم/ديسيلتر. أعد قياس الدهون بعد 4 لـ 6 أسابيع. لو الهدف مش متحقق: زوّد الستاتين لأقصى جرعة يتحملها المريض، وممكن تضيف إيزيتيميب 10 مج يوميًا. ولو لسه مش متحقق، حوّل لخدمة متخصصة.</p></div>';
+    dl += '<div class="block"><h4>هدف الـ LDL</h4><p>أقل من ' + o.ldlTarget + ' مجم/ديسيلتر. أعد قياس الدهون بعد 4 لـ 6 أسابيع. لو الهدف مش متحقق: زوّد الستاتين لأقصى جرعة يتحملها المريض، وممكن تضيف إيزيتيميب 10 مج يوميًا. ولو لسه مش متحقق، حوّل لخدمة متخصصة.</p></div>';
   }
-  d += '<div class="block"><h4>الأسبرين</h4><p>' + esc(o.aspirin) + '</p></div>';
-  if (o.refer.length) d += '<div class="block"><h4>إحالة</h4>' + ul(o.refer) + '</div>';
-  d += '<div class="block"><h4>الضغط</h4>' + bpTextHTML(o) + '</div>';
+  dd += '<div class="block"><h4>الأسبرين</h4><p>' + esc(o.aspirin) + '</p></div>';
+  if (o.refer.length) dd += '<div class="block"><h4>إحالة</h4>' + ul(o.refer) + '</div>';
+  dd += '<div class="block"><h4>الضغط</h4>' + bpTextHTML(o) + '</div>';
+  var d = '<section class="pcard pc-lipid"><h4 class="pc-h">الدهون</h4><div class="pc-body">' + dl + '</div></section>'
+    + '<section class="pcard pc-drug"><h4 class="pc-h">العلاج بالدواء</h4><div class="pc-body">' + dd + '</div></section>';
 
-  var life = '<ol>' + LIFE_ITEMS.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol><p class="muted">النصيحة دي بتتكرر في كل زيارة.</p>';
+  var life = '<div class="pc-body"><ol class="pc-list">' + LIFE_ITEMS.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol><p class="muted">النصيحة دي بتتكرر في كل زيارة.</p></div>';
   h += regCardHTML(S, o);
   h += '<details class="sec" data-sec="drug"' + (OPEN.drug ? ' open' : '') + '><summary>العلاج بالدواء والدهون</summary><div class="secbody">' + d + '</div></details>';
   h += '<details class="sec" data-sec="life"' + (OPEN.life ? ' open' : '') + '><summary>نمط الحياة</summary><div class="secbody">' + life + '</div></details>';
@@ -2900,11 +2978,11 @@ function caseReportHTML(s, o){
       }).join('') + '</ul>'
     : '<p class="rv-muted">مفيش قياسات مسجلة.</p>');
   var t = '<div class="rv-plan">';
-  t += rvBlk('', 'الضغط', '<p>الهدف أقل من ' + o.tS + '/' + o.tD + ' ملليمتر زئبق. التصنيف: ' + esc(BP_CATS[o.bpc].t) + '.</p>');
-  t += rvBlk('', 'الستاتين (الدهون)', o.st.length
+  t += rvBlk('rv-bp', 'الضغط', '<p>الهدف أقل من ' + o.tS + '/' + o.tD + ' ملليمتر زئبق. التصنيف: ' + esc(BP_CATS[o.bpc].t) + '.</p>');
+  t += rvBlk('rv-lipid', 'الستاتين (الدهون)', o.st.length
     ? ul(o.st.map(function(x){ return x.t; })) + '<p><b>الجرعة المرجعية:</b> ' + (o.topLvl === 2 ? DOSE_HIGH : DOSE_MOD) + '</p>'
     : '<p>الإرشادات ما بتحددش ستاتين للحالة دي لوحدها. قيّم الدهون حسب بروتوكول الدهون.</p>');
-  if (o.ldlTarget !== null) t += rvBlk('', 'هدف الـ LDL', '<p>أقل من ' + o.ldlTarget + ' مجم/ديسيلتر. أعد قياس الدهون بعد 4 لـ 6 أسابيع.</p>');
+  if (o.ldlTarget !== null) t += rvBlk('rv-lipid', 'هدف الـ LDL', '<p>أقل من ' + o.ldlTarget + ' مجم/ديسيلتر. أعد قياس الدهون بعد 4 لـ 6 أسابيع.</p>');
   t += rvBlk('', 'الأسبرين', '<p>' + esc(o.aspirin) + '</p>');
   if (o.refer.length) t += rvBlk('rv-alert', 'إحالة', ul(o.refer));
   if (o.notes.length) t += rvBlk('', 'ملاحظات', ul(o.notes));
@@ -2919,8 +2997,8 @@ function caseReportHTML(s, o){
     if (o.cat) f += '<p class="rv-muted">' + esc(FOLLOW[o.cat]) + '</p>';
   }
   f += '<p class="rv-muted">لو ظهرت أعراض، رجّع المريض بدري.</p>';
-  h += rvCard('rv-c-green', 'المتابعة', f);
-  h += rvCard('rv-c-plum', 'نمط الحياة', '<ol class="rv-life">' + LIFE_ITEMS.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>');
+  h += rvCard('rv-c-slate', 'المتابعة', f);
+  h += rvCard('rv-c-green', 'نمط الحياة', '<ol class="rv-life">' + LIFE_ITEMS.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>');
   h += '</div>' + rvFoot() + '</div>';
   return h;
 }
