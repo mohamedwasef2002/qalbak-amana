@@ -1007,6 +1007,14 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
 .rgl{display:block;margin:12px 0 4px;font-weight:700}
 #rgSheet input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1.5px solid rgba(127,127,127,.5);font:inherit;background:transparent;color:inherit}
 .rgbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.regcard .regbk{border-top:1px solid var(--line-2);padding-top:10px;margin-top:6px}
+.regcard .regbk h4{margin:6px 0 4px;color:var(--t-teal);font-size:1rem}
+.regperson{border:1px dashed var(--line-2);border-radius:12px;padding:8px 12px 12px;margin:10px 0 4px}
+.regpt{margin:0 0 4px;color:var(--muted);font-size:.9rem;line-height:1.6}
+.regin{display:block;width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;font:inherit;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:inherit}
+.regempty{color:var(--muted);font-weight:400}
+.regcopy{width:100%;margin-top:8px}
+@media print{.regcopy,.regperson,.regsbtn{display:none !important}}
 .nmrow{display:flex;justify-content:flex-start;margin:0 0 10px}
 .nm-only{display:none}
 .nmode .nm-only{display:flex}
@@ -1329,11 +1337,10 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
 <div class="sheet" id="rgSheet" hidden>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="rgTitle">
     <div class="sheet-top"><h2 id="rgTitle">أسماء الدفاتر</h2><button class="rv-close" id="rgClose" type="button">إغلاق</button></div>
-    <p class="fhint">الأسماء دي بتتحفظ على الجهاز ده بس. بتظهر في قايمة «سجّل في الدفاتر» وفي رسالة التمريض وفي ملف PDF.</p>
-    <label class="rgl" for="rgBP">دفتر الضغط</label><input id="rgBP" type="text" maxlength="40" autocomplete="off">
-    <label class="rgl" for="rgSugar">دفتر السكر</label><input id="rgSugar" type="text" maxlength="40" autocomplete="off">
-    <label class="rgl" for="rgRef">دفتر الإحالة</label><input id="rgRef" type="text" maxlength="40" autocomplete="off">
-    <label class="rgl" for="rgFU">دفتر المتابعة</label><input id="rgFU" type="text" maxlength="40" autocomplete="off">
+    <p class="fhint">الأسماء دي بتتحفظ على الجهاز ده بس. بتظهر في بطاقة «سجّل في الدفاتر» وفي رسالة التمريض وفي ملف PDF.</p>
+    <label class="rgl" for="rgDaily">سجل الحالات اليومى</label><input id="rgDaily" type="text" maxlength="60" autocomplete="off">
+    <label class="rgl" for="rgRef">سجل الإحالة والتغذية الراجعة</label><input id="rgRef" type="text" maxlength="60" autocomplete="off">
+    <label class="rgl" for="rgFU">سجل المتابعة الدورية والاستدعاء</label><input id="rgFU" type="text" maxlength="60" autocomplete="off">
     <p class="nsnote" id="rgNote" role="status" hidden></p>
     <div class="rgbtns"><button class="btn primary" id="rgSave" type="button">حفظ</button><button class="btn ghost" id="rgReset" type="button">رجّع الأسماء الأصلية</button></div>
   </div>
@@ -1695,63 +1702,104 @@ function regRisk(o){
   return 'أكبر من 20';
 }
 function regHTN(s){ return s.htn === true || s.htnKind === 'new'; }
-function regKind(k){ return k === 'new' ? 'جديد' : k === 'known' ? 'متردد' : 'لم يُحدد'; }
-function regClass(s){
-  var d = s.dm === true, h = regHTN(s);
-  var dk = regKind(s.dmKind), hk = s.htn === true ? 'متردد' : 'جديد';
-  if (d && h) return 'سكر+ضغط (سكر: ' + dk + '، ضغط: ' + hk + ')';
-  if (d) return 'سكر: ' + dk;
-  if (h) return 'ضغط: ' + hk;
-  return '—';
+/* Column lists, in the order printed in each register. Spelling follows the clinic sheets; two obvious typos are fixed (التاريخ, القائم بالاستدعاء). */
+var REG_COLS = {
+  daily: ['م', 'التاريخ', 'الاسم', 'رقم الملف', 'حملة قلبك أمانه (جديد/متردد)', 'السن (18-40 / 40-65 / >65)', 'النوع (ذكر/انثى)', 'رقم الموبايل', 'الطول', 'الوزن', 'BMI (<30 / >30)', 'الكوليسترول', 'LDL', 'قياس الضغط', 'سكر (جديد/متردد)', 'ضغط (جديد/متردد)', 'سكر+ضغط (جديد/متردد)', 'رسم قلب (جديد/متابعة)', 'رسم قلب (طبيعي/غير طبيعي)', 'الموقف من التدخين (مدخن/غير مدخن)', 'التاريخ المرضي لأفراد الاسرة من الدرجة الأولي', 'تقييم المخاطر القلبية (اقل من5 / 5-10 / 10-20 / اكبر من 20)', 'التثقيف الصحى', 'الاجراءات المتخذة (ضغط/سكر/ستاتين/اسبرين)', 'الاحالة', 'تاريخ المتابعة القادمة طبقا لتقييم المخاطر القلبية', 'توقيع الطبيب', 'توقيع الممرضة'],
+  referral: ['م', 'التاريخ', 'اسم المريض', 'رقم الملف العائلى', 'رقم الموبايل', 'سبب الاحاله', 'جهه التحويل', 'نوع التحويل (علاج/فحوصات/حجز/اخرى)', 'حاله طارئه/عاديه', 'متابعه (1)', 'متابعه (2)', 'متابعه (3)', 'التغذيه الراجعه', 'القائم بالمتابعه'],
+  followup: ['م', 'التاريخ', 'اسم المريض', 'رقم الملف العائلى', 'رقم الموبايل', 'تاريخ المتابعه الدوريه', 'الموقف من المتابعه', 'الاستدعاء (1) تاريخ', 'الاستدعاء (1) الموقف', 'الاستدعاء (2) تاريخ', 'الاستدعاء (2) الموقف', 'الاستدعاء (3) تاريخ', 'الاستدعاء (3) الموقف', 'القائم بالاستدعاء']
+};
+var REG_PERSON_COLS = ['الاسم', 'اسم المريض', 'رقم الملف', 'رقم الملف العائلى', 'رقم الموبايل'];
+function regKindWord(k){ return k === 'new' ? 'جديد' : k === 'known' ? 'متردد' : ''; }
+function regAgeBand(s){
+  var a = num(s.age);
+  if (a === null || !Number.isFinite(a) || a < 18) return '';
+  return a <= 39 ? '18-40' : a <= 65 ? '40-65' : '>65';
+}
+/* Suggested actions from the plan. They are suggestions for the doctor, marked as such. */
+function regActions(o){
+  var A = [];
+  if (o.bpAbove) A.push('ضغط: نمط حياة');
+  if (o.dm) A.push('سكر: حسب بروتوكول السكر');
+  if (o.st && o.st.length) A.push('ستاتين');
+  if (typeof o.aspirin === 'string' && o.aspirin.indexOf('مرض ثابت') === 0) A.push('أسبرين');
+  return A.length ? 'مقترح: ' + A.join('، ') : '';
+}
+/* Referral applies on a danger reading, the urgent BP rule, or a risk above 20%. */
+function regRefApplies(o){ return dangerList(o).length > 0 || !!o.urgent || !!o.override || o.cat === 'gt20'; }
+/* Follow-up date applies only when a date is set (same rule as the report: not urgent, a risk band exists). */
+function regFollowApplies(o){ return !!o && o.ok === true && !o.urgent && !!o.cat; }
+function regFollowDate(s, o){ return regFollowApplies(o) ? fmtDMY(addMonths(visitISO(s), FU_FIRST[o.cat])) : ''; }
+function regReason(o){
+  var R = [];
+  if ((o.sbpV !== null && o.sbpV >= 180) || (o.dbpV !== null && o.dbpV >= 120))
+    R.push('ضغط خطير ' + (o.sbpV !== null ? o.sbpV : '—') + '/' + (o.dbpV !== null ? o.dbpV : '—'));
+  if (o.glu !== null && o.glu !== undefined){
+    if (o.glu >= 300) R.push('سكر عالي خطير ' + o.glu);
+    else if (o.glu < 54) R.push('سكر واطي خطير ' + o.glu);
+  }
+  if (o.urgent) R.push('ضغط عالي جدًا');
+  if (o.override || o.cat === 'gt20') R.push('خطورة أكتر من 20%');
+  return R.join('؛ ');
+}
+/* Values for one register, keyed by column name. Blank string means the nurse fills it in. */
+function regValues(k, s, o){
+  var P = regPerson(), d = fmtDMY(visitISO(s)), V = {};
+  var bmi = regBMI(s); if (bmi === '—') bmi = '';
+  var risk = regRisk(o); if (risk === '—') risk = '';
+  var dm = s.dm === true, htn = regHTN(s);
+  var dmW = dm ? regKindWord(s.dmKind) : '', htW = s.htn === true ? 'متردد' : (s.htnKind === 'new' ? 'جديد' : '');
+  var combo = []; if (dm) combo.push('سكر' + (dmW ? ': ' + dmW : '')); if (htn) combo.push('ضغط' + (htW ? ': ' + htW : ''));
+  var ldl = (o.ldl !== null && o.ldl !== undefined && o.ldl !== '') ? String(o.ldl) : (s.ldl ? String(s.ldl) : '');
+  if (k === 'daily'){
+    V['التاريخ'] = d;
+    V['الاسم'] = P.name; V['رقم الملف'] = P.file; V['رقم الموبايل'] = P.phone;
+    V['حملة قلبك أمانه (جديد/متردد)'] = s.visitType === 'new' ? 'جديد' : s.visitType === 'fu' ? 'متردد' : '';
+    V['السن (18-40 / 40-65 / >65)'] = regAgeBand(s);
+    V['النوع (ذكر/انثى)'] = s.sex === 'm' ? 'ذكر' : s.sex === 'f' ? 'أنثى' : '';
+    V['الطول'] = s.height ? String(s.height) : '';
+    V['الوزن'] = s.weight ? String(s.weight) : '';
+    V['BMI (<30 / >30)'] = bmi;
+    V['الكوليسترول'] = (o.cholM !== null && o.cholM !== undefined) ? o.cholM.toFixed(1) : '';
+    V['LDL'] = ldl;
+    V['قياس الضغط'] = s.sbp && s.dbp ? s.sbp + '/' + s.dbp : '';
+    V['سكر (جديد/متردد)'] = dm && !htn ? dmW : '';
+    V['ضغط (جديد/متردد)'] = htn && !dm ? htW : '';
+    V['سكر+ضغط (جديد/متردد)'] = dm && htn ? combo.join(' / ') : '';
+    V['الموقف من التدخين (مدخن/غير مدخن)'] = s.smoker === true ? 'مدخن' : s.smoker === false ? 'غير مدخن' : '';
+    V['التاريخ المرضي لأفراد الاسرة من الدرجة الأولي'] = s.famHx ? 'نعم' : '';
+    V['تقييم المخاطر القلبية (اقل من5 / 5-10 / 10-20 / اكبر من 20)'] = risk;
+    V['الاجراءات المتخذة (ضغط/سكر/ستاتين/اسبرين)'] = regActions(o);
+    V['الاحالة'] = regRefApplies(o) ? 'نعم' : 'لا';
+    V['تاريخ المتابعة القادمة طبقا لتقييم المخاطر القلبية'] = regFollowDate(s, o);
+  }
+  if (k === 'referral'){
+    V['التاريخ'] = d;
+    V['اسم المريض'] = P.name; V['رقم الملف العائلى'] = P.file; V['رقم الموبايل'] = P.phone;
+    V['سبب الاحاله'] = regReason(o);
+    V['نوع التحويل (علاج/فحوصات/حجز/اخرى)'] = 'علاج';
+    V['حاله طارئه/عاديه'] = (dangerList(o).length > 0 || o.urgent) ? 'طارئه' : 'عاديه';
+  }
+  if (k === 'followup'){
+    V['التاريخ'] = d;
+    V['اسم المريض'] = P.name; V['رقم الملف العائلى'] = P.file; V['رقم الموبايل'] = P.phone;
+    V['تاريخ المتابعه الدوريه'] = regFollowDate(s, o);
+  }
+  return V;
+}
+/* Rows of one register in column order: [column name, value]. */
+function regRowsFor(k, s, o){
+  var V = regValues(k, s, o);
+  return REG_COLS[k].map(function(c){ return [c, V[c] !== undefined ? V[c] : '']; });
 }
 function regFollow(s, o){
   if (!o || !o.ok || !o.cat) return 'حسب تقييم الطبيب';
   var m = FU_FIRST[o.cat];
   return fmtDMY(addMonths(visitISO(s), m)) + ' (بعد ' + m + ' شهر، أول فترة للخطورة ' + FU_FIRST_LBL[o.cat] + ')';
 }
-/* Rows in register column order. Referral row only when a guide rule applies. No emergency (طارئة/عادية) row: the guide has no such rule. */
-function regRows(s, o){
-  var R = [];
-  R.push(['التاريخ', fmtDMY(visitISO(s))]);
-  R.push(['جديد / متردد', s.visitType === 'new' ? 'جديد' : s.visitType === 'fu' ? 'متردد' : 'لم يُحدد']);
-  R.push(['السن', regAgeLabel(s)]);
-  R.push(['النوع', s.sex === 'm' ? 'ذكر' : s.sex === 'f' ? 'أنثى' : '—']);
-  R.push(['الطول', s.height ? s.height + ' سم' : '—']);
-  R.push(['الوزن', s.weight ? s.weight + ' كجم' : '—']);
-  R.push(['BMI', regBMI(s)]);
-  R.push(['الكوليسترول', o.cholM !== null && o.cholM !== undefined ? o.cholM.toFixed(1) + ' مول/لتر' : '—']);
-  R.push(['LDL', o.ldl !== null && o.ldl !== undefined ? o.ldl + ' مجم/ديسيلتر' : '—']);
-  R.push(['قياس الضغط', s.sbp && s.dbp ? s.sbp + '/' + s.dbp : '—']);
-  R.push(['التصنيف (سكر / ضغط)', regClass(s)]);
-  R.push(['الموقف من التدخين', s.smoker === true ? 'مدخن' : s.smoker === false ? 'غير مدخن' : '—']);
-  R.push(['التاريخ المرضي لأفراد الأسرة', s.famHx ? 'موجود (مرض قلب مبكر)' : 'مش متسجل']);
-  R.push(['تقييم المخاطر', regRisk(o)]);
-  R.push(['الإجراءات المتخذة', 'ضغط: ____ · سكر: ____ · ستاتين: ____ · أسبرين: ____']);
-  var refs = (o.refer || []).slice();
-  /* Explicit guide rule: >20% with no drop after 6 months, refer to the next level. */
-  if (o.cat === 'gt20') refs.push('لو مفيش انخفاض في الخطورة بعد 6 شهور، حوّل للمستوى الأعلى.');
-  if (refs.length) R.push(['الإحالة', refs.join(' — ')]);
-  R.push(['تاريخ المتابعة القادمة / الاستدعاء', regFollow(s, o)]);
-  if (s.drugName) R.push(['اسم العلاج (اختياري)', s.drugName]);
-  return R;
-}
-function regBlockHTML(s, o){
-  var rows = regRows(s, o), t = '';
-  rows.forEach(function(r){ t += '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; });
-  return '<section class="regbox" aria-labelledby="regH"><h3 id="regH">للتسجيل في الدفاتر</h3>'
-    + '<p class="regnote">الترتيب ده زي الدفتر. الإجراءات المتخذة سيبها فاضية تكتبها إنت، لأن الأداة مش عارفة إيه اللي اتعمل فعلًا.</p>'
-    + '<table class="regt"><tbody>' + t + '</tbody></table></section>';
-}
 function cleanCell(x){ return String(x).replace(/[\t\r\n]+/g, ' '); }
-/* Tab-separated header and values (for pasting into Excel), then a readable version. */
-function regCopyText(s, o){
-  var rows = regRows(s, o);
-  var L = [rows.map(function(r){ return cleanCell(r[0]); }).join('\t'), rows.map(function(r){ return cleanCell(r[1]); }).join('\t'), ''];
-  L.push('قلبك أمانة: بيانات التسجيل في الدفاتر');
-  rows.forEach(function(r){ L.push(r[0] + ': ' + r[1]); });
-  L.push('أداة مساعدة لقرار الطبيب، ومش بديل عن الفحص.');
-  return L.join('\n');
-}
+/* One tab-separated row in column order, for pasting into a sheet. */
+function regRowTSV(k, s, o){ return regRowsFor(k, s, o).map(function(r){ return cleanCell(r[1]); }).join('\t'); }
+
 
 /* ---------- Daily tally («عداد اليوم»): counters only, keyed by day ----------
  * Stored: a day stamp, counter numbers, and the list of counter keys per added case (for undo).
@@ -1951,16 +1999,18 @@ function dangerHTML(o){
     + '<p>كلّم الدكتور حالًا، أو حوّل المريض لأقرب مستشفى. ولو فيه ألم في الصدر أو ضيق نفس أو تشوش، اطلب الإسعاف فورًا.</p>'
     + '<p class="dgs">القرار للطبيب، والتنبيه ده مش تشخيص.</p></div>';
 }
-var REG_KEY = 'qalbak_registers', REG_MEM = null;
-var REG_DEF = {bp: 'دفتر الضغط', sugar: 'دفتر السكر', referral: 'دفتر الإحالة', followup: 'دفتر المتابعة'};
+var REG_KEY = 'qalbak_regnames', REG_MEM = null;
+var REG_DEF = {daily: 'سجل الحالات اليومى لقلبك أمانة', referral: 'سجل الإحالة والتغذية الراجعة لقلبك أمانة', followup: 'سجل المتابعة الدورية والاستدعاء لقلبك أمانة'};
+var REG_ORDER = ['daily', 'referral', 'followup'];
+var REG_NAME_MAX = 60;
 function regNamesLoad(){
   var raw = null;
   if (REG_MEM !== null) raw = REG_MEM;
   else { try { raw = JSON.parse(window.localStorage.getItem(REG_KEY) || 'null'); } catch (err) { raw = null; } }
   var out = {};
-  Object.keys(REG_DEF).forEach(function(k){
+  REG_ORDER.forEach(function(k){
     var v = raw && typeof raw[k] === 'string' ? raw[k].trim() : '';
-    out[k] = (v && v.length <= 40 && !/[<>]/.test(v)) ? v : REG_DEF[k];
+    out[k] = (v && v.length <= REG_NAME_MAX && !/[<>]/.test(v)) ? v : REG_DEF[k];
   });
   return out;
 }
@@ -1968,43 +2018,89 @@ function regNamesSave(map){
   REG_MEM = map;
   try { window.localStorage.setItem(REG_KEY, JSON.stringify(map)); } catch (err) {}
 }
-function regsList(o){
-  var L = [];
-  if (!o) return L;
-  var danger = dangerList(o).length > 0;
-  if (S.sbp && S.dbp) L.push('bp');
-  if ((o.glu !== null && o.glu !== undefined) || o.dm === true) L.push('sugar');
-  if (danger || o.urgent || o.override || o.cat === 'gt20') L.push('referral');
-  if (o.ok && !o.urgent && regFollow(S, o).indexOf('حسب') !== 0) L.push('followup');
+/* Name, file no. and phone: typed by the nurse, kept on this device only. Never sent anywhere (not in the message, the PDF or the case link). */
+var REG_P_KEY = 'qalbak_regperson', REG_P_MEM = null;
+function regPerson(){
+  var raw = null;
+  if (REG_P_MEM !== null) raw = REG_P_MEM;
+  else { try { raw = JSON.parse(window.localStorage.getItem(REG_P_KEY) || 'null'); } catch (err) { raw = null; } }
+  function g(k){ var v = raw && typeof raw[k] === 'string' ? raw[k].trim() : ''; return v.slice(0, REG_NAME_MAX); }
+  return {name: g('name'), file: g('file'), phone: g('phone')};
+}
+function regPersonSave(p){
+  REG_P_MEM = p;
+  try { window.localStorage.setItem(REG_P_KEY, JSON.stringify(p)); } catch (err) {}
+}
+function regPersonClear(){ regPersonSave({name: '', file: '', phone: ''}); }
+/* Which registers apply to this case. The daily register always applies once there is a result. */
+function regsList(s, o){
+  var L = ['daily'];
+  if (!o || !o.ok) return L;
+  if (regRefApplies(o)) L.push('referral');
+  if (regFollowApplies(o)) L.push('followup');
   return L;
 }
-function regLines(o){
-  var N = regNamesLoad();
-  return regsList(o).map(function(k){ return 'سجّل في ' + N[k]; });
+function regCellHTML(v){ return v !== '' ? esc(v) : '<span class="regempty">تكتبها الممرضة</span>'; }
+function regCardHTML(s, o){
+  var N = regNamesLoad(), P = regPerson(), h = '';
+  h += '<section class="regbox regcard" aria-labelledby="regH"><h3 id="regH">سجّل في الدفاتر</h3>';
+  h += '<p class="regnote">الخانات اللي الأداة عارفاها بتتملى لوحدها، والباقي فاضي تكتبه إنت. زرار «نسخ سطر الدفتر» بينسخ السطر كله بالترتيب عشان تلزقه في الشيت.</p>';
+  h += '<div class="regperson no-print"><p class="regpt">بيانات المريض للدفاتر: بتتحفظ على الجهاز ده بس، ومش بتتبعت في الرسالة ولا في ملف PDF ولا في رابط الحالة.</p>'
+    + '<label class="rgl" for="regP_name">الاسم</label><input class="regin" id="regP_name" type="text" maxlength="60" autocomplete="off" value="' + esc(P.name) + '">'
+    + '<label class="rgl" for="regP_file">رقم الملف العائلى</label><input class="regin" id="regP_file" type="text" maxlength="60" autocomplete="off" value="' + esc(P.file) + '">'
+    + '<label class="rgl" for="regP_phone">رقم الموبايل</label><input class="regin" id="regP_phone" type="tel" maxlength="60" autocomplete="off" value="' + esc(P.phone) + '">'
+    + '</div>';
+  regsList(s, o).forEach(function(k){
+    var t = '';
+    regRowsFor(k, s, o).forEach(function(r){ t += '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + regCellHTML(r[1]) + '</td></tr>'; });
+    h += '<div class="regbk"><h4>' + esc(N[k]) + '</h4><table class="regt"><tbody>' + t + '</tbody></table>'
+      + '<button class="btn ghost regcopy no-print" type="button" data-regcopy="' + k + '">نسخ سطر الدفتر</button></div>';
+  });
+  h += '<button class="btn ghost regsbtn no-print" id="regNamesBtn" type="button" aria-haspopup="dialog">تعديل أسماء الدفاتر</button>';
+  return h + '</section>';
 }
-function regsBlockHTML(o){
-  var R = regLines(o);
-  if (!R.length) return '';
-  return '<section class="regs no-print" aria-labelledby="regsH"><h3 id="regsH">سجّل في الدفاتر</h3>'
-    + '<ul class="regslist">' + R.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
-    + '<p class="fhint">الأسماء دي تقدر تغيّرها من الزرار تحت.</p>'
-    + '<button class="btn ghost regsbtn" id="regNamesBtn" type="button" aria-haspopup="dialog">تعديل أسماء الدفاتر</button></section>';
+/* Refresh the name, file and phone cells in the card without re-rendering (keeps the tap on a copy button safe). */
+function regPaintPerson(){
+  var P = regPerson(), map = {'الاسم': P.name, 'اسم المريض': P.name, 'رقم الملف': P.file, 'رقم الملف العائلى': P.file, 'رقم الموبايل': P.phone};
+  var rows = document.querySelectorAll('.regcard tr');
+  for (var i = 0; i < rows.length; i++){
+    var th = rows[i].querySelector('th'), td = rows[i].querySelector('td');
+    if (!th || !td || !Object.prototype.hasOwnProperty.call(map, th.textContent)) continue;
+    td.innerHTML = regCellHTML(map[th.textContent]);
+  }
+}
+function regCopy(k){
+  if (!LAST || !REG_COLS[k]) return;
+  copyTxt(regRowTSV(k, S, LAST), 'اتنسخ سطر الدفتر. الصقه في الشيت');
+}
+/* Short lines for the nurse message and the PDF: register name, then the filled columns. Personal fields are left out. */
+function regLinesFor(s, o){
+  var N = regNamesLoad(), out = [];
+  regsList(s, o).forEach(function(k){
+    var parts = [];
+    regRowsFor(k, s, o).forEach(function(r){
+      if (r[1] === '' || r[0] === 'م' || REG_PERSON_COLS.indexOf(r[0]) !== -1) return;
+      parts.push(r[0].replace(/\s*\([^)]*\)$/, '') + ': ' + r[1]);
+    });
+    out.push(N[k] + (parts.length ? ': ' + parts.join(' | ') : ''));
+  });
+  return out;
 }
 function rgOpen(opener){
   var N = regNamesLoad();
-  $('rgBP').value = N.bp; $('rgSugar').value = N.sugar; $('rgRef').value = N.referral; $('rgFU').value = N.followup;
+  $('rgDaily').value = N.daily; $('rgRef').value = N.referral; $('rgFU').value = N.followup;
   $('rgNote').hidden = true;
-  sheetOpen('rgSheet', opener, 'rgBP');
+  sheetOpen('rgSheet', opener, 'rgDaily');
 }
 function rgSave(){
-  var v = {bp: $('rgBP').value, sugar: $('rgSugar').value, referral: $('rgRef').value, followup: $('rgFU').value};
+  var v = {daily: $('rgDaily').value, referral: $('rgRef').value, followup: $('rgFU').value};
   var map = {}, bad = false;
-  Object.keys(REG_DEF).forEach(function(k){
+  REG_ORDER.forEach(function(k){
     var t = String(v[k] || '').trim();
-    if (t && (t.length > 40 || /[<>]/.test(t))) bad = true;
+    if (t && (t.length > REG_NAME_MAX || /[<>]/.test(t))) bad = true;
     map[k] = t || REG_DEF[k];
   });
-  if (bad){ $('rgNote').textContent = 'الاسم لازم يكون أقل من 40 حرف، ومن غير علامات < أو >.'; $('rgNote').hidden = false; return; }
+  if (bad){ $('rgNote').textContent = 'الاسم لازم يكون أقل من 60 حرف، ومن غير علامات < أو >.'; $('rgNote').hidden = false; return; }
   regNamesSave(map);
   sheetClose('rgSheet');
   render();
@@ -2014,6 +2110,7 @@ function rgReset(){
   sheetClose('rgSheet');
   render();
 }
+
 function nmToggle(){
   var on = !document.documentElement.classList.contains('nmode');
   document.documentElement.classList.toggle('nmode', on);
@@ -2378,15 +2475,13 @@ function readyHTML(o){
   d += '<div class="block"><h4>الضغط</h4>' + bpTextHTML(o) + '</div>';
 
   var life = '<ol>' + LIFE_ITEMS.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol><p class="muted">النصيحة دي بتتكرر في كل زيارة.</p>';
-  h += regBlockHTML(S, o);
+  h += regCardHTML(S, o);
   h += '<details class="sec" data-sec="drug"' + (OPEN.drug ? ' open' : '') + '><summary>العلاج بالدواء والدهون</summary><div class="secbody">' + d + '</div></details>';
   h += '<details class="sec" data-sec="life"' + (OPEN.life ? ' open' : '') + '><summary>نمط الحياة</summary><div class="secbody">' + life + '</div></details>';
 
-  h += regsBlockHTML(o);
   h += '<div class="docrow nm-only no-print"><button class="btn primary" id="docBtn" type="button"' + (rpCanCase() ? '' : ' disabled') + '>إرسال للدكتور</button></div>';
   h += '<div class="nurse no-print"><button class="btn primary nursebtn" id="nurseBtn" type="button" aria-haspopup="dialog">إرسال للتمريض</button>' + '<button class="btn nursebtn2" id="nursePdfBtn" type="button" aria-haspopup="dialog"' + (rpCanCase() ? '' : ' disabled') + '>إرسال PDF للتمريض</button>' + '<p class="fhint">الرسالة النصية بتفتح واتساب على طول. ملف PDF بيتفتح من شيت المشاركة: اختار واتساب والممرضة واضغط إرسال.</p></div>';
   h += '<div class="actions no-print"><button class="btn primary" id="copyBtn" type="button">نسخ النتيجة</button>'
-    + '<button class="btn" id="regCopyBtn" type="button">نسخ للسجل</button>'
     + '<button class="btn" id="viewCaseBtn" type="button" aria-haspopup="dialog">عرض التقرير</button>'
     + '<button class="btn ghost" id="newBtn" type="button">مريض جديد</button></div>';
   h += '<div class="pdfrow no-print"><button class="btn" id="pdfBtn" type="button" aria-haspopup="dialog"' + (rpCanCase() ? '' : ' disabled') + '>ملف الحالة PDF</button></div>';
@@ -2592,6 +2687,7 @@ function setExample(){
 function newPatient(){
   S = clone(BLANK); isExample = false; bmiOpen = false; OPEN = {}; ADDED_SIG = null;
   pdfClearNotes();
+  regPersonClear();
   /* Drop the old result first, otherwise render() reads its open panels back into OPEN. */
   var rz = $('result'); if (rz) rz.innerHTML = '';
   /* The optional register and risk panels go back to closed. The daily tally is not touched. */
@@ -2626,10 +2722,6 @@ function copyResult(){
   if (!LAST || !LAST.ok) return;
   copyTxt(copyText(LAST), 'اتنسخت النتيجة');
 }
-function copyRegister(){
-  if (!LAST || !LAST.ok) return;
-  copyTxt(regCopyText(S, LAST), 'اتنسخ السطر بتاع الدفتر');
-}
 function copyTally(){
   ttCheck();
   copyTxt(ttSummary(), 'اتنسخ ملخص العداد', $('ttMsg'), $('ttBox'));
@@ -2662,7 +2754,7 @@ document.addEventListener('click', function(e){
   if (t.closest('#resetBtn') || t.closest('#newBtn')){ CASE_FROM = false; newPatient(); return; }
   if (t.closest('#exBtn') || t.closest('[data-act="example"]')){ setExample(); return; }
   if (t.closest('#copyBtn')){ copyResult(); return; }
-  if (t.closest('#regCopyBtn')){ copyRegister(); return; }
+  var rcp = t.closest('[data-regcopy]'); if (rcp){ regCopy(rcp.getAttribute('data-regcopy')); return; }
   if (t.closest('#ttAdd')){ ttAdd(); return; }
   if (t.closest('#ttUndo')){ ttUndo(); return; }
   if (t.closest('#ttReset')){ ttReset(); return; }
@@ -2694,6 +2786,13 @@ document.addEventListener('click', function(e){
     if (ag.getAttribute('aria-disabled') === 'true') return;
     $('result').scrollIntoView({behavior:'smooth', block:'start'});
   }
+});
+
+document.addEventListener('change', function(e){
+  var el = e.target;
+  if (!el || !el.id || el.id.indexOf('regP_') !== 0) return;
+  regPersonSave({name: $('regP_name').value, file: $('regP_file').value, phone: $('regP_phone').value});
+  regPaintPerson();
 });
 
 document.addEventListener('input', function(e){
@@ -2936,7 +3035,7 @@ function pdfModel(withPid, notes){
   if (o.ldlTarget !== null) plan.push({h: 'هدف الـ LDL', lines: ['أقل من ' + o.ldlTarget + ' مجم/ديسيلتر. أعد قياس الدهون بعد 4 لـ 6 أسابيع.']});
   plan.push({h: 'الأسبرين', lines: [pdfDecode(o.aspirin)]});
   if (o.refer.length) plan.push({h: 'إحالة', alert: true, lines: o.refer.map(pdfDecode)});
-  var RGL = regLines(o); if (RGL.length) plan.push({h: 'سجّل في الدفاتر', lines: RGL});
+  var RGL = regLinesFor(s, o); if (RGL.length) plan.push({h: 'سجّل في الدفاتر', lines: RGL});
   if (o.notes.length) plan.push({h: 'ملاحظات', lines: o.notes.map(pdfDecode)});
   if (o.dm) plan.push({h: 'السكر (حسب الدليل)', lines: pdfHtmlLines(dmBlockHTML(o)).slice(1)});
   if (s.drugName) plan.push({h: 'اسم العلاج (اختياري)', lines: [pdfDecode(s.drugName)]});
@@ -3472,7 +3571,7 @@ function nurseText(o){
     if (PLAN_PREFIX.some(function(p){ return x.indexOf(p) === 0; })) P.push(x);
   });
   if (P.length){ L.push('الخطة:'); P.forEach(function(x){ L.push('- ' + x); }); }
-  var RGT = regLines(o);
+  var RGT = regLinesFor(S, o);
   if (RGT.length){ L.push('سجّل في الدفاتر:'); RGT.forEach(function(x){ L.push('- ' + x); }); }
   if (!o.urgent) L.push('تاريخ المتابعة: ' + regFollow(S, o));
   L.push('أداة مساعدة لقرار الطبيب، ومش بديل عن الفحص.');
