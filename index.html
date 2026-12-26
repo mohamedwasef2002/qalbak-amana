@@ -2483,10 +2483,12 @@ function secAriaAll(){
   var list = document.querySelectorAll('#result details[data-sec]');
   for (var i = 0; i < list.length; i++) secAria1(list[i]);
 }
+/* v14: every details panel on the page (form boxes, tally, registers, result sections) keeps its summary's aria-expanded in step. */
 document.addEventListener('toggle', function(e){
   var d = e.target;
-  if (d && d.tagName === 'DETAILS' && d.hasAttribute('data-sec') && d.closest('#result')) secAria1(d);
+  if (d && d.tagName === 'DETAILS') secAria1(d);
 }, true);
+for (var __di = 0, __dl = document.querySelectorAll('details'); __di < __dl.length; __di++) secAria1(__dl[__di]);
 
 function openState(){
   var d = document.querySelectorAll('#result details[data-sec]');
@@ -2925,23 +2927,43 @@ document.addEventListener('click', function(e){
   }
 });
 
-/* v12: a tap on the body of an OPEN result section closes it, so the member does not climb back to the header.
- * Buttons, inputs, selects, links, labels and other controls keep their own job, a tap that ends a text selection
- * is ignored, and the header keeps the native toggle. If the header has gone off-screen it is brought back into view
- * (instant for reduced motion). */
+/* v14: a tap on the body of ANY open panel (every details box: the form boxes «بيانات السجل» and «عوامل الخطر», the tally «عداد اليوم», the registers, drug, lifestyle and source sections) closes it.
+ * Controls keep their own job (SEC_SKIP, and anything with data-no-collapse). A tap that ends a text selection, a drag or scroll that
+ * ends as a tap, and a tap while a field inside the same panel has focus (including the tap that blurs it) do not close it.
+ * The header keeps the native toggle (summary clicks are ignored here), and the header is brought back into view if it left the screen.
+ * Taps are read from pointerdown/pointerup (capture) so the blur can be seen; a click with no recorded tap (keyboard, script) is treated as a plain tap. */
 var SEC_SKIP = 'a,button,input,select,textarea,label,option,[contenteditable],[role="button"],[role="link"],[role="checkbox"],[role="radio"],[role="switch"],[role="tab"],[role="menuitem"],[data-key],[data-act],[data-nsdel],[data-regcopy],[data-no-collapse],video,audio,iframe';
+var SEC_EDIT = 'input,textarea,select,[contenteditable]';
+var SEC_TAP = null, SEC_DOWN = null;
 function secReducedMotion(){
   try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
 }
+document.addEventListener('pointerdown', function(e){
+  var ae = document.activeElement;
+  SEC_DOWN = { x: e.clientX, y: e.clientY, edit: (ae && ae.matches && ae.matches(SEC_EDIT) && ae.closest('details')) ? ae : null };
+  SEC_TAP = null;
+}, true);
+document.addEventListener('pointerup', function(e){
+  if (!SEC_DOWN) return;
+  var moved = Math.abs(e.clientX - SEC_DOWN.x) > 12 || Math.abs(e.clientY - SEC_DOWN.y) > 12;
+  SEC_TAP = { moved: moved, edit: SEC_DOWN.edit };
+  SEC_DOWN = null;
+}, true);
+document.addEventListener('pointercancel', function(){ SEC_DOWN = null; SEC_TAP = null; }, true);
 document.addEventListener('click', function(e){
+  var tap = SEC_TAP; SEC_TAP = null; SEC_DOWN = null;
   var t = e.target;
-  if (!t || !t.closest || t.closest('summary')) return;
-  var d = t.closest('#result details[data-sec]');
+  if (!t || !t.closest) return;
+  var d = t.closest('details');
   if (!d || !d.open) return;
-  var body = t.closest('.secbody, .regacc-body');
-  if (!body || !d.contains(body)) return;
+  var sm = t.closest('summary');
+  if (sm && d.contains(sm)) return;
   var ix = t.closest(SEC_SKIP);
   if (ix && d.contains(ix)) return;
+  if (t.closest('[data-no-collapse]') && d.contains(t.closest('[data-no-collapse]'))) return;
+  var ae = document.activeElement;
+  if (ae && ae.matches && ae.matches(SEC_EDIT) && d.contains(ae)) return;
+  if (tap && (tap.moved || (tap.edit && d.contains(tap.edit)))) return;
   var sel = window.getSelection ? window.getSelection() : null;
   if (sel && sel.toString().length) return;
   var sum = d.querySelector(':scope > summary');
