@@ -1036,6 +1036,9 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
 .nmode .layout{display:flex;flex-direction:column}
 .nmode .side{display:contents}
 .nmode .pidbox{order:-1;border:2px solid var(--t-teal,#2a7f8a)}
+/* v15: the exit button sits above the patient block (first thing in nursing mode). The form's children join the layout so the order can be set. */
+.nmode .steps{display:contents}
+.nmode .nmrow{order:-2;margin:0 0 10px}
 .pidtitle{margin:0;font-weight:800}
 .docrow .btn{min-width:60%;padding:14px 16px;font-size:1.05em}
 @media (prefers-reduced-motion: reduce){.dangerbox{animation:none!important}}
@@ -1125,6 +1128,46 @@ details.sec[data-sec="life"] .pc-body>.muted{font-size:.92rem;padding-inline:2px
   details.sec .pc-h::before,details.sec summary::before{background:#000 !important}
   details.sec .secbody .pc-list li{background:#fff !important;border:1px solid #000 !important;color:#000 !important}
   details.sec .secbody .pc-list li::before{background:#000 !important;color:#fff !important}
+}
+/* ===== v15: three result sections (drug, lipids, lifestyle), each its own toggle. Flowing editorial look: a tinted header with an icon,
+   rows with a soft vertical accent line, a numbered timeline for lifestyle. No box around every item, no blur, no motion
+   (reduced motion and lite stay flat). Colours follow the theme tokens, so light, dark and lite keep the contrast. ===== */
+details.sec.v15{--acc:var(--t-blue);border:1px solid color-mix(in srgb,var(--acc) 30%,var(--line));border-radius:18px;padding:0;overflow:hidden;min-width:0;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 9%,var(--surface)) 0,var(--surface) 180px)}
+details.sec.v15-drug{--acc:var(--t-blue)}
+details.sec.v15-lipid{--acc:var(--t-amber)}
+details.sec.v15-life{--acc:var(--t-green)}
+details.sec.v15>summary{min-height:60px;display:flex;align-items:center;gap:10px;padding:0 16px;margin:0;border-radius:0;font-size:1.04rem;font-weight:800;line-height:1.4;color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,var(--surface));border-bottom:1px solid transparent;cursor:pointer}
+details.sec.v15[open]>summary{border-bottom-color:color-mix(in srgb,var(--acc) 26%,transparent)}
+details.sec.v15>summary::before{content:"";flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--ic,var(--ic-pill)) center/contain no-repeat;mask:var(--ic,var(--ic-pill)) center/contain no-repeat}
+details.sec.v15>summary::after{color:var(--acc);margin-inline-start:auto;font-size:1.3rem}
+details.sec.v15-drug>summary{--ic:var(--ic-pill)}
+details.sec.v15-lipid>summary{--ic:var(--ic-drop)}
+details.sec.v15-life>summary{--ic:var(--ic-leaf)}
+details.sec.v15 .v15-body{display:grid;gap:14px;padding:14px 16px 16px;min-width:0;font-size:.97rem;line-height:1.75}
+details.sec.v15 .vrow{min-width:0;padding:2px 0 2px 14px;border-inline-start:3px solid color-mix(in srgb,var(--acc) 65%,transparent);border-radius:2px}
+details.sec.v15 .vrow h4{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:1rem;font-weight:800;line-height:1.5;color:var(--acc)}
+details.sec.v15 .vrow h4::before{content:"";flex:none;width:18px;height:18px;background:currentColor;-webkit-mask:var(--ic,var(--ic-pill)) center/contain no-repeat;mask:var(--ic,var(--ic-pill)) center/contain no-repeat}
+details.sec.v15 .vrow p,details.sec.v15 .vrow li{font-weight:600;color:inherit;margin:0}
+details.sec.v15 .vrow ul{margin:0;padding-inline-start:1.1rem;display:grid;gap:4px}
+details.sec.v15 .vrow.ic-pill{--ic:var(--ic-pill)}
+details.sec.v15 .vrow.ic-drop{--ic:var(--ic-drop)}
+details.sec.v15 .vrow.ic-cross{--ic:var(--ic-cross)}
+details.sec.v15 .vrow.ic-heart{--ic:var(--ic-heart)}
+/* Lifestyle: a numbered timeline on one soft line, no boxes. */
+details.sec.v15-life .pc-list{position:relative;list-style:none;counter-reset:lf;display:grid;gap:4px;margin:0;padding:0 0 0 2px}
+details.sec.v15-life .pc-list::before{content:"";position:absolute;inset-inline-start:13px;top:16px;bottom:16px;width:2px;border-radius:2px;background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--acc) 12%,transparent))}
+details.sec.v15-life .pc-list li{counter-increment:lf;position:relative;min-width:0;margin:0;padding:6px 0 8px;padding-inline-start:44px;background:none;border:0;border-radius:0;font-weight:600;line-height:1.75}
+details.sec.v15-life .pc-list li::before{content:counter(lf);position:absolute;inset-inline-start:0;top:8px;width:28px;height:28px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--acc);border:2px solid var(--acc);font-weight:800;font-size:.86rem;line-height:1;transform:none}
+details.sec.v15-life .v15-body>.muted{margin:0;padding-inline:2px;font-size:.92rem;color:var(--muted)}
+html.lite details.sec.v15{background:var(--surface)}
+html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,var(--surface))}
+@media (prefers-reduced-motion: reduce){details.sec.v15>summary::after{transition:none}}
+@media print{
+  details.sec.v15{background:#fff!important;color:#000!important;border-color:#000!important}
+  details.sec.v15>summary{background:#fff!important;color:#000!important}
+  details.sec.v15 .vrow h4,details.sec.v15>summary{color:#000!important}
+  details.sec.v15 .vrow{border-inline-start-color:#000}
+  details.sec.v15-life .pc-list li::before{background:#fff!important;color:#000!important;border-color:#000!important}
 }
 </style>
 </head>
@@ -2594,24 +2637,24 @@ function readyHTML(o){
   /* Lipid rows (statin, dose, LDL target) and drug rows (aspirin, referral, BP) sit in two cards. Same text as before. */
   var dl = '', dd = '';
   if (o.st.length){
-    dl += '<div class="block"><h4>الستاتين (الدهون)</h4>' + ul(o.st.map(function(x){ return x.t; })) + '</div>';
-    dl += '<div class="block"><h4>الجرعة المرجعية</h4><p>' + (o.topLvl === 2 ? DOSE_HIGH : DOSE_MOD) + '</p></div>';
+    dl += '<div class="vrow ic-pill"><h4>الستاتين (الدهون)</h4>' + ul(o.st.map(function(x){ return x.t; })) + '</div>';
+    dl += '<div class="vrow ic-pill"><h4>الجرعة المرجعية</h4><p>' + (o.topLvl === 2 ? DOSE_HIGH : DOSE_MOD) + '</p></div>';
   } else {
-    dl += '<div class="block"><h4>الستاتين (الدهون)</h4><p>الإرشادات ما بتحددش ستاتين للحالة دي لوحدها. قيّم الدهون حسب بروتوكول الدهون.</p></div>';
+    dl += '<div class="vrow ic-pill"><h4>الستاتين (الدهون)</h4><p>الإرشادات ما بتحددش ستاتين للحالة دي لوحدها. قيّم الدهون حسب بروتوكول الدهون.</p></div>';
   }
   if (o.ldlTarget !== null){
-    dl += '<div class="block"><h4>هدف الـ LDL</h4><p>أقل من ' + o.ldlTarget + ' مجم/ديسيلتر. أعد قياس الدهون بعد 4 لـ 6 أسابيع. لو الهدف مش متحقق: زوّد الستاتين لأقصى جرعة يتحملها المريض، وممكن تضيف إيزيتيميب 10 مج يوميًا. ولو لسه مش متحقق، حوّل لخدمة متخصصة.</p></div>';
+    dl += '<div class="vrow ic-drop"><h4>هدف الـ LDL</h4><p>أقل من ' + o.ldlTarget + ' مجم/ديسيلتر. أعد قياس الدهون بعد 4 لـ 6 أسابيع. لو الهدف مش متحقق: زوّد الستاتين لأقصى جرعة يتحملها المريض، وممكن تضيف إيزيتيميب 10 مج يوميًا. ولو لسه مش متحقق، حوّل لخدمة متخصصة.</p></div>';
   }
-  dd += '<div class="block"><h4>الأسبرين</h4><p>' + esc(o.aspirin) + '</p></div>';
-  if (o.refer.length) dd += '<div class="block"><h4>إحالة</h4>' + ul(o.refer) + '</div>';
-  dd += '<div class="block"><h4>الضغط</h4>' + bpTextHTML(o) + '</div>';
-  var d = '<section class="pcard pc-lipid"><h4 class="pc-h">الدهون</h4><div class="pc-body">' + dl + '</div></section>'
-    + '<section class="pcard pc-drug"><h4 class="pc-h">العلاج بالدواء</h4><div class="pc-body">' + dd + '</div></section>';
+  dd += '<div class="vrow ic-pill"><h4>الأسبرين</h4><p>' + esc(o.aspirin) + '</p></div>';
+  if (o.refer.length) dd += '<div class="vrow ic-cross"><h4>إحالة</h4>' + ul(o.refer) + '</div>';
+  dd += '<div class="vrow ic-heart"><h4>الضغط</h4>' + bpTextHTML(o) + '</div>';
 
-  var life = '<div class="pc-body"><ol class="pc-list">' + LIFE_ITEMS.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol><p class="muted">النصيحة دي بتتكرر في كل زيارة.</p></div>';
+  var life = '<ol class="pc-list">' + LIFE_ITEMS.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol><p class="muted">النصيحة دي بتتكرر في كل زيارة.</p>';
   h += regCardHTML(S, o);
-  h += '<details class="sec" data-sec="drug"' + (OPEN.drug ? ' open' : '') + '><summary>العلاج بالدواء والدهون</summary><div class="secbody">' + d + '</div></details>';
-  h += '<details class="sec" data-sec="life"' + (OPEN.life ? ' open' : '') + '><summary>نمط الحياة</summary><div class="secbody">' + life + '</div></details>';
+  /* v15: three separate sections (drug, lipids, lifestyle). Each has its own toggle and starts closed on every render (OPEN is not read for them). */
+  h += '<details class="sec v15 v15-drug" data-sec="drug"><summary>العلاج بالدواء</summary><div class="v15-body">' + dd + '</div></details>';
+  h += '<details class="sec v15 v15-lipid" data-sec="lipid"><summary>الدهون</summary><div class="v15-body">' + dl + '</div></details>';
+  h += '<details class="sec v15 v15-life" data-sec="life"><summary>نمط الحياة</summary><div class="v15-body">' + life + '</div></details>';
 
   h += '<div class="docrow nm-only no-print"><button class="btn primary" id="docBtn" type="button"' + (rpCanCase() ? '' : ' disabled') + '>إرسال للدكتور</button></div>';
   h += '<div class="nurse no-print"><button class="btn primary nursebtn" id="nurseBtn" type="button" aria-haspopup="dialog">إرسال للتمريض</button>' + '<button class="btn nursebtn2" id="nursePdfBtn" type="button" aria-haspopup="dialog"' + (rpCanCase() ? '' : ' disabled') + '>إرسال PDF للتمريض</button>' + '<p class="fhint">الرسالة النصية بتفتح واتساب على طول. ملف PDF بيتفتح من شيت المشاركة: اختار واتساب والممرضة واضغط إرسال.</p></div>';
