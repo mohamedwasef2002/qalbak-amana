@@ -759,9 +759,16 @@ details.sec,.rfbox,.tally{border-radius:16px}
 .nsrow .nsdel{margin-inline-start:auto;min-height:40px;padding:4px 12px}
 .nsform{display:grid;gap:10px}
 .nserr{color:var(--bad);font-weight:700;font-size:.95rem}
-.ncpick{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ncpick span{font-weight:800;min-width:0;overflow-wrap:anywhere}
-.ncpick bdi{font-variant-numeric:tabular-nums;color:var(--muted)}
+/* Nurse picker: one radio per saved nurse (name, then number). The chosen row is filled and outlined. */
+.ncpick{width:100%;min-width:0;min-height:56px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;transition:background .2s ease,border-color .2s ease}
+.ncpick input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--accent)}
+.ncpick span{font-weight:800;min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
+.ncpick bdi{font-variant-numeric:tabular-nums;color:var(--muted);overflow-wrap:anywhere}
+.ncpick .nctag{font-size:.8rem;font-weight:800;line-height:1.4;color:var(--accent);border:1px solid color-mix(in srgb, var(--accent) 40%, transparent);border-radius:999px;padding:0 8px;white-space:nowrap}
+.ncpick:has(input:checked),.ncpick.ncsel{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.ncpick:has(input:checked) bdi,.ncpick.ncsel bdi{color:var(--ink)}
+#ncSend[aria-disabled="true"]{opacity:.45;box-shadow:none;cursor:pointer}
+#ncHint.nserr{color:var(--bad)}
 .nsnote{color:var(--warn-ink);background:var(--warn-bg);border-radius:10px;padding:8px 12px;font-size:.95rem}
 /* ===== v4: opening gate, heartbeat intro, heart, glass cards and patient card. Presentation only. ===== */
 /* Until the code is accepted the app stays in place behind the gate, blurred and inert (see the gate script). */
@@ -1222,7 +1229,9 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
 <div class="sheet" id="ncSheet" hidden>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="ncTitle">
     <div class="sheet-top"><h2 id="ncTitle">اختار الرقم اللي هتبعت له</h2><button class="rv-close" id="ncClose" type="button">إلغاء</button></div>
-    <div id="ncList" class="nsform"></div>
+    <p class="fhint" id="ncHint" role="status">اختار رقم من دول، وبعدين اضغط إرسال.</p>
+    <div id="ncList" class="nsform" role="radiogroup" aria-labelledby="ncTitle"></div>
+    <button class="btn primary nursebtn" id="ncSend" type="button" aria-disabled="true">إرسال</button>
   </div>
 </div>
 </div><!-- /#app -->
@@ -2362,10 +2371,9 @@ document.addEventListener('click', function(e){
   if (t.closest('#nurseSetBtn')){ nsOpen(t.closest('#nurseSetBtn'), false); return; }
   if (t.closest('#nsClose')){ nsClose(); return; }
   if (t.closest('#ncClose')){ sheetClose('ncSheet'); return; }
+  if (t.closest('#ncSend')){ ncSend(); return; }
   var nd = t.closest('[data-nsdel]');
   if (nd){ nsRemove(Number(nd.getAttribute('data-nsdel'))); return; }
-  var np = t.closest('[data-ncpick]');
-  if (np){ ncPick(Number(np.getAttribute('data-ncpick'))); return; }
   if (t.closest('#bmiLink')){ bmiOpen = !bmiOpen; render(); if (bmiOpen) $('bmi').focus(); return; }
   var ag = t.closest('#bgo');
   if (ag){
@@ -2612,6 +2620,20 @@ function nurseSave(list){
   try { window.localStorage.setItem(NURSE_KEY, JSON.stringify(list)); return true; }
   catch (err) { return false; } /* memory only, for this visit */
 }
+/* The nurse number last sent to. Only the number is kept (no name, no patient identifier). */
+var NURSE_LAST_KEY = 'qalbak_nurse_last';
+var NURSE_LAST_MEM = null;
+function nurseLastLoad(){
+  var v = NURSE_LAST_MEM;
+  if (v === null){ try { v = window.localStorage.getItem(NURSE_LAST_KEY) || ''; } catch (err) { v = ''; } }
+  return /^\d{8,15}$/.test(v) ? v : '';
+}
+function nurseLastSave(n){
+  NURSE_LAST_MEM = n || '';
+  if (!nurseStoreOK()) return;
+  try { if (n) window.localStorage.setItem(NURSE_LAST_KEY, n); else window.localStorage.removeItem(NURSE_LAST_KEY); }
+  catch (err) { /* memory only, for this visit */ }
+}
 function sheetOpen(id, opener, focusId){
   SHEET_OPENER = opener || document.activeElement;
   $(id).hidden = false;
@@ -2674,7 +2696,7 @@ function nurseSend(btn){
   if (typed){ nsOpen(btn, false); nsShowErr(typed); return; }
   var list = nurseLoad();
   if (!list.length){ nsOpen(btn, true); return; }
-  if (list.length === 1){ nurseOpenWA(list[0].n); return; }
+  if (list.length === 1){ nurseLastSave(list[0].n); nurseOpenWA(list[0].n); return; }
   ncOpen(btn, list);
 }
 function nsOpen(opener, needFirst){
@@ -2746,26 +2768,68 @@ function nsClose(){
 function nsRemove(i){
   var list = nurseLoad();
   if (i < 0 || i >= list.length) return;
-  list.splice(i, 1); nurseSave(list); nsRender(); $('nsStatus').hidden = true; $('nsNum').focus();
+  var gone = list[i].n;
+  list.splice(i, 1); nurseSave(list);
+  if (nurseLastLoad() === gone) nurseLastSave('');
+  nsRender(); $('nsStatus').hidden = true; $('nsNum').focus();
 }
+/* Picker for two or more saved nurses. Tapping a row only selects it; «إرسال» opens WhatsApp.
+   The last number sent to is selected when it is still saved. */
+var NC_LIST = [], NC_SEL = '';
 function ncOpen(opener, list){
+  NC_LIST = list.slice(); NC_SEL = '';
   var box = $('ncList'); box.innerHTML = '';
+  var last = nurseLastLoad();
   list.forEach(function(e, i){
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ncpick';
-    b.setAttribute('data-ncpick', String(i));
-    var name = document.createElement('span'); name.textContent = e.l || 'رقم';
+    var lab = document.createElement('label'); lab.className = 'ncpick';
+    var radio = document.createElement('input'); radio.type = 'radio'; radio.name = 'ncchoice';
+    radio.value = String(i); radio.setAttribute('data-ncpick', String(i));
+    var name = document.createElement('span'); name.textContent = e.l || 'بدون اسم';
     var num = document.createElement('bdi'); num.textContent = e.n;
-    b.appendChild(name); b.appendChild(num); box.appendChild(b);
+    lab.appendChild(radio); lab.appendChild(name); lab.appendChild(num);
+    if (last && e.n === last){
+      var tag = document.createElement('small'); tag.className = 'nctag'; tag.textContent = 'آخر مرة';
+      lab.appendChild(tag);
+    }
+    box.appendChild(lab);
   });
+  var pre = -1;
+  list.forEach(function(e, i){ if (pre < 0 && last && e.n === last) pre = i; });
+  ncSelect(pre);
   sheetOpen('ncSheet', opener, 'ncClose');
-  var first = box.querySelector('button'); if (first) first.focus();
+  var f = box.querySelector('input:checked') || box.querySelector('input');
+  if (f) f.focus();
 }
-function ncPick(i){
-  var e = nurseLoad()[i];
-  if (!e) return;
+/* Marks one row as the choice (or none, when i is -1). Only the selection changes here; nothing is sent. */
+function ncSelect(i){
+  var box = $('ncList');
+  var rows = box.querySelectorAll('.ncpick');
+  for (var k = 0; k < rows.length; k++){
+    var on = k === i;
+    rows[k].classList.toggle('ncsel', on);
+    var r = rows[k].querySelector('input'); if (r) r.checked = on;
+  }
+  NC_SEL = (i >= 0 && NC_LIST[i]) ? NC_LIST[i].n : '';
+  var b = $('ncSend'); if (b) b.setAttribute('aria-disabled', NC_SEL ? 'false' : 'true');
+  var h = $('ncHint');
+  if (h){ h.hidden = !!NC_SEL; h.classList.remove('nserr'); h.textContent = 'اختار رقم من دول، وبعدين اضغط إرسال.'; }
+}
+/* «إرسال»: with nothing chosen it says so and keeps the sheet open. Otherwise it remembers the number and opens WhatsApp. */
+function ncSend(){
+  if (!NC_SEL){
+    var h = $('ncHint');
+    if (h){ h.textContent = 'اختار رقم الأول، وبعدين اضغط إرسال.'; h.classList.add('nserr'); h.hidden = false; }
+    var f = $('ncList').querySelector('input'); if (f) f.focus();
+    return;
+  }
+  var n = NC_SEL;
+  nurseLastSave(n);
   sheetClose('ncSheet');
-  nurseOpenWA(e.n);
+  nurseOpenWA(n);
 }
+document.addEventListener('change', function(e){
+  if (e.target && e.target.name === 'ncchoice'){ ncSelect(Number(e.target.value)); }
+});
 document.addEventListener('submit', function(e){
   if (e.target && e.target.id === 'nsForm'){ e.preventDefault(); nsAdd(); }
 });
