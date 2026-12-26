@@ -2453,6 +2453,20 @@ function bpTextHTML(o){
   return h;
 }
 
+/* v12: aria-expanded on each result section header, kept in step with the real open state. */
+function secAria1(d){
+  var s = d.querySelector(':scope > summary');
+  if (s) s.setAttribute('aria-expanded', d.open ? 'true' : 'false');
+}
+function secAriaAll(){
+  var list = document.querySelectorAll('#result details[data-sec]');
+  for (var i = 0; i < list.length; i++) secAria1(list[i]);
+}
+document.addEventListener('toggle', function(e){
+  var d = e.target;
+  if (d && d.tagName === 'DETAILS' && d.hasAttribute('data-sec') && d.closest('#result')) secAria1(d);
+}, true);
+
 function openState(){
   var d = document.querySelectorAll('#result details[data-sec]');
   for (var i = 0; i < d.length; i++) OPEN[d[i].getAttribute('data-sec')] = d[i].open;
@@ -2736,6 +2750,7 @@ function render(){
   if (isPristine(S)) res.innerHTML = emptyHTML();
   else if (!o.ok) res.innerHTML = top + urgentHTML(o) + pendingHTML(o);
   else res.innerHTML = top + urgentHTML(o) + readyHTML(o);
+  secAriaAll();
   $('labBox').hidden = S.hasLab !== true;
   $('bmiBox').hidden = S.hasLab !== false;
   $('dmBox').hidden = S.dm !== true;
@@ -2882,6 +2897,35 @@ document.addEventListener('click', function(e){
     e.preventDefault();
     if (ag.getAttribute('aria-disabled') === 'true') return;
     $('result').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+});
+
+/* v12: a tap on the body of an OPEN result section closes it, so the member does not climb back to the header.
+ * Buttons, inputs, selects, links, labels and other controls keep their own job, a tap that ends a text selection
+ * is ignored, and the header keeps the native toggle. If the header has gone off-screen it is brought back into view
+ * (instant for reduced motion). */
+var SEC_SKIP = 'a,button,input,select,textarea,label,option,[contenteditable],[role="button"],[role="link"],[role="checkbox"],[role="radio"],[role="switch"],[role="tab"],[role="menuitem"],[data-key],[data-act],[data-nsdel],[data-regcopy],[data-no-collapse],video,audio,iframe';
+function secReducedMotion(){
+  try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+}
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if (!t || !t.closest || t.closest('summary')) return;
+  var d = t.closest('#result details[data-sec]');
+  if (!d || !d.open) return;
+  var body = t.closest('.secbody, .regacc-body');
+  if (!body || !d.contains(body)) return;
+  var ix = t.closest(SEC_SKIP);
+  if (ix && d.contains(ix)) return;
+  var sel = window.getSelection ? window.getSelection() : null;
+  if (sel && sel.toString().length) return;
+  var sum = d.querySelector(':scope > summary');
+  d.open = false;
+  secAria1(d);
+  if (!sum) return;
+  var r = sum.getBoundingClientRect();
+  if (r.top < 0 || r.bottom > window.innerHeight){
+    sum.scrollIntoView({behavior: secReducedMotion() ? 'auto' : 'smooth', block: 'start'});
   }
 });
 
