@@ -736,6 +736,29 @@ details.sec,.rfbox,.tally{border-radius:16px}
 @media (prefers-reduced-motion: reduce){
   .card,.hidden-box,.rcard,.logo,.kicker::before,.ecg-live,.gb,.gbg,.needle-g{animation:none !important}
 }
+
+/* Nurse message: the identifier box, the send button and the two sheets. */
+.pidbox{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0;margin-bottom:12px}
+.pidbox .field{min-width:0}
+.pidbox .linkbtn{justify-self:start}
+.nurse{display:grid;gap:8px;margin-top:2px}
+.nursebtn{width:100%;min-height:52px}
+.sheet{position:fixed;inset:0;z-index:62;display:flex;align-items:flex-end;justify-content:center;background:color-mix(in srgb,var(--ink) 45%,transparent)}
+.sheet[hidden]{display:none !important}
+.sheet-card{width:100%;max-height:88vh;overflow:auto;background:var(--surface);color:var(--ink);border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px;min-width:0}
+@media (min-width:680px){.sheet{align-items:center;padding:24px}.sheet-card{max-width:480px;border-radius:18px}}
+.sheet-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sheet-top h2{font-size:1.05rem;font-weight:800;margin:0;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.nsrow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:0;flex-wrap:wrap}
+.nsrow span{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.nsrow bdi{font-variant-numeric:tabular-nums;color:var(--muted);overflow-wrap:anywhere}
+.nsrow .nsdel{margin-inline-start:auto;min-height:40px;padding:4px 12px}
+.nsform{display:grid;gap:10px}
+.nserr{color:var(--bad);font-weight:700;font-size:.95rem}
+.ncpick{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ncpick span{font-weight:800;min-width:0;overflow-wrap:anywhere}
+.ncpick bdi{font-variant-numeric:tabular-nums;color:var(--muted)}
+.nsnote{color:var(--warn-ink);background:var(--warn-bg);border-radius:10px;padding:8px 12px;font-size:.95rem}
 </style>
 </head>
 <body>
@@ -980,6 +1003,12 @@ details.sec,.rfbox,.tally{border-radius:16px}
     </form>
 
     <aside class="side" aria-label="النتيجة">
+      <div class="pidbox no-print">
+        <div class="field"><label for="patientId">اسم أو رقم المريض <span class="optional">اختياري</span></label>
+          <div class="inp"><input id="patientId" data-in="patientId" maxlength="60" autocomplete="off" placeholder="مثال: أ. محمد — ملف 12"></div>
+          <p class="fhint">بيدخل في رسالة التمريض بس، ومش بيتحفظ على الجهاز. لو فاضي، الرسالة بتتبعت من غيره.</p></div>
+        <button class="linkbtn" id="nurseSetBtn" type="button" aria-haspopup="dialog">أرقام التمريض</button>
+      </div>
       <div class="result" id="result"></div>
     </aside>
   </div>
@@ -1002,7 +1031,7 @@ details.sec,.rfbox,.tally{border-radius:16px}
     </div>
   </details>
 
-  <p class="foot"><b>بيانات المريض ما بتتحفظش ولا بتتبعت.</b> كل الحسابات بتتم على جهازك وبس. عداد اليوم بيحفظ أرقام بس على جهازك، ومن غير أي بيانات مريض.</p>
+  <p class="foot"><b>بيانات المريض ما بتتحفظش على الجهاز.</b> ومش بتتبعت لوحدها: رسالة التمريض بتتفتح في واتساب، والضغط على إرسال بتعمله إنت. كل الحسابات بتتم على جهازك وبس. عداد اليوم بيحفظ أرقام بس على جهازك، ومن غير أي بيانات مريض.</p>
 </main>
 
 <nav class="bar" id="bar" aria-label="ملخص النتيجة">
@@ -1015,6 +1044,29 @@ details.sec,.rfbox,.tally{border-radius:16px}
   <div class="rv-top"><p class="rv-top-t" id="rvTitle"></p><button class="rv-close" id="rvClose" type="button">إغلاق</button></div>
   <div class="rv-scroll" id="rvScroll"><div id="rvBody"></div></div>
 </div>
+<div class="sheet" id="nsSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="nsTitle">
+    <div class="sheet-top"><h2 id="nsTitle">أرقام التمريض</h2><button class="rv-close" id="nsClose" type="button">إغلاق</button></div>
+    <p class="fhint">الأرقام دي بتتحفظ على الجهاز ده بس. الرسالة بتتفتح في واتساب، والضغط على إرسال بتعمله إنت.</p>
+    <p class="nsnote" id="nsNote" hidden>ضيف رقم التمريض الأول عشان تقدر تبعت الملخص.</p>
+    <ul id="nsList" aria-label="الأرقام المحفوظة"></ul>
+    <p class="fhint" id="nsEmpty">لسه مفيش أرقام محفوظة.</p>
+    <form class="nsform" id="nsForm" novalidate>
+      <div class="field"><label for="nsNum">رقم واتساب التمريض</label>
+        <div class="inp"><input id="nsNum" type="tel" inputmode="tel" autocomplete="off" placeholder="مثال: 01012345678"></div></div>
+      <div class="field"><label for="nsLbl">اسم مختصر <span class="optional">اختياري</span></label>
+        <div class="inp"><input id="nsLbl" maxlength="20" autocomplete="off" placeholder="مثال: تمريض"></div></div>
+      <p class="nserr" id="nsErr" role="alert" hidden></p>
+      <button class="btn primary" id="nsAdd" type="submit">إضافة الرقم</button>
+    </form>
+  </div>
+</div>
+<div class="sheet" id="ncSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="ncTitle">
+    <div class="sheet-top"><h2 id="ncTitle">اختار الرقم اللي هتبعت له</h2><button class="rv-close" id="ncClose" type="button">إلغاء</button></div>
+    <div id="ncList" class="nsform"></div>
+  </div>
+</div>
 <script>
 (function(){
 'use strict';
@@ -1022,7 +1074,7 @@ var CH = {"lab":{"nodm":{"70-74":{"M_NS":[[37,40,43,46,50],[31,33,36,40,43],[26,
 var PRESET = null;
 
 var EX = {sex:'m', age:'55', smoker:true, dm:false, hba1c:'', sbp:'150', dbp:'90', hasLab:true, cholUnit:'mmol', chol:'6', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, sedentary:false, famHx:false, dyslip:false};
-var BLANK = {sex:null, age:'', smoker:null, dm:null, hba1c:'', sbp:'', dbp:'', glu:'', gluKind:null, hasLab:null, cholUnit:null, chol:'', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, sedentary:false, famHx:false, dyslip:false, visitType:null, visitDate:'', dmKind:null, htnKind:null, drugName:''};
+var BLANK = {patientId:'', sex:null, age:'', smoker:null, dm:null, hba1c:'', sbp:'', dbp:'', glu:'', gluKind:null, hasLab:null, cholUnit:null, chol:'', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, sedentary:false, famHx:false, dyslip:false, visitType:null, visitDate:'', dmKind:null, htnKind:null, drugName:''};
 /* Daily tally state (counters only). TT.c = counts by key, TT.h = history of keys for undo, TT.d = day. */
 var TT = null, TT_MEM = false, ADDED_SIG = null;
 
@@ -1485,7 +1537,7 @@ function ttSummary(){
 }
 
 function isPristine(s){
-  return s.sex === null && s.smoker === null && s.dm === null && s.hasLab === null && s.gluKind === null && !s.glu && !s.age && !s.sbp && !s.dbp &&
+  return !s.patientId && s.sex === null && s.smoker === null && s.dm === null && s.hasLab === null && s.gluKind === null && !s.glu && !s.age && !s.sbp && !s.dbp &&
     !s.chol && !s.ldl && !s.height && !s.weight && !s.bmi && !s.ascvd && !s.ckd && !s.dmTod && !s.intol && !s.hba1c && !s.htn &&
     !s.sedentary && !s.famHx && !s.dyslip && !s.visitType && !s.visitDate && !s.dmKind && !s.htnKind && !s.drugName;
 }
@@ -1855,6 +1907,7 @@ function readyHTML(o){
   h += '<details class="sec" data-sec="drug"' + (OPEN.drug ? ' open' : '') + '><summary>العلاج بالدواء والدهون</summary><div class="secbody">' + d + '</div></details>';
   h += '<details class="sec" data-sec="life"' + (OPEN.life ? ' open' : '') + '><summary>نمط الحياة</summary><div class="secbody">' + life + '</div></details>';
 
+  h += '<div class="nurse no-print"><button class="btn primary nursebtn" id="nurseBtn" type="button" aria-haspopup="dialog">إرسال للتمريض</button></div>';
   h += '<div class="actions no-print"><button class="btn primary" id="copyBtn" type="button">نسخ النتيجة</button>'
     + '<button class="btn" id="regCopyBtn" type="button">نسخ للسجل</button>'
     + '<button class="btn" id="viewCaseBtn" type="button" aria-haspopup="dialog">عرض التقرير</button>'
@@ -2135,6 +2188,14 @@ document.addEventListener('click', function(e){
   if (t.closest('#viewCaseBtn')){ rvOpen('case', t.closest('#viewCaseBtn')); return; }
   if (t.closest('#ttView')){ rvOpen('day', t.closest('#ttView')); return; }
   if (t.closest('#rvClose')){ rvClose(); return; }
+  if (t.closest('#nurseBtn')){ nurseSend(t.closest('#nurseBtn')); return; }
+  if (t.closest('#nurseSetBtn')){ nsOpen(t.closest('#nurseSetBtn'), false); return; }
+  if (t.closest('#nsClose')){ sheetClose('nsSheet'); return; }
+  if (t.closest('#ncClose')){ sheetClose('ncSheet'); return; }
+  var nd = t.closest('[data-nsdel]');
+  if (nd){ nsRemove(Number(nd.getAttribute('data-nsdel'))); return; }
+  var np = t.closest('[data-ncpick]');
+  if (np){ ncPick(Number(np.getAttribute('data-ncpick'))); return; }
   if (t.closest('#bmiLink')){ bmiOpen = !bmiOpen; render(); if (bmiOpen) $('bmi').focus(); return; }
   var ag = t.closest('#bgo');
   if (ag){
@@ -2148,7 +2209,7 @@ document.addEventListener('input', function(e){
   var el = e.target;
   if (el.hasAttribute && el.hasAttribute('data-in')){
     var dk = el.getAttribute('data-in');
-    S[dk] = dk === 'drugName' ? String(el.value).slice(0, 60) : el.value;
+    S[dk] = (dk === 'drugName' || dk === 'patientId') ? String(el.value).slice(0, 60) : el.value;
     touch(); render();
   }
 });
@@ -2331,6 +2392,173 @@ window.addEventListener('beforeprint', function(){
 window.addEventListener('afterprint', function(){
   var d = document.querySelectorAll('details.sec');
   for (var i = 0; i < d.length; i++){ d[i].open = d[i].getAttribute('data-was') === '1'; }
+});
+
+/* ---------- Nurse message. Only the nurse numbers are kept (this device only). Patient identifiers are never stored. ---------- */
+var NURSE_KEY = 'qalbak_nurse_numbers';
+var NURSE_MAX = 10;
+var NURSE_MEM = null;
+var SHEET_OPENER = null;
+/* Plan lines copied from the same text as the copy button, so the nurse message adds no new clinical content. */
+var PLAN_PREFIX = ['المتابعة: ', 'هدف الضغط: ', 'الستاتين: ', 'هدف LDL: ', 'نظر في الإحالة: ', 'اسم العلاج (اختياري): ', 'ضغط عالي جدًا'];
+
+function arDigits(x){
+  return String(x)
+    .replace(/[٠-٩]/g, function(c){ return String(c.charCodeAt(0) - 0x0660); })
+    .replace(/[۰-۹]/g, function(c){ return String(c.charCodeAt(0) - 0x06F0); });
+}
+/* Digits only. A 00 prefix is dropped. Egypt: a leading 0 becomes 20, and 20 0... (typed after +20) loses its 0.
+   A 10-digit mobile without the 0 (1[0125]...) gets 20 in front. Returns '' when the result is not 8 to 15 digits. */
+function normPhone(raw){
+  var d = arDigits(raw).replace(/\D/g, '');
+  if (/^00/.test(d)) d = d.slice(2);
+  if (/^200\d{10}$/.test(d)) d = '20' + d.slice(3);
+  else if (d.charAt(0) === '0') d = '20' + d.slice(1);
+  else if (d.length === 10 && /^1[0125]/.test(d)) d = '20' + d;
+  return /^\d{8,15}$/.test(d) ? d : '';
+}
+function nurseLoad(){
+  var list = null;
+  if (NURSE_MEM !== null) list = NURSE_MEM;
+  else { try { list = JSON.parse(window.localStorage.getItem(NURSE_KEY) || '[]'); } catch (err) { list = []; } }
+  if (!Array.isArray(list)) list = [];
+  return list.filter(function(e){ return e && typeof e.n === 'string' && /^\d{8,15}$/.test(e.n); })
+    .map(function(e){ return { n: e.n, l: typeof e.l === 'string' ? e.l.slice(0, 20) : '' }; });
+}
+function nurseSave(list){
+  NURSE_MEM = list.slice();
+  try { window.localStorage.setItem(NURSE_KEY, JSON.stringify(list)); } catch (err) { /* memory only, for this visit */ }
+}
+function sheetOpen(id, opener, focusId){
+  SHEET_OPENER = opener || document.activeElement;
+  $(id).hidden = false;
+  document.documentElement.classList.add('rv-lock');
+  var f = $(focusId); if (f && f.focus) f.focus();
+}
+function sheetClose(id){
+  var el = $(id);
+  if (!el || el.hidden) return;
+  el.hidden = true;
+  document.documentElement.classList.remove('rv-lock');
+  var op = SHEET_OPENER; SHEET_OPENER = null;
+  if (op && document.contains(op) && typeof op.focus === 'function') op.focus();
+}
+/* The message for the nurse register. Same facts as the report, in plain words. */
+function nurseText(o){
+  var L = [], M = [], P = [];
+  L.push('ملخص للتمريض — قلبك أمانة');
+  L.push('التاريخ: ' + fmtDMY(visitISO(S)));
+  var pid = String(S.patientId || '').trim();
+  if (pid) L.push('المريض: ' + pid);
+  L.push('السن: ' + (S.age ? S.age + ' سنة' : '—'));
+  if (S.sex === 'm' || S.sex === 'f') L.push('الجنس: ' + (S.sex === 'm' ? 'رجل' : 'سيدة'));
+  if (S.sbp && S.dbp) M.push('الضغط: ' + S.sbp + '/' + S.dbp + ' mmHg');
+  if (o.glu !== null && o.glu !== undefined) M.push('السكر: ' + o.glu + ' مجم/دل (' + (o.gluKind === 'fast' ? 'صايم' : o.gluKind === 'rand' ? 'عشوائي' : 'نوع القياس غير محدد') + ')');
+  if (o.dm && o.a1c !== null && o.a1c !== undefined) M.push('السكر التراكمي HbA1c: ' + o.a1c + '%');
+  if (o.chart === 'lab' && o.cholM) M.push('الكوليسترول: ' + o.cholM.toFixed(1) + ' مول/لتر');
+  if (S.ldl) M.push('LDL: ' + S.ldl + ' mg/dl');
+  if (o.chart === 'nl' && o.bmi) M.push('مؤشر الكتلة: ' + o.bmi.toFixed(1));
+  if (S.height || S.weight) M.push('الطول والوزن: ' + (S.height || '—') + ' سم / ' + (S.weight || '—') + ' كجم');
+  if (S.smoker !== null) M.push('التدخين: ' + (S.smoker ? 'نعم' : 'لا'));
+  if (S.dm !== null) M.push('مرض السكر: ' + (S.dm ? 'نعم' : 'لا'));
+  if (M.length){ L.push('القياسات:'); M.forEach(function(x){ L.push('- ' + x); }); }
+  if (o.override) L.push('الخطورة: أكتر من 20% (مرض ثابت)');
+  else if (o.value !== null) L.push('الخطورة: ' + o.value + '% (' + BANDS[o.bandIdx] + ')');
+  else L.push('الخطورة: السن ده خارج الجدول');
+  copyText(o).split('\n').forEach(function(x){
+    if (PLAN_PREFIX.some(function(p){ return x.indexOf(p) === 0; })) P.push(x);
+  });
+  if (P.length){ L.push('الخطة:'); P.forEach(function(x){ L.push('- ' + x); }); }
+  if (!o.urgent) L.push('تاريخ المتابعة: ' + regFollow(S, o));
+  L.push('أداة مساعدة لقرار الطبيب، ومش بديل عن الفحص.');
+  return L.join('\n');
+}
+function nurseOpenWA(n){
+  var url = 'https://wa.me/' + n + '?text=' + encodeURIComponent(nurseText(LAST));
+  window.open(url, '_blank', 'noopener');
+  var m = $('copyMsg'); if (m) m.textContent = 'فتحنا واتساب بالرسالة. اضغط إرسال هناك.';
+}
+function nurseSend(btn){
+  if (!LAST || !LAST.ok) return;
+  var list = nurseLoad();
+  if (!list.length){ nsOpen(btn, true); return; }
+  if (list.length === 1){ nurseOpenWA(list[0].n); return; }
+  ncOpen(btn, list);
+}
+function nsOpen(opener, needFirst){
+  nsRender();
+  $('nsNote').hidden = !needFirst;
+  $('nsErr').hidden = true;
+  sheetOpen('nsSheet', opener, 'nsNum');
+}
+function nsRender(){
+  var list = nurseLoad(), box = $('nsList');
+  box.innerHTML = '';
+  list.forEach(function(e, i){
+    var li = document.createElement('li'); li.className = 'nsrow';
+    var name = document.createElement('span'); name.textContent = e.l || 'بدون اسم';
+    var num = document.createElement('bdi'); num.textContent = e.n;
+    var del = document.createElement('button'); del.type = 'button'; del.className = 'btn ghost nsdel';
+    del.setAttribute('data-nsdel', String(i));
+    del.setAttribute('aria-label', 'حذف الرقم ' + e.n + (e.l ? ' (' + e.l + ')' : ''));
+    del.textContent = 'حذف';
+    li.appendChild(name); li.appendChild(num); li.appendChild(del); box.appendChild(li);
+  });
+  $('nsEmpty').hidden = list.length > 0;
+}
+function nsAdd(){
+  var err = $('nsErr'), inp = $('nsNum');
+  var n = normPhone(inp.value);
+  var lbl = String($('nsLbl').value || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  var list = nurseLoad(), msg = '';
+  if (!n) msg = 'الرقم مش مظبوط. اكتبه زي 01012345678.';
+  else if (list.some(function(e){ return e.n === n; })) msg = 'الرقم ده موجود قبل كده.';
+  else if (list.length >= NURSE_MAX) msg = 'وصلت للحد الأقصى (' + NURSE_MAX + ' أرقام). امسح رقم قبل ما تضيف.';
+  if (msg){ err.textContent = msg; err.hidden = false; inp.setAttribute('aria-invalid', 'true'); inp.focus(); return; }
+  list.push({ n: n, l: lbl });
+  nurseSave(list);
+  inp.value = ''; $('nsLbl').value = ''; inp.removeAttribute('aria-invalid');
+  err.hidden = true; $('nsNote').hidden = true;
+  nsRender(); inp.focus();
+}
+function nsRemove(i){
+  var list = nurseLoad();
+  if (i < 0 || i >= list.length) return;
+  list.splice(i, 1); nurseSave(list); nsRender(); $('nsNum').focus();
+}
+function ncOpen(opener, list){
+  var box = $('ncList'); box.innerHTML = '';
+  list.forEach(function(e, i){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ncpick';
+    b.setAttribute('data-ncpick', String(i));
+    var name = document.createElement('span'); name.textContent = e.l || 'رقم';
+    var num = document.createElement('bdi'); num.textContent = e.n;
+    b.appendChild(name); b.appendChild(num); box.appendChild(b);
+  });
+  sheetOpen('ncSheet', opener, 'ncClose');
+  var first = box.querySelector('button'); if (first) first.focus();
+}
+function ncPick(i){
+  var e = nurseLoad()[i];
+  if (!e) return;
+  sheetClose('ncSheet');
+  nurseOpenWA(e.n);
+}
+document.addEventListener('submit', function(e){
+  if (e.target && e.target.id === 'nsForm'){ e.preventDefault(); nsAdd(); }
+});
+/* While a nurse sheet is open, Escape closes it and Tab stays inside it. */
+document.addEventListener('keydown', function(e){
+  var sh = !$('nsSheet').hidden ? 'nsSheet' : (!$('ncSheet').hidden ? 'ncSheet' : '');
+  if (!sh) return;
+  if (e.key === 'Escape' || e.key === 'Esc'){ e.preventDefault(); sheetClose(sh); return; }
+  if (e.key !== 'Tab') return;
+  var root = $(sh);
+  var els = [].slice.call(root.querySelectorAll('button:not([disabled]), input')).filter(function(x){ return x.offsetParent !== null; });
+  if (!els.length) return;
+  var first = els[0], last = els[els.length - 1], cur = document.activeElement;
+  if (e.shiftKey){ if (cur === first || !root.contains(cur)){ e.preventDefault(); last.focus(); } }
+  else if (cur === last || !root.contains(cur)){ e.preventDefault(); first.focus(); }
 });
 
 ttLoad();
