@@ -758,6 +758,13 @@ details.sec,.rfbox,.tally{border-radius:16px}
 .nsrow bdi{font-variant-numeric:tabular-nums;color:var(--muted);overflow-wrap:anywhere}
 .nsrow .nsdel{margin-inline-start:auto;min-height:40px;padding:4px 12px}
 .nsform{display:grid;gap:10px}
+.pdfrow{display:flex;justify-content:center;margin-top:10px}
+.pdfrow .btn{min-width:min(100%,320px)}
+.pdfrow .btn:disabled{opacity:.55;cursor:not-allowed}
+.pdf-pid{display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px;line-height:1.5}
+.pdf-pid input{width:20px;height:20px;flex:0 0 auto;accent-color:var(--accent)}
+.pdf-pid input:disabled{opacity:.5}
+.inp textarea{flex:1 1 0;width:100%;min-width:0;border:0;background:transparent;font:inherit;font-size:1.05rem;color:var(--ink);min-height:110px;resize:vertical;outline:none;padding:10px 0}
 .nserr{color:var(--bad);font-weight:700;font-size:.95rem}
 /* Nurse picker: one radio per saved nurse (name, then number). The chosen row is filled and outlined. */
 .ncpick{width:100%;min-width:0;min-height:56px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;transition:background .2s ease,border-color .2s ease}
@@ -913,6 +920,101 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
 .snd .snd-x{display:none}
 .snd[aria-pressed="false"] .snd-w{display:none}
 .snd[aria-pressed="false"] .snd-x{display:inline}
+/* v8: header clock, kinetic name signature, nurse PDF option, heavier motion layer (all motion is off for reduced motion) */
+@property --v8a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@property --v8g{syntax:'<percentage>';inherits:false;initial-value:0%}
+.clock{margin:10px 0 0;display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;direction:ltr;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);font-weight:800;font-size:.9rem;line-height:1.5;
+  font-variant-numeric:tabular-nums;letter-spacing:.4px;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.clock::before{content:"";width:7px;height:7px;border-radius:50%;background:#9ff0ee;box-shadow:0 0 0 3px rgba(159,240,238,.22)}
+.clk-d{opacity:.92}
+.clk-t{min-width:7.4ch;text-align:left}
+.kin{position:relative;display:inline-block;max-width:100%;text-wrap:balance}
+.kin .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.kin::after{content:attr(aria-label);position:absolute;inset:0;color:transparent;pointer-events:none;
+  background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%) 0 0/260% 100% no-repeat;
+  -webkit-background-clip:text;background-clip:text;display:none}
+@media (prefers-reduced-motion:no-preference){
+  .kin .k{opacity:0;filter:blur(8px);animation:kIn .8s cubic-bezier(.2,.7,.2,1) both,kWave 3.2s ease-in-out infinite;
+    animation-delay:calc(var(--i) * 55ms + 120ms),calc(var(--i) * 90ms + 1.2s)}
+  .kin::after{display:block;animation:kSweep 3.6s ease-in-out 1.8s infinite}
+  .clock::before{animation:lubdub 1s ease-in-out infinite}
+  .nursebtn:not(:disabled){animation:v8breathe 3.4s ease-in-out infinite}
+  .bar .bnum{animation:v8glow 2.8s ease-in-out infinite}
+  .rcard::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:2;opacity:.8;
+    background:conic-gradient(from var(--v8a),transparent 0 60%,color-mix(in srgb,var(--accent) 70%,#fff) 74%,transparent 88%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:v8spin 7s linear infinite}
+  .seg button{animation:v8up .5s cubic-bezier(.2,.8,.2,1) backwards}
+  .seg button:nth-child(2){animation-delay:.05s}
+  .seg button:nth-child(3){animation-delay:.1s}
+  .seg button:nth-child(4){animation-delay:.15s}
+  .chip{animation:v8up .45s cubic-bezier(.2,.8,.2,1) backwards}
+  .chip:nth-child(2){animation-delay:.04s}
+  .chip:nth-child(3){animation-delay:.08s}
+  .chip:nth-child(4){animation-delay:.12s}
+  .chip:nth-child(5){animation-delay:.16s}
+  .ind,.tcell,details.sec{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease,border-color .3s ease}
+  .ind,.tcell{position:relative}
+  .ind::before,.tcell::before{content:"";position:absolute;inset-block-start:0;inset-inline:0;height:3px;border-radius:3px 3px 0 0;
+    background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 70%,#fff),transparent);background-size:200% 100%;
+    opacity:0;transition:opacity .3s ease;animation:v8sheen 4.2s linear infinite;pointer-events:none}
+  .ind:hover::before,.tcell:hover::before{opacity:1}
+  .btn.primary:not(:disabled):active{box-shadow:0 4px 10px -6px var(--accent)}
+  .copymsg:not(:empty){animation:v8up .4s ease backwards}
+  .sheet-card .btn{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease,background .2s ease}
+  @supports (animation-timeline:view()){
+    .ind,.tcell,details.sec{animation:v8rev linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
+  }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .ind:hover,.tcell:hover{transform:translateY(-3px);box-shadow:0 18px 30px -22px rgba(4,30,32,.6)}
+  .btn.primary:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 16px 30px -14px color-mix(in srgb,var(--accent) 85%,transparent)}
+  .btn:not(.primary):not(:disabled):hover{transform:translateY(-1px)}
+}
+@keyframes kIn{to{opacity:1;filter:blur(0)}}
+@keyframes kWave{0%,100%{text-shadow:0 0 0 transparent}45%{text-shadow:0 0 14px rgba(159,240,238,.75)}}
+@keyframes kSweep{from{background-position:140% 0}to{background-position:-60% 0}}
+@keyframes v8breathe{0%,100%{box-shadow:0 12px 22px -14px var(--accent)}50%{box-shadow:0 16px 32px -10px color-mix(in srgb,var(--accent) 75%,transparent),0 0 0 6px color-mix(in srgb,var(--accent) 14%,transparent)}}
+@keyframes v8glow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 18%,transparent)}}
+@keyframes v8spin{to{--v8a:360deg}}
+@keyframes v8sheen{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes v8up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes v8rev{from{opacity:0;translate:0 26px;scale:.98}to{opacity:1;translate:0 0;scale:1}}
+@media (prefers-reduced-motion:reduce){
+  .kin .k,.kin .sr{animation:none!important;opacity:1;filter:none}
+  .kin::after{display:none!important}
+  .nursebtn2,.clock,.rcard::before{animation:none!important}
+}
+.nursebtn2{width:100%;min-height:52px;background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+
+/* v9: danger alert, registers list, nurse mode */
+.dangerbox{border:2px solid #b00020;background:#fff1f2;color:#6e0014;border-radius:14px;padding:12px 14px;margin:0 0 12px;animation:dgPulse 1.3s ease-in-out infinite,dgShake .7s ease-in-out 2;position:relative;z-index:1}
+.dangerbox .dgt{margin:0 0 6px;font-weight:800;font-size:1.08em}
+.dangerbox .dglist{margin:0 0 8px;padding-inline-start:18px;font-weight:700}
+.dangerbox p{margin:4px 0;line-height:1.7}
+.dangerbox .dgs{font-size:.86em;opacity:.85}
+@keyframes dgPulse{0%,100%{box-shadow:0 0 0 0 rgba(176,0,32,.5)}50%{box-shadow:0 0 0 12px rgba(176,0,32,0)}}
+@keyframes dgShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.casenote{border:1.5px dashed #2a7f8a;background:#eefafa;color:#0e4a52;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:.95em;line-height:1.7}
+.casenote p{margin:0}
+.regs{border:1.5px solid color-mix(in srgb,var(--accent,#2a7f8a) 45%,transparent);border-radius:14px;padding:12px 14px;margin:14px 0;background:color-mix(in srgb,var(--accent,#2a7f8a) 7%,transparent)}
+.regs h3{margin:0 0 8px;font-size:1.02em}
+.regslist{list-style:none;margin:0 0 8px;padding:0}
+.regslist li{padding:6px 0 6px 0;border-bottom:1px dashed rgba(127,127,127,.3);font-weight:700}
+.regslist li::before{content:"\2713";color:var(--accent,#2a7f8a);margin-inline-end:8px;font-weight:900}
+.regsbtn{margin-top:4px}
+.rgl{display:block;margin:12px 0 4px;font-weight:700}
+#rgSheet input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1.5px solid rgba(127,127,127,.5);font:inherit;background:transparent;color:inherit}
+.rgbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.nmrow{display:flex;justify-content:flex-start;margin:0 0 10px}
+.nm-only{display:none}
+.nmode .nm-only{display:flex}
+.nmode #st3,.nmode #st4,.nmode #labBox,.nmode #bmiBox,.nmode #bmiDirectBox,.nmode #bmiLink,.nmode #dmBox,.nmode #regBox,.nmode #rfBox,.nmode #tally,.nmode #drugBox,.nmode .exrow,.nmode .nurse,.nmode .actions,.nmode .pdfrow,.nmode .copymsg,.nmode .walink-wrap,.nmode details.sec[data-sec="src"]{display:none!important}
+.nmode .docrow{margin-top:14px}
+.nmode .docrow{display:flex;justify-content:center}
+.docrow .btn{min-width:60%;padding:14px 16px;font-size:1.05em}
+@media (prefers-reduced-motion: reduce){.dangerbox{animation:none!important}}
 </style>
 </head>
 <body>
@@ -925,7 +1027,7 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
   <button class="gate-skip" id="gateSkip" type="button">تخطي</button>
   <div class="gate-card">
     <img class="gate-logo" id="gateLogo" alt="شعار قلبك أمانة" width="92" height="92">
-    <h1 id="gateTitle">وحدة طب الأسرة</h1>
+    <h1 id="gateTitle" class="kin" data-kin>وحدة طب الأسرة</h1>
     <p class="gate-place">بعزب القصر</p>
     <p class="gate-app">قلبك أمانة</p>
     <p class="gate-hint" id="gateHint">أهلاً بيك. اكتب كود الدخول عشان تفتح الحاسبة.</p>
@@ -952,7 +1054,8 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
         <h1>حاسبة خطورة أمراض القلب والأوعية</h1>
       </div>
     </div>
-    <p class="credit">تصميم وإنتاج وحدة طب الأسرة بعزب القصر</p>
+    <p class="credit"><span class="kin" data-kin>تصميم وإنتاج وحدة طب الأسرة بعزب القصر</span></p>
+    <p class="clock" id="clock"><span class="clk-d" id="clkD"></span><span class="clk-t" id="clkT"></span></p>
     <p class="lead">ادخل بيانات المريض خطوة خطوة، والنتيجة بتظهر لما الخانات الأساسية تكتمل.</p>
     <div class="progress" aria-hidden="false">
       <div class="ptrack"><div class="pbar" id="pbar"></div></div>
@@ -970,6 +1073,7 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
   <div class="layout">
     <form class="steps" id="form" novalidate onsubmit="return false">
 
+      <div class="nmrow no-print"><button class="btn ghost" id="nurseModeBtn" type="button" aria-pressed="false">وضع التمريض</button></div>
       <section class="card step" id="st1" aria-labelledby="h-st1">
         <div class="stephead">
           <div class="sh"><span class="num" data-num="1">1</span><h2 id="h-st1">بيانات المريض</h2></div>
@@ -1184,7 +1288,7 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
       <div class="pidbox no-print">
         <div class="field"><label for="patientId">اسم أو رقم المريض <span class="optional">اختياري</span></label>
           <div class="inp"><input id="patientId" data-in="patientId" maxlength="60" autocomplete="off" placeholder="مثال: أ. محمد — ملف 12"></div>
-          <p class="fhint">بيدخل في رسالة التمريض بس، ومش بيتحفظ على الجهاز. لو فاضي، الرسالة بتتبعت من غيره.</p></div>
+          <p class="fhint">بيدخل في رسالة التمريض وفي ملف الـ PDF لو اخترت، ومش بيتحفظ على الجهاز. لو فاضي، الرسالة والملف بيتعملوا من غيره.</p></div>
         <button class="linkbtn" id="nurseSetBtn" type="button" aria-haspopup="dialog">أرقام التمريض</button>
       </div>
       <div class="result" id="result"></div>
@@ -1222,6 +1326,18 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
   <div class="rv-top"><p class="rv-top-t" id="rvTitle"></p><button class="rv-close" id="rvClose" type="button">إغلاق</button></div>
   <div class="rv-scroll" id="rvScroll"><div id="rvBody"></div></div>
 </div>
+<div class="sheet" id="rgSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="rgTitle">
+    <div class="sheet-top"><h2 id="rgTitle">أسماء الدفاتر</h2><button class="rv-close" id="rgClose" type="button">إغلاق</button></div>
+    <p class="fhint">الأسماء دي بتتحفظ على الجهاز ده بس. بتظهر في قايمة «سجّل في الدفاتر» وفي رسالة التمريض وفي ملف PDF.</p>
+    <label class="rgl" for="rgBP">دفتر الضغط</label><input id="rgBP" type="text" maxlength="40" autocomplete="off">
+    <label class="rgl" for="rgSugar">دفتر السكر</label><input id="rgSugar" type="text" maxlength="40" autocomplete="off">
+    <label class="rgl" for="rgRef">دفتر الإحالة</label><input id="rgRef" type="text" maxlength="40" autocomplete="off">
+    <label class="rgl" for="rgFU">دفتر المتابعة</label><input id="rgFU" type="text" maxlength="40" autocomplete="off">
+    <p class="nsnote" id="rgNote" role="status" hidden></p>
+    <div class="rgbtns"><button class="btn primary" id="rgSave" type="button">حفظ</button><button class="btn ghost" id="rgReset" type="button">رجّع الأسماء الأصلية</button></div>
+  </div>
+</div>
 <div class="sheet" id="nsSheet" hidden>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="nsTitle">
     <div class="sheet-top"><h2 id="nsTitle">أرقام التمريض</h2><button class="rv-close" id="nsClose" type="button">إغلاق</button></div>
@@ -1247,6 +1363,20 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
     <p class="fhint" id="ncHint" role="status">اختار رقم من دول، وبعدين اضغط إرسال.</p>
     <div id="ncList" class="nsform" role="radiogroup" aria-labelledby="ncTitle"></div>
     <button class="btn primary nursebtn" id="ncSend" type="button" aria-disabled="true">إرسال</button>
+  </div>
+</div>
+<div class="sheet" id="pdfSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="pdfTitle">
+    <div class="sheet-top"><h2 id="pdfTitle">ملف الحالة PDF</h2><button class="rv-close" id="pdfClose" type="button">إلغاء</button></div>
+    <p class="fhint">الملف بيتعمل على جهازك بس، ومش بيتبعت لأي سيرفر. فيه نفس بيانات التقرير اللي على الشاشة.</p>
+    <div class="nsform">
+      <label class="pdf-pid" id="pdfPidRow"><input type="checkbox" id="pdfPid"><span id="pdfPidTxt"></span></label>
+      <div class="field"><label for="pdfNotes">ملاحظات الدكتور <span class="optional">اختياري</span></label>
+        <div class="inp"><textarea id="pdfNotes" maxlength="1200" rows="4" placeholder="مثال: رجّع المريض بعد أسبوعين بالتحاليل"></textarea></div>
+        <p class="fhint">بتظهر في خانة آخر الملف بس. ومش بتتحفظ، وبتتمسح مع «مريض جديد».</p></div>
+    </div>
+    <button class="btn primary nursebtn" id="pdfGo" type="button">تجهيز الملف ومشاركته</button>
+    <p class="copymsg" id="pdfMsg" role="status"></p>
   </div>
 </div>
 </div><!-- /#app -->
@@ -1528,6 +1658,8 @@ function pad2(n){ return (n < 10 ? '0' : '') + n; }
 function todayISO(){ var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 function visitISO(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s.visitDate || '') ? s.visitDate : todayISO(); }
 function fmtDMY(iso){ var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+function nowHMS(){ var d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }
+function stampNow(){ return fmtDMY(todayISO()) + ' ' + nowHMS(); }
 /* Adds n months to an ISO date. If the day does not exist in the target month, it is clamped to that month's last day (31 Jan + 3 months = 30 Apr). */
 function addMonths(iso, n){
   var p = iso.split('-'), y = +p[0], m = +p[1] - 1 + n, d = +p[2];
@@ -1683,13 +1815,16 @@ function ttAdd(){
   if (sig === ADDED_SIG){ ttMsg('الحالة دي اتسجلت قبل كده. لو حالة تانية، غيّر الخانات الأول.'); return; }
   keys.forEach(function(k){ TT.c[k] = (TT.c[k] || 0) + 1; });
   TT.h.push(keys);
+  if (!TT.t) TT.t = [];
+  TT.t.push(nowHMS());
   ADDED_SIG = sig;
   ttSave(); ttRender();
-  ttMsg(TT_MEM ? 'اتسجلت الحالة. الحفظ مش متاح، العداد هيفضل لحد ما تقفل الصفحة.' : 'اتسجلت الحالة في عداد اليوم.');
+  ttMsg(TT_MEM ? 'اتسجلت الحالة. الحفظ مش متاح، العداد هيفضل لحد ما تقفل الصفحة.' : 'اتسجلت الحالة الساعة ' + TT.t[TT.t.length - 1] + ' في عداد اليوم.');
 }
 function ttUndo(){
   ttCheck();
   var keys = TT.h.pop();
+  if (TT.t) TT.t.pop();
   if (!keys){ ttMsg('مفيش حاجة تتراجع.'); ttRender(); return; }
   keys.forEach(function(k){ TT.c[k] = (TT.c[k] || 1) - 1; if (TT.c[k] <= 0) delete TT.c[k]; });
   ADDED_SIG = null;
@@ -1701,7 +1836,7 @@ function ttReset(){
   var ok = false;
   try { ok = window.confirm('تصفير عداد اليوم؟ كل الأرقام هتتمسح.'); } catch (err){ ok = false; }
   if (!ok) return;
-  TT.c = {}; TT.h = []; ADDED_SIG = null;
+  TT.c = {}; TT.h = []; TT.t = []; ADDED_SIG = null;
   ttSave(); ttRender();
   ttMsg('اتصفّر العداد.');
 }
@@ -1796,6 +1931,153 @@ function chartLabel(o){
 }
 
 /* One urgent banner at most. Only for the BP rule (f05 p.2). Calm wording, no list. */
+/* ---- v9: danger readings, registers, nurse mode, case link ---- */
+function dangerList(o){
+  var L = [];
+  if (!o) return L;
+  if ((o.sbpV !== null && o.sbpV >= 180) || (o.dbpV !== null && o.dbpV >= 120))
+    L.push('ضغط خطير: ' + (o.sbpV !== null ? o.sbpV : '—') + '/' + (o.dbpV !== null ? o.dbpV : '—') + ' مليمتر زئبق. ده مستوى لازم يتشاف فورًا.');
+  if (o.glu !== null && o.glu !== undefined){
+    if (o.glu >= 300) L.push('سكر عالي خطير: ' + o.glu + ' مجم/دل.');
+    else if (o.glu < 54) L.push('سكر واطي خطير: ' + o.glu + ' مجم/دل.');
+  }
+  return L;
+}
+function dangerHTML(o){
+  var DG = dangerList(o);
+  if (!DG.length) return '';
+  return '<div class="dangerbox" role="alert"><p class="dgt">قراءة خطيرة: محتاجة الدكتور دلوقتي</p>'
+    + '<ul class="dglist">' + DG.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+    + '<p>كلّم الدكتور حالًا، أو حوّل المريض لأقرب مستشفى. ولو فيه ألم في الصدر أو ضيق نفس أو تشوش، اطلب الإسعاف فورًا.</p>'
+    + '<p class="dgs">القرار للطبيب، والتنبيه ده مش تشخيص.</p></div>';
+}
+var REG_KEY = 'qalbak_registers', REG_MEM = null;
+var REG_DEF = {bp: 'دفتر الضغط', sugar: 'دفتر السكر', referral: 'دفتر الإحالة', followup: 'دفتر المتابعة'};
+function regNamesLoad(){
+  var raw = null;
+  if (REG_MEM !== null) raw = REG_MEM;
+  else { try { raw = JSON.parse(window.localStorage.getItem(REG_KEY) || 'null'); } catch (err) { raw = null; } }
+  var out = {};
+  Object.keys(REG_DEF).forEach(function(k){
+    var v = raw && typeof raw[k] === 'string' ? raw[k].trim() : '';
+    out[k] = (v && v.length <= 40 && !/[<>]/.test(v)) ? v : REG_DEF[k];
+  });
+  return out;
+}
+function regNamesSave(map){
+  REG_MEM = map;
+  try { window.localStorage.setItem(REG_KEY, JSON.stringify(map)); } catch (err) {}
+}
+function regsList(o){
+  var L = [];
+  if (!o) return L;
+  var danger = dangerList(o).length > 0;
+  if (S.sbp && S.dbp) L.push('bp');
+  if ((o.glu !== null && o.glu !== undefined) || o.dm === true) L.push('sugar');
+  if (danger || o.urgent || o.override || o.cat === 'gt20') L.push('referral');
+  if (o.ok && !o.urgent && regFollow(S, o).indexOf('حسب') !== 0) L.push('followup');
+  return L;
+}
+function regLines(o){
+  var N = regNamesLoad();
+  return regsList(o).map(function(k){ return 'سجّل في ' + N[k]; });
+}
+function regsBlockHTML(o){
+  var R = regLines(o);
+  if (!R.length) return '';
+  return '<section class="regs no-print" aria-labelledby="regsH"><h3 id="regsH">سجّل في الدفاتر</h3>'
+    + '<ul class="regslist">' + R.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+    + '<p class="fhint">الأسماء دي تقدر تغيّرها من الزرار تحت.</p>'
+    + '<button class="btn ghost regsbtn" id="regNamesBtn" type="button" aria-haspopup="dialog">تعديل أسماء الدفاتر</button></section>';
+}
+function rgOpen(opener){
+  var N = regNamesLoad();
+  $('rgBP').value = N.bp; $('rgSugar').value = N.sugar; $('rgRef').value = N.referral; $('rgFU').value = N.followup;
+  $('rgNote').hidden = true;
+  sheetOpen('rgSheet', opener, 'rgBP');
+}
+function rgSave(){
+  var v = {bp: $('rgBP').value, sugar: $('rgSugar').value, referral: $('rgRef').value, followup: $('rgFU').value};
+  var map = {}, bad = false;
+  Object.keys(REG_DEF).forEach(function(k){
+    var t = String(v[k] || '').trim();
+    if (t && (t.length > 40 || /[<>]/.test(t))) bad = true;
+    map[k] = t || REG_DEF[k];
+  });
+  if (bad){ $('rgNote').textContent = 'الاسم لازم يكون أقل من 40 حرف، ومن غير علامات < أو >.'; $('rgNote').hidden = false; return; }
+  regNamesSave(map);
+  sheetClose('rgSheet');
+  render();
+}
+function rgReset(){
+  regNamesSave(JSON.parse(JSON.stringify(REG_DEF)));
+  sheetClose('rgSheet');
+  render();
+}
+function nmToggle(){
+  var on = !document.documentElement.classList.contains('nmode');
+  document.documentElement.classList.toggle('nmode', on);
+  var b = $('nurseModeBtn');
+  if (b){ b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? 'الخروج من وضع التمريض' : 'وضع التمريض'; }
+}
+function caseEncode(obj){
+  var bin = unescape(encodeURIComponent(JSON.stringify(obj)));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function caseDecode(b){
+  var s = b.replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  return JSON.parse(decodeURIComponent(escape(atob(s))));
+}
+var CASE_FROM = false;
+function caseNoteHTML(){
+  return '<div class="casenote" role="status"><p><b>الحالة دي جت من التمريض.</b> البيانات اتملت تلقائي من الرابط. راجعها قبل ما تقرر.</p></div>';
+}
+/* A case sent by the nurse arrives in the URL fragment. Only known fields with the right type are copied. */
+function caseLoadFromHash(){
+  var m = /^#case=([A-Za-z0-9_-]{4,40000})$/.exec(location.hash || '');
+  if (!m) return;
+  var obj = null;
+  try { obj = caseDecode(m[1]); } catch (err) { return; }
+  if (!obj || typeof obj !== 'object') return;
+  var next = clone(BLANK), ok = false;
+  Object.keys(BLANK).forEach(function(k){
+    var v = obj[k], b = BLANK[k];
+    if (typeof b === 'string' && typeof v === 'string' && v.length <= 60 && !/[<>]/.test(v)){ next[k] = v; ok = true; }
+    else if (typeof b === 'boolean' && typeof v === 'boolean') next[k] = v;
+    else if (b === null && (v === null || (typeof v === 'string' && v.length <= 20 && !/[<>]/.test(v)))) next[k] = v;
+  });
+  if (!ok) return;
+  S = next; isExample = false; bmiOpen = false; OPEN = {}; CASE_FROM = true;
+}
+function waOpenLink(url){
+  var a = document.createElement('a');
+  a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.hidden = true;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ if (a.parentNode) a.parentNode.removeChild(a); }, 0);
+  var fb = $('waFallback');
+  if (fb){ fb.href = url; fb.hidden = false; }
+}
+function docSend(){
+  if (!rpCanCase() || !LAST) return;
+  var obj = {};
+  Object.keys(BLANK).forEach(function(k){ obj[k] = S[k]; });
+  var url = location.href.split('#')[0] + '#case=' + caseEncode(obj);
+  var o = LAST, L = [];
+  L.push('حالة من وحدة التمريض — قلبك أمانة');
+  L.push('التاريخ: ' + fmtDMY(visitISO(S)) + ' — الوقت: ' + nowHMS());
+  var pid = String(S.patientId || '').trim();
+  if (pid) L.push('المريض: ' + pid);
+  L.push('الضغط: ' + (S.sbp && S.dbp ? S.sbp + '/' + S.dbp : '—'));
+  if (o.glu !== null && o.glu !== undefined) L.push('السكر: ' + o.glu + ' مجم/دل');
+  if (dangerList(o).length) L.push('تنبيه: قراءة خطيرة، محتاجة تشوفها دلوقتي.');
+  L.push('افتح الرابط ده عشان الحالة تظهر متملية في الأداة:');
+  L.push(url);
+  var wa = 'https://wa.me/?text=' + encodeURIComponent(L.join('\n'));
+  waOpenLink(wa);
+  var m = $('copyMsg'); if (m) m.textContent = 'فتحنا واتساب بالرسالة. لو ما اتفتحش، اضغط الرابط تحت. وبعدين ابعت الرسالة للدكتور.';
+}
 function urgentHTML(o){
   if (!o.urgent) return '';
   return '<div class="urgent" role="alert"><p class="ut">ضغط عالي جدًا: 180 أو أكتر، أو 110 أو أكتر</p>'
@@ -2100,11 +2382,14 @@ function readyHTML(o){
   h += '<details class="sec" data-sec="drug"' + (OPEN.drug ? ' open' : '') + '><summary>العلاج بالدواء والدهون</summary><div class="secbody">' + d + '</div></details>';
   h += '<details class="sec" data-sec="life"' + (OPEN.life ? ' open' : '') + '><summary>نمط الحياة</summary><div class="secbody">' + life + '</div></details>';
 
-  h += '<div class="nurse no-print"><button class="btn primary nursebtn" id="nurseBtn" type="button" aria-haspopup="dialog">إرسال للتمريض</button></div>';
+  h += regsBlockHTML(o);
+  h += '<div class="docrow nm-only no-print"><button class="btn primary" id="docBtn" type="button"' + (rpCanCase() ? '' : ' disabled') + '>إرسال للدكتور</button></div>';
+  h += '<div class="nurse no-print"><button class="btn primary nursebtn" id="nurseBtn" type="button" aria-haspopup="dialog">إرسال للتمريض</button>' + '<button class="btn nursebtn2" id="nursePdfBtn" type="button" aria-haspopup="dialog"' + (rpCanCase() ? '' : ' disabled') + '>إرسال PDF للتمريض</button>' + '<p class="fhint">الرسالة النصية بتفتح واتساب على طول. ملف PDF بيتفتح من شيت المشاركة: اختار واتساب والممرضة واضغط إرسال.</p></div>';
   h += '<div class="actions no-print"><button class="btn primary" id="copyBtn" type="button">نسخ النتيجة</button>'
     + '<button class="btn" id="regCopyBtn" type="button">نسخ للسجل</button>'
     + '<button class="btn" id="viewCaseBtn" type="button" aria-haspopup="dialog">عرض التقرير</button>'
     + '<button class="btn ghost" id="newBtn" type="button">مريض جديد</button></div>';
+  h += '<div class="pdfrow no-print"><button class="btn" id="pdfBtn" type="button" aria-haspopup="dialog"' + (rpCanCase() ? '' : ' disabled') + '>ملف الحالة PDF</button></div>';
   h += '<p class="copymsg no-print" id="copyMsg" role="status"></p>';
   h += '<p class="walink-wrap no-print"><a class="walink" id="waFallback" href="#" target="_blank" rel="noopener" hidden>لو واتساب ما اتفتحش، اضغط هنا</a></p>';
   h += '<textarea id="copyBox" class="copybox no-print" readonly hidden></textarea>';
@@ -2120,6 +2405,7 @@ function readyHTML(o){
 function copyText(o){
   var L = [];
   L.push('قلبك أمانة: نتيجة حساب الخطورة');
+  L.push('وقت الحساب: ' + stampNow());
   L.push('السن: ' + S.age + ' — ' + (S.sex === 'm' ? 'رجل' : 'سيدة') + ' — التدخين: ' + (S.smoker ? 'نعم' : 'لا') + ' — السكر: ' + (S.dm ? 'نعم' : 'لا'));
   var bp = 'الضغط: ' + S.sbp + '/' + S.dbp;
   if (o.chart === 'lab') bp += ' — الكوليسترول: ' + o.cholM.toFixed(1) + ' مول/لتر';
@@ -2254,9 +2540,10 @@ function render(){
   setProgress(o);
   setBar(o);
   var res = $('result');
+  var top = dangerHTML(o) + (CASE_FROM && !isPristine(S) ? caseNoteHTML() : '');
   if (isPristine(S)) res.innerHTML = emptyHTML();
-  else if (!o.ok) res.innerHTML = urgentHTML(o) + pendingHTML(o);
-  else res.innerHTML = urgentHTML(o) + readyHTML(o);
+  else if (!o.ok) res.innerHTML = top + urgentHTML(o) + pendingHTML(o);
+  else res.innerHTML = top + urgentHTML(o) + readyHTML(o);
   $('labBox').hidden = S.hasLab !== true;
   $('bmiBox').hidden = S.hasLab !== false;
   $('dmBox').hidden = S.dm !== true;
@@ -2304,6 +2591,7 @@ function setExample(){
 }
 function newPatient(){
   S = clone(BLANK); isExample = false; bmiOpen = false; OPEN = {}; ADDED_SIG = null;
+  pdfClearNotes();
   /* Drop the old result first, otherwise render() reads its open panels back into OPEN. */
   var rz = $('result'); if (rz) rz.innerHTML = '';
   /* The optional register and risk panels go back to closed. The daily tally is not touched. */
@@ -2371,7 +2659,7 @@ document.addEventListener('click', function(e){
     touch(); syncUI(); render(); return;
   }
   if (!t.closest) return;
-  if (t.closest('#resetBtn') || t.closest('#newBtn')){ newPatient(); return; }
+  if (t.closest('#resetBtn') || t.closest('#newBtn')){ CASE_FROM = false; newPatient(); return; }
   if (t.closest('#exBtn') || t.closest('[data-act="example"]')){ setExample(); return; }
   if (t.closest('#copyBtn')){ copyResult(); return; }
   if (t.closest('#regCopyBtn')){ copyRegister(); return; }
@@ -2382,7 +2670,17 @@ document.addEventListener('click', function(e){
   if (t.closest('#viewCaseBtn')){ rvOpen('case', t.closest('#viewCaseBtn')); return; }
   if (t.closest('#ttView')){ rvOpen('day', t.closest('#ttView')); return; }
   if (t.closest('#rvClose')){ rvClose(); return; }
+  if (t.closest('#pdfBtn')){ pdfOpen(t.closest('#pdfBtn')); return; }
+  if (t.closest('#pdfClose')){ sheetClose('pdfSheet'); return; }
+  if (t.closest('#pdfGo')){ pdfShare(); return; }
+  if (t.closest('#regNamesBtn')){ rgOpen(t.closest('#regNamesBtn')); return; }
+  if (t.closest('#rgSave')){ rgSave(); return; }
+  if (t.closest('#rgReset')){ rgReset(); return; }
+  if (t.closest('#rgClose')){ sheetClose('rgSheet'); return; }
+  if (t.closest('#nurseModeBtn')){ nmToggle(); return; }
+  if (t.closest('#docBtn')){ docSend(); return; }
   if (t.closest('#nurseBtn')){ nurseSend(t.closest('#nurseBtn')); return; }
+  if (t.closest('#nursePdfBtn')){ pdfOpen(t.closest('#nursePdfBtn'), true); return; }
   if (t.closest('#nurseSetBtn')){ nsOpen(t.closest('#nurseSetBtn'), false); return; }
   if (t.closest('#nsClose')){ nsClose(); return; }
   if (t.closest('#ncClose')){ sheetClose('ncSheet'); return; }
@@ -2580,6 +2878,490 @@ document.addEventListener('keydown', function(e){
   if (e.key === 'Escape' || e.key === 'Esc'){ e.preventDefault(); rvClose(); return; }
   if (e.key === 'Tab'){ e.preventDefault(); $('rvClose').focus(); }
 });
+/* ---------- ملف الحالة PDF ----------
+ * Built on the device: each page is drawn on a canvas, saved as JPEG and packed into a minimal PDF.
+ * It shows the same facts as the case report. The doctor's notes live only in the open sheet.
+ */
+var PDF_NOTES = '';
+var PDF_BUSY = false;
+var PDF_NURSE = false;
+function pdfGoLabel(){ return PDF_NURSE ? 'تجهيز الملف واختيار واتساب والممرضة' : 'تجهيز الملف ومشاركته'; }
+var PDF_W = 595.28, PDF_H = 841.89, PDF_SC = 2.5, PDF_M = 40;
+var PDF_RX = PDF_W - PDF_M, PDF_LX = PDF_M, PDF_CW = PDF_W - 2 * PDF_M;
+var PDF_LIMIT = PDF_H - 84, PDF_TOP_CONT = 72;
+var PDF_RGB = {
+  ink: '#0f1e24', muted: '#44565f', line: '#d3dfe3', accent: '#0a6064', teal: '#0a6064', bad: '#a4161c', good: '#17693a',
+  bandFill: ['#7fc24b', '#f2e62b', '#f5901f', '#d42a2e', '#7b1a3b'],
+  bandInk: ['#0f1f08', '#1c1800', '#251300', '#ffffff', '#ffffff'],
+  tint: ['#f1f8ea', '#fbf9de', '#fdf1e2', '#fbe9e9', '#f3e6ec'],
+  lvl: ['#17693a', '#7a5f00', '#a84f0e', '#a4161c', '#44565f']
+};
+var PDF_MSG = {
+  none: 'الملف مش متاح على الجهاز ده دلوقتي. جرّب من متصفح تاني، أو استخدم «نسخ النتيجة».',
+  fail: 'حصلت مشكلة وإحنا بنجهز الملف. جرّب تاني بعد شوية.',
+  nocase: 'لازم تكمّل الحالة الأول عشان الملف يتعمل.',
+  shared: 'الملف جاهز. اختار واتساب من قائمة المشاركة.',
+  saved: 'اتحمّل الملف على الجهاز. افتحه وابعته من هناك.'
+};
+
+function pdfSupported(){
+  try {
+    if (typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) return false;
+    var c = document.createElement('canvas');
+    if (!c.getContext || !c.toBlob) return false;
+    return !!c.getContext('2d');
+  } catch (err) { return false; }
+}
+function pdfStrip(h){ return String(h).replace(/<[^>]*>/g, ''); }
+function pdfDecode(h){
+  var t = document.createElement('textarea');
+  t.innerHTML = pdfStrip(h);
+  return t.value.replace(/\s+/g, ' ').trim();
+}
+function pdfHtmlLines(h){
+  var s = String(h).replace(/<\/(p|li|h[1-6]|div|dt|dd)>/gi, '\n').replace(/<br\s*\/?>/gi, '\n');
+  return pdfStrip(s).split('\n').map(pdfDecode).filter(Boolean);
+}
+
+/* The facts for the file, read from the same values the report uses. Nothing is kept. */
+function pdfModel(withPid, notes){
+  var s = S, o = LAST, idx = o.bandIdx;
+  var bi = bmiInfo(s);
+  var big = o.override ? 'أكتر من 20%' : (o.value !== null ? o.value + '%' : '—');
+  var plan = [];
+  var DGL = dangerList(o); if (DGL.length) plan.push({h: 'قراءة خطيرة: محتاجة الدكتور دلوقتي', alert: true, lines: DGL});
+  plan.push({h: 'الضغط', lines: ['الهدف أقل من ' + o.tS + '/' + o.tD + ' ملليمتر زئبق. التصنيف: ' + BP_CATS[o.bpc].t + '.']});
+  if (o.st.length) plan.push({h: 'الستاتين (الدهون)', lines: o.st.map(function(x){ return pdfDecode(x.t); }).concat(['الجرعة المرجعية: ' + pdfDecode(o.topLvl === 2 ? DOSE_HIGH : DOSE_MOD)])});
+  else plan.push({h: 'الستاتين (الدهون)', lines: ['الإرشادات ما بتحددش ستاتين للحالة دي لوحدها. قيّم الدهون حسب بروتوكول الدهون.']});
+  if (o.ldlTarget !== null) plan.push({h: 'هدف الـ LDL', lines: ['أقل من ' + o.ldlTarget + ' مجم/ديسيلتر. أعد قياس الدهون بعد 4 لـ 6 أسابيع.']});
+  plan.push({h: 'الأسبرين', lines: [pdfDecode(o.aspirin)]});
+  if (o.refer.length) plan.push({h: 'إحالة', alert: true, lines: o.refer.map(pdfDecode)});
+  var RGL = regLines(o); if (RGL.length) plan.push({h: 'سجّل في الدفاتر', lines: RGL});
+  if (o.notes.length) plan.push({h: 'ملاحظات', lines: o.notes.map(pdfDecode)});
+  if (o.dm) plan.push({h: 'السكر (حسب الدليل)', lines: pdfHtmlLines(dmBlockHTML(o)).slice(1)});
+  if (s.drugName) plan.push({h: 'اسم العلاج (اختياري)', lines: [pdfDecode(s.drugName)]});
+  return {
+    pid: withPid ? String(s.patientId || '').trim() : '',
+    date: fmtDMY(visitISO(s)),
+    urgent: !!o.urgent,
+    urgentLines: o.urgent ? pdfHtmlLines(urgentHTML(o)) : [],
+    idx: idx, value: o.value, override: !!o.override, big: big,
+    bandLbl: o.override ? 'مرض ثابت: بنتعامل معاه على إنه أكتر من 20%' : (idx !== null ? BANDS[idx] : 'السن ده خارج الجدول'),
+    chart: chartLabel(o),
+    facts: [
+      ['الفئة العمرية', regAgeLabel(s)],
+      ['النوع', s.sex === 'm' ? 'ذكر' : s.sex === 'f' ? 'أنثى' : '—'],
+      ['التدخين', s.smoker === true ? 'مدخن' : s.smoker === false ? 'غير مدخن' : '—'],
+      ['مؤشر كتلة الجسم', bi ? bi.v.toFixed(1) : '—'],
+      ['السكر', s.dm === true ? 'عنده سكر' : s.dm === false ? 'مفيش سكر' : '—']
+    ],
+    rf: riskList(s, o).map(function(k){ return RF_LABEL[k]; }),
+    meas: indicatorRows(o).map(function(r){ return {n: r.n, v: r.v, lvl: r.lvl, lbl: r.lbl}; }),
+    plan: plan,
+    follow: {urgent: !!o.urgent, next: regFollow(s, o), rule: o.cat ? FOLLOW[o.cat] : ''},
+    life: LIFE_ITEMS.map(pdfDecode),
+    notes: notes
+  };
+}
+
+/* ---- canvas pages ---- */
+var PDF = null;
+function pdfNewCanvas(){
+  var c = document.createElement('canvas');
+  c.width = Math.round(PDF_W * PDF_SC); c.height = Math.round(PDF_H * PDF_SC);
+  var x = c.getContext('2d');
+  if (!x) throw new Error('no 2d context');
+  x.setTransform(c.width / PDF_W, 0, 0, c.height / PDF_H, 0, 0);
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, PDF_W, PDF_H);
+  return {c: c, x: x};
+}
+function pdfFonts(){
+  if (!document.fonts || !document.fonts.load) return Promise.resolve();
+  return Promise.all(['400', '700', '800'].map(function(w){
+    return document.fonts.load(w + ' 12px Cairo').catch(function(){});
+  })).catch(function(){});
+}
+function pdfContHeader(){
+  var g = PDF.g;
+  pdfDraw('قلبك أمانة — التقرير النهائي للحالة (تابع)', PDF_RX, 40, {f: '400 9px Cairo', c: PDF_RGB.muted, a: 'right'});
+  pdfDraw(fmtDMY(visitISO(S)), PDF_LX, 40, {f: '700 9px Cairo', c: PDF_RGB.muted, a: 'left', dir: 'ltr'});
+  g.strokeStyle = PDF_RGB.line; g.lineWidth = 0.8;
+  g.beginPath(); g.moveTo(PDF_LX, 52); g.lineTo(PDF_RX, 52); g.stroke();
+}
+function pdfNewPage(){
+  var wasBox = !!PDF.box;
+  if (wasBox) pdfStrokeBox();
+  var p = pdfNewCanvas();
+  PDF.pages.push(p); PDF.g = p.x;
+  if (PDF.pages.length === 1){ PDF.y = 118; }
+  else { PDF.y = PDF_TOP_CONT; pdfContHeader(); }
+  if (wasBox){ PDF.box = {top: PDF.y}; PDF.y += 8; }
+}
+function pdfEnsure(h){ if (PDF.y + h > PDF_LIMIT) pdfNewPage(); }
+function pdfDraw(s, x, y, o){
+  var g = PDF.g;
+  g.font = o.f; g.fillStyle = o.c; g.textAlign = o.a || 'right'; g.direction = o.dir || 'rtl';
+  if (o.max) g.fillText(s, x, y, o.max); else g.fillText(s, x, y);
+  g.direction = 'rtl';
+}
+function pdfWrap(s, maxW, font){
+  var g = PDF.g; g.font = font; var out = [];
+  String(s).split('\n').forEach(function(par){
+    var words = par.split(/\s+/).filter(Boolean);
+    if (!words.length){ out.push(''); return; }
+    var line = words[0];
+    for (var i = 1; i < words.length; i++){
+      var t = line + ' ' + words[i];
+      if (g.measureText(t).width <= maxW) line = t;
+      else { out.push(line); line = words[i]; }
+    }
+    out.push(line);
+  });
+  return out;
+}
+/* Wrapped text, one line at a time, so long text can run onto the next page. */
+function pdfText(s, o){
+  var lines = pdfWrap(s, o.w, o.f);
+  lines.forEach(function(ln){
+    pdfEnsure(o.lh);
+    if (ln) pdfDraw(ln, o.x, PDF.y + o.lh * 0.76, o);
+    PDF.y += o.lh;
+  });
+}
+function pdfRR(g, x, y, w, h, r){
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function pdfRule(y){
+  var g = PDF.g; g.strokeStyle = PDF_RGB.line; g.lineWidth = 0.8;
+  g.beginPath(); g.moveTo(PDF_LX, y); g.lineTo(PDF_RX, y); g.stroke();
+}
+function pdfHead(s, color){
+  pdfEnsure(80);
+  pdfDraw(s, PDF_RX, PDF.y + 12, {f: '800 11.5px Cairo', c: color || PDF_RGB.ink, a: 'right'});
+  pdfRule(PDF.y + 18);
+  PDF.y += 26;
+}
+function pdfStrokeBox(){
+  var b = PDF.box, g = PDF.g;
+  g.strokeStyle = '#9fc4c6'; g.lineWidth = 0.9;
+  g.strokeRect(PDF_LX, b.top, PDF_CW, Math.max(4, PDF.y + 2 - b.top));
+}
+
+function pdfHeader(m){
+  var g = PDF.g, cx = PDF_RX - 30, cy = 58, r = 30;
+  g.save();
+  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.closePath();
+  g.fillStyle = PDF_RGB.tint[0]; g.fill();
+  var im = document.querySelector('.logo img');
+  if (im && im.complete && im.naturalWidth > 0){ g.clip(); g.drawImage(im, cx - r, cy - r, 2 * r, 2 * r); }
+  g.restore();
+  pdfDraw('مبادرة قلبك أمانة', PDF_RX - 74, 40, {f: '800 9px Cairo', c: PDF_RGB.accent, a: 'right'});
+  pdfDraw('التقرير النهائي للحالة', PDF_RX - 74, 62, {f: '800 19px Cairo', c: PDF_RGB.ink, a: 'right'});
+  pdfDraw('وحدة طب الأسرة بعزب القصر – محافظة الوادي الجديد', PDF_RX - 74, 80, {f: '400 9px Cairo', c: PDF_RGB.muted, a: 'right'});
+  pdfDraw('تاريخ الزيارة ووقت الملف', PDF_LX, 40, {f: '400 9px Cairo', c: PDF_RGB.muted, a: 'left'});
+  pdfDraw(m.date + '  ' + nowHMS(), PDF_LX, 60, {f: '700 13px Cairo', c: PDF_RGB.ink, a: 'left', dir: 'ltr'});
+  if (m.pid) pdfDraw('المريض: ' + m.pid, PDF_LX, 80, {f: '700 10px Cairo', c: PDF_RGB.ink, a: 'left', max: 170});
+  pdfRule(98);
+  PDF.y = 116;
+}
+function pdfUrgent(m){
+  if (!m.urgent || !m.urgentLines.length) return;
+  var parts = [];
+  m.urgentLines.forEach(function(t, i){
+    var f = i === 0 ? '700 11px Cairo' : '400 10px Cairo';
+    var lh = i === 0 ? 15 : 14;
+    pdfWrap(t, PDF_CW - 28, f).forEach(function(ln){ parts.push({t: ln, f: f, lh: lh, first: i === 0}); });
+  });
+  var H = 14 + parts.reduce(function(a, p){ return a + p.lh; }, 0);
+  pdfEnsure(H + 12);
+  var g = PDF.g;
+  pdfRR(g, PDF_LX, PDF.y, PDF_CW, H, 8); g.fillStyle = PDF_RGB.tint[3]; g.fill();
+  g.strokeStyle = PDF_RGB.bad; g.lineWidth = 0.9; g.stroke();
+  var y = PDF.y + 8;
+  parts.forEach(function(p){
+    pdfDraw(p.t, PDF_RX - 14, y + p.lh * 0.76, {f: p.f, c: p.first ? PDF_RGB.bad : PDF_RGB.ink, a: 'right'});
+    y += p.lh;
+  });
+  PDF.y += H + 12;
+}
+function pdfGauge(g, cx, cy, R, idx, value, over){
+  var edges = [0, 5, 10, 20, 30, 40];
+  for (var i = 0; i < 5; i++){
+    g.beginPath();
+    g.arc(cx, cy, R, Math.PI * (edges[i] / 40 - 1), Math.PI * (edges[i + 1] / 40 - 1), false);
+    g.lineWidth = 12;
+    g.strokeStyle = idx === null ? '#dfe7ea' : (idx === i ? PDF_RGB.bandFill[i] : '#e6ecef');
+    g.stroke();
+  }
+  g.strokeStyle = PDF_RGB.muted; g.lineWidth = 1;
+  edges.forEach(function(e){
+    var th = Math.PI * (1 - e / 40), c = Math.cos(th), s = Math.sin(th);
+    g.beginPath();
+    g.moveTo(cx + (R + 6) * c, cy - (R + 6) * s);
+    g.lineTo(cx + (R + 11) * c, cy - (R + 11) * s);
+    g.stroke();
+  });
+  if (value !== null && !over){
+    var a = Math.min(value, 40) / 40 * Math.PI, L = R - 8;
+    var tx = cx - L * Math.cos(a), ty = cy - L * Math.sin(a);
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(tx, ty);
+    g.lineWidth = 2.2; g.strokeStyle = PDF_RGB.ink; g.stroke();
+    g.beginPath(); g.arc(cx, cy, 5, 0, Math.PI * 2); g.fillStyle = PDF_RGB.ink; g.fill();
+    g.beginPath(); g.arc(cx, cy, 2, 0, Math.PI * 2); g.fillStyle = '#ffffff'; g.fill();
+  }
+}
+function pdfRisk(m){
+  var H = 150, idx = m.idx;
+  pdfEnsure(H + 12);
+  var g = PDF.g;
+  var y = PDF.y;
+  pdfRR(g, PDF_LX, y, PDF_CW, H, 10);
+  g.fillStyle = idx === null ? '#f3f8f9' : PDF_RGB.tint[idx]; g.fill();
+  g.strokeStyle = PDF_RGB.line; g.lineWidth = 0.8; g.stroke();
+  g.save(); pdfRR(g, PDF_LX, y, PDF_CW, H, 10); g.clip();
+  g.fillStyle = idx === null ? PDF_RGB.accent : PDF_RGB.bandFill[idx]; g.fillRect(PDF_LX, y, PDF_CW, 4);
+  g.restore();
+  pdfDraw('الخطورة خلال 10 سنين', PDF_RX - 14, y + 24, {f: '800 11.5px Cairo', c: PDF_RGB.ink, a: 'right'});
+  pdfGauge(g, PDF_LX + 104, y + 112, 60, idx, m.value, m.override);
+  pdfDraw(m.big, PDF_RX - 14, y + 70, {f: '800 34px Cairo', c: PDF_RGB.ink, a: 'right', dir: 'ltr'});
+  var pf = '700 10px Cairo';
+  g.font = pf; var pw = g.measureText(m.bandLbl).width + 24;
+  var px = PDF_RX - 14 - pw;
+  pdfRR(g, px, y + 80, pw, 22, 11);
+  g.fillStyle = idx === null ? '#e4f1f1' : PDF_RGB.bandFill[idx]; g.fill();
+  pdfDraw(m.bandLbl, px + pw / 2, y + 95, {f: pf, c: idx === null ? PDF_RGB.ink : PDF_RGB.bandInk[idx], a: 'center'});
+  var lbl = pdfWrap(m.chart, 290, '400 9.5px Cairo');
+  lbl.slice(0, 2).forEach(function(t, i){
+    pdfDraw(t, PDF_RX - 14, y + 120 + i * 13, {f: '400 9.5px Cairo', c: PDF_RGB.muted, a: 'right'});
+  });
+  PDF.y += H + 12;
+}
+function pdfFacts(m){
+  pdfHead('بيانات المريض', PDF_RGB.teal);
+  var cols = [PDF_RX, PDF_RX - PDF_CW / 2 - 8];
+  for (var i = 0; i < m.facts.length; i += 2){
+    pdfEnsure(36);
+    for (var j = 0; j < 2 && i + j < m.facts.length; j++){
+      var f = m.facts[i + j];
+      pdfDraw(f[0], cols[j], PDF.y + 10, {f: '400 8.5px Cairo', c: PDF_RGB.muted, a: 'right'});
+      pdfDraw(f[1], cols[j], PDF.y + 26, {f: '700 11px Cairo', c: PDF_RGB.ink, a: 'right'});
+    }
+    PDF.y += 34;
+  }
+  PDF.y += 6;
+}
+function pdfFactors(m){
+  pdfHead('عوامل الخطر الموجودة', PDF_RGB.ink);
+  pdfText(m.rf.length ? m.rf.join('، ') : 'مفيش عوامل خطر مسجلة.', {f: '400 10px Cairo', c: PDF_RGB.ink, x: PDF_RX, w: PDF_CW, lh: 15});
+  PDF.y += 8;
+}
+function pdfMeas(m){
+  if (!m.meas.length) return;
+  pdfHead('القياسات', PDF_RGB.ink);
+  m.meas.forEach(function(r){
+    pdfEnsure(18);
+    var y = PDF.y;
+    pdfDraw(r.n, PDF_RX, y + 12, {f: '700 10px Cairo', c: PDF_RGB.ink, a: 'right'});
+    pdfDraw(r.v, PDF_RX - 200, y + 12, {f: '700 10px Cairo', c: PDF_RGB.ink, a: 'right', dir: 'ltr'});
+    var g = PDF.g; g.beginPath(); g.arc(PDF_LX + 4, y + 9, 3.5, 0, Math.PI * 2); g.fillStyle = PDF_RGB.lvl[r.lvl]; g.fill();
+    pdfDraw(r.lbl, PDF_LX + 14, y + 12, {f: '700 9.5px Cairo', c: PDF_RGB.lvl[r.lvl], a: 'left'});
+    PDF.y += 18;
+  });
+  PDF.y += 8;
+}
+function pdfPlan(m){
+  pdfHead('العلاج والخطة', PDF_RGB.accent);
+  m.plan.forEach(function(it){
+    pdfEnsure(44);
+    pdfText(it.h, {f: '800 10.5px Cairo', c: it.alert ? PDF_RGB.bad : PDF_RGB.accent, x: PDF_RX, w: PDF_CW, lh: 15});
+    var bullets = it.lines.length > 1;
+    it.lines.forEach(function(ln){
+      pdfText(bullets ? '• ' + ln : ln, {f: '400 10px Cairo', c: PDF_RGB.ink, x: PDF_RX - 10, w: PDF_CW - 10, lh: 14});
+    });
+    PDF.y += 6;
+  });
+  PDF.y += 4;
+}
+function pdfFollow(m){
+  pdfHead('المتابعة', PDF_RGB.good);
+  if (m.follow.urgent){
+    pdfText('حوّل المريض فورًا للعلاج العاجل.', {f: '800 11px Cairo', c: PDF_RGB.bad, x: PDF_RX, w: PDF_CW, lh: 16});
+  } else {
+    pdfEnsure(40);
+    pdfDraw('الموعد القادم', PDF_RX, PDF.y + 10, {f: '400 9px Cairo', c: PDF_RGB.muted, a: 'right'});
+    pdfDraw(m.follow.next, PDF_RX, PDF.y + 27, {f: '700 11px Cairo', c: PDF_RGB.ink, a: 'right', max: PDF_CW});
+    PDF.y += 34;
+    if (m.follow.rule) pdfText(m.follow.rule, {f: '400 10px Cairo', c: PDF_RGB.muted, x: PDF_RX, w: PDF_CW, lh: 14});
+  }
+  pdfText('لو ظهرت أعراض، رجّع المريض بدري.', {f: '400 10px Cairo', c: PDF_RGB.muted, x: PDF_RX, w: PDF_CW, lh: 14});
+  PDF.y += 8;
+}
+function pdfLife(m){
+  pdfHead('نمط الحياة', PDF_RGB.ink);
+  m.life.forEach(function(t, i){
+    pdfText((i + 1) + '. ' + t, {f: '400 10px Cairo', c: PDF_RGB.ink, x: PDF_RX, w: PDF_CW, lh: 14});
+  });
+  PDF.y += 8;
+}
+function pdfNotesBlock(m){
+  if (!m.notes) return;
+  pdfHead('ملاحظات الدكتور', PDF_RGB.ink);
+  pdfEnsure(40);
+  PDF.box = {top: PDF.y}; PDF.y += 8;
+  pdfText(m.notes, {f: '400 10.5px Cairo', c: PDF_RGB.ink, x: PDF_RX - 12, w: PDF_CW - 24, lh: 15});
+  PDF.y += 4;
+  pdfStrokeBox();
+  PDF.box = null;
+  PDF.y += 8;
+}
+function pdfFooters(){
+  var n = PDF.pages.length;
+  PDF.pages.forEach(function(p, i){
+    PDF.g = p.x;
+    pdfRule(PDF_H - 62);
+    pdfDraw('تصميم وإنتاج وحدة طب الأسرة بعزب القصر', PDF_W / 2, PDF_H - 46, {f: '800 9px Cairo', c: PDF_RGB.ink, a: 'center'});
+    pdfDraw('أداة مساعدة، والقرار الطبي للطبيب', PDF_W / 2, PDF_H - 33, {f: '400 8.5px Cairo', c: PDF_RGB.muted, a: 'center'});
+    pdfDraw('صفحة ' + (i + 1) + ' من ' + n, PDF_LX, PDF_H - 46, {f: '400 8.5px Cairo', c: PDF_RGB.muted, a: 'left'});
+  });
+}
+
+/* ---- minimal PDF writer: one JPEG per page, A4 portrait ---- */
+function pdfHex16(s){
+  var h = 'FEFF';
+  for (var i = 0; i < s.length; i++) h += ('0000' + s.charCodeAt(i).toString(16)).slice(-4).toUpperCase();
+  return h;
+}
+function pdfPack(imgs, title){
+  var enc = new TextEncoder(), parts = [], off = 0, offsets = [], n = imgs.length, total = 3 + 3 * n;
+  function push(u){ parts.push(u); off += u.length; }
+  function str(s){ push(enc.encode(s)); }
+  function obj(num, body){ offsets[num] = off; str(num + ' 0 obj\n'); body(); str('\nendobj\n'); }
+  push(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x34, 0x0A, 0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+  obj(1, function(){ str('<< /Type /Catalog /Pages 2 0 R >>'); });
+  obj(2, function(){
+    var kids = [];
+    for (var i = 0; i < n; i++) kids.push((4 + 3 * i) + ' 0 R');
+    str('<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>');
+  });
+  obj(3, function(){ str('<< /Title <' + pdfHex16(title) + '> >>'); });
+  for (var i = 0; i < n; i++){
+    (function(k){
+      var pg = 4 + 3 * k, im = 5 + 3 * k, ct = 6 + 3 * k, img = imgs[k];
+      obj(pg, function(){
+        str('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PDF_W + ' ' + PDF_H + '] /Resources << /XObject << /Im1 ' + im + ' 0 R >> /ProcSet [/PDF /ImageC] >> /Contents ' + ct + ' 0 R >>');
+      });
+      obj(im, function(){
+        str('<< /Type /XObject /Subtype /Image /Width ' + img.w + ' /Height ' + img.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + img.bytes.length + ' >>\nstream\n');
+        push(img.bytes);
+        str('\nendstream');
+      });
+      obj(ct, function(){
+        var cs = 'q ' + PDF_W + ' 0 0 ' + PDF_H + ' 0 0 cm /Im1 Do Q';
+        str('<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream');
+      });
+    })(i);
+  }
+  var xref = off;
+  str('xref\n0 ' + (total + 1) + '\n0000000000 65535 f \n');
+  for (var k = 1; k <= total; k++) str(String(offsets[k]).padStart(10, '0') + ' 00000 n \n');
+  str('trailer\n<< /Size ' + (total + 1) + ' /Root 1 0 R /Info 3 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+  return new Blob(parts, {type: 'application/pdf'});
+}
+
+async function pdfBuild(m){
+  await pdfFonts();
+  PDF = {pages: [], g: null, y: 0, box: null};
+  pdfNewPage();
+  pdfHeader(m);
+  pdfUrgent(m);
+  pdfRisk(m);
+  pdfFacts(m);
+  pdfFactors(m);
+  pdfMeas(m);
+  pdfPlan(m);
+  pdfFollow(m);
+  pdfLife(m);
+  pdfNotesBlock(m);
+  pdfFooters();
+  var imgs = [];
+  for (var i = 0; i < PDF.pages.length; i++){
+    var c = PDF.pages[i].c;
+    var blob = await new Promise(function(res, rej){
+      c.toBlob(function(b){ b ? res(b) : rej(new Error('encode')); }, 'image/jpeg', 0.9);
+    });
+    var buf = blob.arrayBuffer ? await blob.arrayBuffer() : await new Promise(function(res, rej){
+      var fr = new FileReader(); fr.onload = function(){ res(fr.result); }; fr.onerror = function(){ rej(fr.error); }; fr.readAsArrayBuffer(blob);
+    });
+    imgs.push({bytes: new Uint8Array(buf), w: c.width, h: c.height});
+  }
+  PDF = null;
+  return pdfPack(imgs, 'التقرير النهائي للحالة');
+}
+
+/* ---- sheet: identifier choice, doctor's notes, build and share ---- */
+function pdfSetMsg(t){ var m = $('pdfMsg'); if (m) m.textContent = t || ''; }
+function pdfClearNotes(){
+  PDF_NOTES = '';
+  var ta = $('pdfNotes'); if (ta) ta.value = '';
+  pdfSetMsg('');
+}
+function pdfOpen(opener, nurse){
+  if (!rpCanCase()) return;
+  PDF_NURSE = !!nurse;
+  var pt = $('pdfTitle'); if (pt) pt.textContent = PDF_NURSE ? 'إرسال PDF للتمريض' : 'ملف الحالة PDF';
+  var pg0 = $('pdfGo'); if (pg0 && !PDF_BUSY) pg0.textContent = pdfGoLabel();
+  var pid = String(S.patientId || '').trim();
+  var cb = $('pdfPid'), tx = $('pdfPidTxt');
+  if (cb){ cb.disabled = !pid; cb.checked = !!pid; }
+  if (tx) tx.textContent = pid ? ('اكتب في الملف: ' + pid) : 'مفيش اسم أو رقم مكتوب في الحقل، فالملف هيتعمل من غيره.';
+  var ta = $('pdfNotes'); if (ta) ta.value = PDF_NOTES;
+  pdfSetMsg('');
+  sheetOpen('pdfSheet', opener, 'pdfGo');
+}
+async function pdfShare(){
+  if (PDF_BUSY) return;
+  var go = $('pdfGo');
+  if (!rpCanCase()){ pdfSetMsg(PDF_MSG.nocase); return; }
+  if (!pdfSupported()){ pdfSetMsg(PDF_MSG.none); return; }
+  var cb = $('pdfPid'), ta = $('pdfNotes');
+  var withPid = !!(cb && !cb.disabled && cb.checked);
+  var notes = ta ? ta.value.replace(/\r/g, '').trim() : '';
+  PDF_NOTES = notes;
+  var model = pdfModel(withPid, notes);
+  var name = 'qalbak-amana-case-' + visitISO(S) + '.pdf';
+  PDF_BUSY = true;
+  if (go){ go.disabled = true; go.textContent = 'جاري تحضير الملف...'; }
+  pdfSetMsg('');
+  try {
+    var blob = await pdfBuild(model);
+    var file = null;
+    try { file = new File([blob], name, {type: 'application/pdf'}); } catch (e) { file = null; }
+    if (file && navigator.share && navigator.canShare && navigator.canShare({files: [file]})){
+      try {
+        await navigator.share({files: [file], title: 'قلبك أمانة'});
+        pdfSetMsg(PDF_MSG.shared);
+        return;
+      } catch (err){
+        if (err && err.name === 'AbortError'){ pdfSetMsg(''); return; }
+      }
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    pdfSetMsg(PDF_MSG.saved);
+  } catch (err){
+    pdfSetMsg(PDF_MSG.fail);
+  } finally {
+    PDF_BUSY = false;
+    if (go){ go.disabled = false; go.textContent = pdfGoLabel(); }
+  }
+}
+document.addEventListener('input', function(e){
+  if (e.target && e.target.id === 'pdfNotes'){ PDF_NOTES = e.target.value; pdfSetMsg(''); }
+});
+
 /* Details panels open while printing, and go back after. */
 window.addEventListener('beforeprint', function(){
   var d = document.querySelectorAll('details.sec');
@@ -2667,9 +3449,10 @@ function sheetClose(id){
 function nurseText(o){
   var L = [], M = [], P = [];
   L.push('ملخص للتمريض — قلبك أمانة');
-  L.push('التاريخ: ' + fmtDMY(visitISO(S)));
+  L.push('التاريخ: ' + fmtDMY(visitISO(S)) + ' — الوقت: ' + nowHMS());
   var pid = String(S.patientId || '').trim();
   if (pid) L.push('المريض: ' + pid);
+  if (dangerList(o).length) L.push('تنبيه: قراءة خطيرة، محتاجة الدكتور دلوقتي.');
   L.push('السن: ' + (S.age ? S.age + ' سنة' : '—'));
   if (S.sex === 'm' || S.sex === 'f') L.push('الجنس: ' + (S.sex === 'm' ? 'رجل' : 'سيدة'));
   if (S.sbp && S.dbp) M.push('الضغط: ' + S.sbp + '/' + S.dbp + ' mmHg');
@@ -2689,6 +3472,8 @@ function nurseText(o){
     if (PLAN_PREFIX.some(function(p){ return x.indexOf(p) === 0; })) P.push(x);
   });
   if (P.length){ L.push('الخطة:'); P.forEach(function(x){ L.push('- ' + x); }); }
+  var RGT = regLines(o);
+  if (RGT.length){ L.push('سجّل في الدفاتر:'); RGT.forEach(function(x){ L.push('- ' + x); }); }
   if (!o.urgent) L.push('تاريخ المتابعة: ' + regFollow(S, o));
   L.push('أداة مساعدة لقرار الطبيب، ومش بديل عن الفحص.');
   return L.join('\n');
@@ -2855,7 +3640,7 @@ document.addEventListener('input', function(e){
 });
 /* While a nurse sheet is open, Escape closes it and Tab stays inside it. */
 document.addEventListener('keydown', function(e){
-  var sh = !$('nsSheet').hidden ? 'nsSheet' : (!$('ncSheet').hidden ? 'ncSheet' : '');
+  var sh = !$('rgSheet').hidden ? 'rgSheet' : !$('nsSheet').hidden ? 'nsSheet' : (!$('ncSheet').hidden ? 'ncSheet' : (!$('pdfSheet').hidden ? 'pdfSheet' : ''));
   if (!sh) return;
   if (e.key === 'Escape' || e.key === 'Esc'){ e.preventDefault(); if (sh === 'nsSheet') nsClose(); else sheetClose(sh); return; }
   if (e.key !== 'Tab') return;
@@ -2892,6 +3677,37 @@ document.addEventListener('keydown', function(e){
   });
 })();
 
+/* Header clock (date, time, seconds) and the kinetic name signature */
+function clockTick(){
+  var a = $('clkD'), b = $('clkT');
+  if (!a || !b) return;
+  var d = fmtDMY(todayISO()), t = nowHMS();
+  if (a.textContent !== d) a.textContent = d;
+  if (b.textContent !== t) b.textContent = t;
+}
+function kinSplit(el){
+  if (!el || el.getAttribute('data-kin-done')) return;
+  var txt = el.textContent.replace(/\s+/g, ' ').trim();
+  el.setAttribute('data-kin-done', '1');
+  el.setAttribute('aria-label', txt);
+  el.textContent = '';
+  var frag = document.createDocumentFragment(), chars = Array.from(txt);
+  chars.forEach(function(ch, i){
+    var sp = document.createElement('span');
+    sp.className = 'k'; sp.setAttribute('aria-hidden', 'true');
+    sp.style.setProperty('--i', i);
+    sp.textContent = ch === ' ' ? '\u00a0' : ch;
+    frag.appendChild(sp);
+  });
+  var sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = txt;
+  frag.appendChild(sr);
+  el.appendChild(frag);
+}
+clockTick();
+setInterval(clockTick, 1000);
+document.querySelectorAll('[data-kin]').forEach(kinSplit);
+
+caseLoadFromHash();
 ttLoad();
 syncUI();
 render();
@@ -3111,6 +3927,7 @@ var SOUNDS = {
   unlock: function(t){ tone('sine', 523.25, t, 0.7, 0.045); tone('sine', 783.99, t + 0.14, 0.7, 0.04); tone('sine', 1046.5, t + 0.28, 0.9, 0.035); },
   chime:  function(t){ tone('sine', 1318.5, t, 0.5, 0.045); tone('sine', 1568, t + 0.11, 0.5, 0.04); tone('sine', 2093, t + 0.22, 0.8, 0.035); },
   calm:   function(t){ tone('triangle', 587.33, t, 0.6, 0.04); tone('triangle', 440, t + 0.3, 0.9, 0.04); },
+  alarm:  function(t){ for (var i = 0; i < 4; i++) tone('square', i % 2 ? 660 : 880, t + i * 0.22, 0.18, 0.035); },
   beat:   function(t){ tone('sine', 72, t, 0.16, 0.08, 50); tone('sine', 60, t + 0.2, 0.13, 0.05, 44); }
 };
 function play(name){
@@ -3146,9 +3963,16 @@ document.addEventListener('click', function(e){
 /* Result appears: a chime for the usual bands, a calm alert tone for band 20% and above. Only on the change from no result to a result. */
 prevHas = !!(res && res.querySelector('.rheart'));
 beatsLeft = prevHas ? 4 : 0;
+var prevDanger = false;
 function onResult(){
+  var dg = !!(res && res.querySelector('.dangerbox'));
+  if (dg && !prevDanger){
+    try { if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 400]); } catch (e) {}
+    play('alarm');
+  }
+  prevDanger = dg;
   var h = res ? res.querySelector('.rheart') : null, has = !!h;
-  if (has && !prevHas){
+  if (has && !prevHas && !dg){
     var m = /\bb([0-4])\b/.exec(h.className || '');
     beatsLeft = 4;
     play(m && +m[1] >= 3 ? 'calm' : 'chime');
