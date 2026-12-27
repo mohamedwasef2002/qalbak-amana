@@ -1029,7 +1029,7 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
 .nmrow{display:flex;justify-content:flex-start;margin:0 0 10px}
 .nm-only{display:none}
 .nmode .nm-only{display:flex}
-.nmode #st3,.nmode #st4,.nmode #labBox,.nmode #bmiBox,.nmode #bmiDirectBox,.nmode #bmiLink,.nmode #dmBox,.nmode #regBox,.nmode #rfBox,.nmode #tally,.nmode #drugBox,.nmode .exrow,.nmode .nurse,.nmode .actions,.nmode .pdfrow,.nmode .copymsg,.nmode .walink-wrap,.nmode details.sec[data-sec="src"]{display:none!important}
+.nmode #st4,.nmode #bmiBox,.nmode #bmiDirectBox,.nmode #bmiLink,.nmode #regBox,.nmode #rfBox,.nmode #tally,.nmode #drugBox,.nmode .exrow,.nmode .nurse,.nmode .actions,.nmode .pdfrow,.nmode .copymsg,.nmode .walink-wrap,.nmode details.sec[data-sec="src"]{display:none!important}
 .nmode .docrow{margin-top:14px}
 .nmode .docrow{display:flex;justify-content:center}
 /* v13: nursing mode puts the patient fields (name, file no., phone) above the steps. */
@@ -1044,6 +1044,9 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
 .nm-alt{display:none}
 .nmode .nm-alt{display:block}
 .nmode .bar,.nmode .nm-hide,.nmode .urgent,.nmode .empty,.nmode .rtop,.nmode .rhead,.nmode details.sec.v15{display:none!important}
+/* v18: the nurse enters the cholesterol (labs) and HbA1c fields (step 1 and step 3 show them). The chart badge stays off the nurse's screen,
+   and so do the register rows and registers that carry the risk result (risk, actions, referral, next follow-up, BMI category). */
+.nmode #chartBadge,.nmode .regcard tr.rk,.nmode .regcard details[data-sec=reg-referral],.nmode .regcard details[data-sec=reg-followup]{display:none!important}
 /* The register card and the send button live inside .rbody too (the grid is not closed before them), so only the other children go. */
 .nmode .rbody>:not(.regbox):not(.docrow){display:none!important}
 .nmode .rcard{background:none;border:0;box-shadow:none;overflow:visible;animation:none}
@@ -1865,6 +1868,8 @@ function regRisk(o){
 }
 function regHTN(s){ return s.htn === true || s.htnKind === 'new'; }
 /* Column lists, in the order printed in each register. Spelling follows the member's docx (سجلات قلبك أمانة), with two obvious typos corrected (التاريخ, بالاستدعاء). */
+/* v18: register columns that carry the risk result. Hidden on the nurse's screen only (see .nmode tr.rk). */
+var REG_RISK_COL = /المخاطر|الاجراءات|الاحالة|المتابعة|BMI/;
 var REG_COLS = {
   daily: ['م', 'التاريخ', 'الاسم', 'رقم الملف', 'حملة قلبك أمانه (جديد/متردد)', 'السن (18-40 / 40-65 / >65)', 'النوع (ذكر/انثى)', 'رقم الموبايل', 'الطول', 'الوزن', 'BMI (<30 / >30)', 'الكوليسترول', 'LDL', 'قياس الضغط', 'سكر (جديد/متردد)', 'ضغط (جديد/متردد)', 'سكر + ضغط (جديد/متردد)', 'رسم قلب (جديد/متابعة)', 'رسم قلب (طبيعي/غير طبيعي)', 'الموقف من التدخين (مدخن/غير مدخن)', 'التاريخ المرضي لأفراد الاسرة من الدرجة الأولي', 'تقييم المخاطر القلبية (اقل من5 / 5 -10 / 10-20 / اكبر من 20)', 'التثقيف الصحى', 'الاجراءات المتخذة (ضغط/سكر/ستاتين/اسبرين)', 'الاحالة', 'تاريخ المتابعة القادمة طبقا لتقييم المخاطر القلبية', 'توقيع الطبيب', 'توقيع الممرضة'],
   referral: ['م', 'التاريخ', 'اسم المريض', 'رقم الملف العائلى', 'رقم الموبايل', 'سبب الاحاله', 'جهه التحويل', 'نوع التحويل (علاج/فحوصات/حجز/اخرى)', 'حاله طارئه /عاديه', 'متابعه (1)', 'متابعه (2)', 'متابعه (3)', 'التغذيه الراجعه', 'القائم بالمتابعه'],
@@ -2241,7 +2246,7 @@ function regCardHTML(s, o){
   h += '<p class="regpt no-print">الاسم ورقم الملف العائلى ورقم الموبايل بتتكتب فوق في «بيانات المريض»، وبتتملى هنا لوحدها.</p>';
   regsList(s, o).forEach(function(k){
     var t = '';
-    regRowsFor(k, s, o).forEach(function(r){ t += '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + regCellHTML(r[1]) + '</td></tr>'; });
+    regRowsFor(k, s, o).forEach(function(r){ t += '<tr' + (REG_RISK_COL.test(r[0]) ? ' class="rk"' : '') + '><th scope="row">' + esc(r[0]) + '</th><td>' + regCellHTML(r[1]) + '</td></tr>'; });
     h += '<details class="regacc" data-sec="reg-' + k + '"' + (OPEN['reg-' + k] ? ' open' : '') + '><summary>' + esc(N[k]) + '</summary>'
       + '<div class="regacc-body"><table class="regt"><tbody>' + t + '</tbody></table></div></details>';
   });
