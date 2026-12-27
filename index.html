@@ -1491,8 +1491,8 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
     <div class="sheet-top"><h2 id="rgTitle">أسماء الدفاتر</h2><button class="rv-close" id="rgClose" type="button">إغلاق</button></div>
     <p class="fhint">الأسماء دي بتتحفظ على الجهاز ده بس. بتظهر في بطاقة «سجّل في الدفاتر» وفي رسالة التمريض وفي ملف PDF.</p>
     <label class="rgl" for="rgDaily">سجل الحالات اليومى</label><input id="rgDaily" type="text" maxlength="60" autocomplete="off">
-    <label class="rgl" for="rgRef">سجل الإحالة والتغذية الراجعة</label><input id="rgRef" type="text" maxlength="60" autocomplete="off">
-    <label class="rgl" for="rgFU">سجل المتابعة الدورية والاستدعاء</label><input id="rgFU" type="text" maxlength="60" autocomplete="off">
+    <label class="rgl" for="rgRef">سجل الاحالة والتغذية الراجعة</label><input id="rgRef" type="text" maxlength="60" autocomplete="off">
+    <label class="rgl" for="rgFU">سجل المتابعه الدوريه والاستدعاء</label><input id="rgFU" type="text" maxlength="60" autocomplete="off">
     <p class="nsnote" id="rgNote" role="status" hidden></p>
     <div class="rgbtns"><button class="btn primary" id="rgSave" type="button">حفظ</button><button class="btn ghost" id="rgReset" type="button">رجّع الأسماء الأصلية</button></div>
   </div>
@@ -1855,11 +1855,11 @@ function regRisk(o){
   return 'أكبر من 20';
 }
 function regHTN(s){ return s.htn === true || s.htnKind === 'new'; }
-/* Column lists, in the order printed in each register. Spelling follows the clinic sheets; two obvious typos are fixed (التاريخ, القائم بالاستدعاء). */
+/* Column lists, in the order printed in each register. Spelling follows the member's docx (سجلات قلبك أمانة) exactly, typos included (اتاريخ, بالستدعاء). */
 var REG_COLS = {
-  daily: ['م', 'التاريخ', 'الاسم', 'رقم الملف', 'حملة قلبك أمانه (جديد/متردد)', 'السن (18-40 / 40-65 / >65)', 'النوع (ذكر/انثى)', 'رقم الموبايل', 'الطول', 'الوزن', 'BMI (<30 / >30)', 'الكوليسترول', 'LDL', 'قياس الضغط', 'سكر (جديد/متردد)', 'ضغط (جديد/متردد)', 'سكر+ضغط (جديد/متردد)', 'رسم قلب (جديد/متابعة)', 'رسم قلب (طبيعي/غير طبيعي)', 'الموقف من التدخين (مدخن/غير مدخن)', 'التاريخ المرضي لأفراد الاسرة من الدرجة الأولي', 'تقييم المخاطر القلبية (اقل من5 / 5-10 / 10-20 / اكبر من 20)', 'التثقيف الصحى', 'الاجراءات المتخذة (ضغط/سكر/ستاتين/اسبرين)', 'الاحالة', 'تاريخ المتابعة القادمة طبقا لتقييم المخاطر القلبية', 'توقيع الطبيب', 'توقيع الممرضة'],
-  referral: ['م', 'التاريخ', 'اسم المريض', 'رقم الملف العائلى', 'رقم الموبايل', 'سبب الاحاله', 'جهه التحويل', 'نوع التحويل (علاج/فحوصات/حجز/اخرى)', 'حاله طارئه/عاديه', 'متابعه (1)', 'متابعه (2)', 'متابعه (3)', 'التغذيه الراجعه', 'القائم بالمتابعه'],
-  followup: ['م', 'التاريخ', 'اسم المريض', 'رقم الملف العائلى', 'رقم الموبايل', 'تاريخ المتابعه الدوريه', 'الموقف من المتابعه', 'الاستدعاء (1) تاريخ', 'الاستدعاء (1) الموقف', 'الاستدعاء (2) تاريخ', 'الاستدعاء (2) الموقف', 'الاستدعاء (3) تاريخ', 'الاستدعاء (3) الموقف', 'القائم بالاستدعاء']
+  daily: ['م', 'التاريخ', 'الاسم', 'رقم الملف', 'حملة قلبك أمانه (جديد/متردد)', 'السن (18-40 / 40-65 / >65)', 'النوع (ذكر/انثى)', 'رقم الموبايل', 'الطول', 'الوزن', 'BMI (<30 / >30)', 'الكوليسترول', 'LDL', 'قياس الضغط', 'سكر (جديد/متردد)', 'ضغط (جديد/متردد)', 'سكر + ضغط (جديد/متردد)', 'رسم قلب (جديد/متابعة)', 'رسم قلب (طبيعي/غير طبيعي)', 'الموقف من التدخين (مدخن/غير مدخن)', 'التاريخ المرضي لأفراد الاسرة من الدرجة الأولي', 'تقييم المخاطر القلبية (اقل من5 / 5 -10 / 10-20 / اكبر من 20)', 'التثقيف الصحى', 'الاجراءات المتخذة (ضغط/سكر/ستاتين/اسبرين)', 'الاحالة', 'تاريخ المتابعة القادمة طبقا لتقييم المخاطر القلبية', 'توقيع الطبيب', 'توقيع الممرضة'],
+  referral: ['م', 'اتاريخ', 'اسم المريض', 'رقم الملف العائلى', 'رقم الموبايل', 'سبب الاحاله', 'جهه التحويل', 'نوع التحويل (علاج/فحوصات/حجز/اخرى)', 'حاله طارئه /عاديه', 'متابعه (1)', 'متابعه (2)', 'متابعه (3)', 'التغذيه الراجعه', 'القائم بالمتابعه'],
+  followup: ['م', 'التاريخ', 'اسم المريض', 'رقم الملف العائلى', 'رقم الموبايل', 'تاريخ المتابعه الدوريه', 'الموقف من المتابعه', 'الاستدعاء (1) تاريخ', 'الاستدعاء (1) الموقف', 'الاستدعاء (2) تاريخ', 'الاستدعاء (2) الموقف', 'الاستدعاء (3) تاريخ', 'الاستدعاء (3) الموقف', 'القائم بالستدعاء']
 };
 var REG_PERSON_COLS = ['الاسم', 'اسم المريض', 'رقم الملف', 'رقم الملف العائلى', 'رقم الموبايل'];
 function regKindWord(k){ return k === 'new' ? 'جديد' : k === 'known' ? 'متردد' : ''; }
@@ -1917,20 +1917,20 @@ function regValues(k, s, o){
     V['قياس الضغط'] = s.sbp && s.dbp ? s.sbp + '/' + s.dbp : '';
     V['سكر (جديد/متردد)'] = dm && !htn ? dmW : '';
     V['ضغط (جديد/متردد)'] = htn && !dm ? htW : '';
-    V['سكر+ضغط (جديد/متردد)'] = dm && htn ? combo.join(' / ') : '';
+    V['سكر + ضغط (جديد/متردد)'] = dm && htn ? combo.join(' / ') : '';
     V['الموقف من التدخين (مدخن/غير مدخن)'] = s.smoker === true ? 'مدخن' : s.smoker === false ? 'غير مدخن' : '';
     V['التاريخ المرضي لأفراد الاسرة من الدرجة الأولي'] = s.famHx ? 'نعم' : '';
-    V['تقييم المخاطر القلبية (اقل من5 / 5-10 / 10-20 / اكبر من 20)'] = risk;
+    V['تقييم المخاطر القلبية (اقل من5 / 5 -10 / 10-20 / اكبر من 20)'] = risk;
     V['الاجراءات المتخذة (ضغط/سكر/ستاتين/اسبرين)'] = regActions(o);
     V['الاحالة'] = regRefApplies(o) ? 'نعم' : 'لا';
     V['تاريخ المتابعة القادمة طبقا لتقييم المخاطر القلبية'] = regFollowDate(s, o);
   }
   if (k === 'referral'){
-    V['التاريخ'] = d;
+    V['اتاريخ'] = d;
     V['اسم المريض'] = P.name; V['رقم الملف العائلى'] = P.file; V['رقم الموبايل'] = P.phone;
     V['سبب الاحاله'] = regReason(o);
     V['نوع التحويل (علاج/فحوصات/حجز/اخرى)'] = 'علاج';
-    V['حاله طارئه/عاديه'] = (dangerList(o).length > 0 || o.urgent) ? 'طارئه' : 'عاديه';
+    V['حاله طارئه /عاديه'] = (dangerList(o).length > 0 || o.urgent) ? 'طارئه' : 'عاديه';
   }
   if (k === 'followup'){
     V['التاريخ'] = d;
@@ -2152,8 +2152,23 @@ function dangerHTML(o){
     + '<p class="dgs">القرار للطبيب، والتنبيه ده مش تشخيص.</p></div>';
 }
 var REG_KEY = 'qalbak_regnames', REG_MEM = null;
-var REG_DEF = {daily: 'سجل الحالات اليومى لقلبك أمانة', referral: 'سجل الإحالة والتغذية الراجعة لقلبك أمانة', followup: 'سجل المتابعة الدورية والاستدعاء لقلبك أمانة'};
+var REG_DEF = {daily: 'سجل الحالات اليومى لقلبك أمانة', referral: 'سجل الاحالة والتغذية الراجعة لقلبك أمانة', followup: 'سجل المتابعه الدوريه والاستدعاء لقلبك امانه'};
 var REG_ORDER = ['daily', 'referral', 'followup'];
+/* v16: one-time clean-up. Older builds saved register names on the device, so the old names kept showing. Once per device (flag qalbak_regnames_v = 2) the saved names are removed and the docx names show. Later renames are kept (the flag stops a second wipe). Patient fields are not touched. */
+var REG_VER_KEY = 'qalbak_regnames_v', REG_VER = '2';
+function regNamesMigrate(){
+  try {
+    var ls = window.localStorage;
+    if (ls.getItem(REG_VER_KEY) === REG_VER) return;
+    var gone = [], i, k;
+    for (i = 0; i < ls.length; i++){ k = ls.key(i); if (k && /regnames|reg_names/i.test(k) && k !== REG_VER_KEY) gone.push(k); }
+    gone.forEach(function(x){ ls.removeItem(x); });
+    ls.removeItem(REG_KEY);
+    ls.setItem(REG_VER_KEY, REG_VER);
+  } catch (err) {}
+  REG_MEM = null;
+}
+regNamesMigrate();
 var REG_NAME_MAX = 60;
 function regNamesLoad(){
   var raw = null;
