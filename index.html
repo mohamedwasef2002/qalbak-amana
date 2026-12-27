@@ -1039,6 +1039,15 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
 /* v15: the exit button sits above the patient block (first thing in nursing mode). The form's children join the layout so the order can be set. */
 .nmode .steps{display:contents}
 .nmode .nmrow{order:-2;margin:0 0 10px}
+/* v17: nursing mode is a data-entry help only. No result, no treatment, no diagnosis on the nurse's screen.
+   The doctor's view (no nmode class) is unchanged. Hidden by CSS, so toggling the mode never re-renders (no chime replay). */
+.nm-alt{display:none}
+.nmode .nm-alt{display:block}
+.nmode .bar,.nmode .nm-hide,.nmode .urgent,.nmode .empty,.nmode .rtop,.nmode .rhead,.nmode details.sec.v15{display:none!important}
+/* The register card and the send button live inside .rbody too (the grid is not closed before them), so only the other children go. */
+.nmode .rbody>:not(.regbox):not(.docrow){display:none!important}
+.nmode .rcard{background:none;border:0;box-shadow:none;overflow:visible;animation:none}
+.nmode .rcard::before,.nmode .rcard::after{display:none}
 .pidtitle{margin:0;font-weight:800}
 .docrow .btn{min-width:60%;padding:14px 16px;font-size:1.05em}
 @media (prefers-reduced-motion: reduce){.dangerbox{animation:none!important}}
@@ -2116,12 +2125,13 @@ function pendingHTML(o){
   });
   o.missing.forEach(function(m){ rows.push('<li><span class="dot"></span><span>' + esc(m) + '</span></li>'); });
   var hasErr = Object.keys(o.errors).length > 0;
-  return '<div class="pending"><p class="ptitle">' + (hasErr ? 'في خانة محتاجة تراجعها' : 'باقي شوية عشان تظهر النتيجة') + '</p>'
+  /* v17: nursing mode sees only the missing or wrong fields. The clinical notes and the "result will show" wording are for the doctor view. */
+  return '<div class="pending"><p class="ptitle nm-hide">' + (hasErr ? 'في خانة محتاجة تراجعها' : 'باقي شوية عشان تظهر النتيجة') + '</p>'
+    + '<p class="ptitle nm-alt">' + (hasErr ? 'في خانة محتاجة تراجعها' : 'في خانات لسه فاضية') + '</p>'
     + '<ul class="todo">' + rows.join('') + '</ul>'
-    + lowBPHTML(o)
-    + gluHTML(o)
-    + (o.dm ? dmBlockHTML(o) : '')
-    + '<p class="muted" style="font-size:.95rem">أول ما تكمّل الخانات دي، النتيجة هتظهر هنا فورًا.</p></div>';
+    + '<div class="nm-hide">' + lowBPHTML(o) + gluHTML(o) + (o.dm ? dmBlockHTML(o) : '') + '</div>'
+    + '<p class="muted nm-hide" style="font-size:.95rem">أول ما تكمّل الخانات دي، النتيجة هتظهر هنا فورًا.</p>'
+    + '<p class="muted nm-alt" style="font-size:.95rem">كمّل الخانات دي، وبعدين زرار إرسال الحالة للدكتور هيظهر.</p></div>';
 }
 
 function chartLabel(o){
@@ -2286,10 +2296,7 @@ function rgReset(){
 }
 
 function nmToggle(){
-  var on = !document.documentElement.classList.contains('nmode');
-  document.documentElement.classList.toggle('nmode', on);
-  var b = $('nurseModeBtn');
-  if (b){ b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? 'الخروج من وضع التمريض' : 'وضع التمريض'; }
+  nmSetOn(!document.documentElement.classList.contains('nmode'));
 }
 function caseEncode(obj){
   var bin = unescape(encodeURIComponent(JSON.stringify(obj)));
@@ -2316,10 +2323,18 @@ function caseLoadFromHash(){
     var v = obj[k], b = BLANK[k];
     if (typeof b === 'string' && typeof v === 'string' && v.length <= 60 && !/[<>]/.test(v)){ next[k] = v; ok = true; }
     else if (typeof b === 'boolean' && typeof v === 'boolean') next[k] = v;
-    else if (b === null && (v === null || (typeof v === 'string' && v.length <= 20 && !/[<>]/.test(v)))) next[k] = v;
+    /* v17: yes/no fields that start empty (smoker, diabetes, lab test) carry true/false, so booleans are accepted here too. */
+    else if (b === null && (v === null || typeof v === 'boolean' || (typeof v === 'string' && v.length <= 20 && !/[<>]/.test(v)))) next[k] = v;
   });
   if (!ok) return;
   S = next; isExample = false; bmiOpen = false; OPEN = {}; CASE_FROM = true; personPersist();
+  /* v17: a doctor's case link always opens the full view. Nursing mode never carries over from an earlier visit. */
+  nmSetOn(false);
+}
+function nmSetOn(on){
+  document.documentElement.classList.toggle('nmode', !!on);
+  var b = $('nurseModeBtn');
+  if (b){ b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? 'الخروج من وضع التمريض' : 'وضع التمريض'; }
 }
 function waOpenLink(url){
   var a = document.createElement('a');
