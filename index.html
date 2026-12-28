@@ -1278,7 +1278,7 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
             <label for="hba1c">السكر التراكمي (HbA1c) <span class="optional">اختياري</span></label>
             <div class="inp"><input id="hba1c" data-in="hba1c" inputmode="decimal" autocomplete="off" placeholder="مثلا 7.2"><span class="unit">%</span></div>
             <p class="ferr" id="e-hba1c" hidden></p>
-            <p class="fhint">الهدف في الدليل: أقل من 7%.</p>
+            <p class="fhint">الهدف في الدليل: أقل من أو يساوي 7% لو المريض لايق، وأقل من 8% لو المريض هشّ.</p>
           </div>
           <p class="fhint">السكر الواطي مش موجود في الدليل، فمش داخل في الحساب.</p>
         </div>
@@ -1457,6 +1457,10 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
           <div class="inp"><input id="patientId" data-in="patientId" maxlength="60" autocomplete="off" placeholder="مثال: أ. محمد"></div></div>
         <div class="field"><label for="famFile">رقم الملف العائلى <span class="optional">اختياري</span></label>
           <div class="inp"><input id="famFile" data-in="famFile" type="text" inputmode="numeric" maxlength="30" autocomplete="off" placeholder="مثال: 1234"></div></div>
+        <div class="field"><label for="dob">تاريخ الميلاد <span class="optional">اختياري</span></label>
+          <div class="inp"><input id="dob" data-in="dob" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="مثال: 01/01/1970"></div></div>
+        <div class="field"><label for="natId">الرقم القومي <span class="optional">اختياري</span></label>
+          <div class="inp"><input id="natId" data-in="natId" type="text" inputmode="numeric" maxlength="20" autocomplete="off"></div></div>
         <div class="field"><label for="phone">رقم الموبايل <span class="optional">اختياري</span></label>
           <div class="inp"><input id="phone" data-in="phone" type="tel" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="01xxxxxxxxx"></div>
           <p class="fhint">بيتحفظوا على الجهاز ده بس. بيدخلوا في الدفاتر الـ3، ورسالة التمريض، ورسالة الدكتور، وملف الـ PDF لو اخترت. الحالة الجديدة بتمسحهم.</p></div>
@@ -1558,7 +1562,7 @@ var CH = {"lab":{"nodm":{"70-74":{"M_NS":[[37,40,43,46,50],[31,33,36,40,43],[26,
 var PRESET = null;
 
 var EX = {sex:'m', age:'55', smoker:true, dm:false, hba1c:'', sbp:'150', dbp:'90', hasLab:true, cholUnit:'mmol', chol:'6', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, sedentary:false, famHx:false, dyslip:false};
-var BLANK = {patientId:'', famFile:'', phone:'', sex:null, age:'', smoker:null, dm:null, hba1c:'', sbp:'', dbp:'', glu:'', gluKind:null, hasLab:null, cholUnit:null, chol:'', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, sedentary:false, famHx:false, dyslip:false, visitType:null, visitDate:'', dmKind:null, htnKind:null, drugName:''};
+var BLANK = {patientId:'', famFile:'', phone:'', sex:null, age:'', smoker:null, dm:null, hba1c:'', sbp:'', dbp:'', glu:'', gluKind:null, hasLab:null, cholUnit:null, chol:'', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, sedentary:false, famHx:false, dyslip:false, visitType:null, visitDate:'', dmKind:null, htnKind:null, drugName:'', dob:'', natId:''};
 /* Daily tally state (counters only). TT.c = counts by key, TT.h = history of keys for undo, TT.d = day. */
 var TT = null, TT_MEM = false, ADDED_SIG = null;
 
@@ -1679,7 +1683,7 @@ function compute(s){
   if (s.smoker === null) miss('هل بيدخن؟');
   if (s.dm === null) miss('هل عنده سكر؟');
   var a1c = null;
-  if (s.dm === true){
+  if (s.dm === true || s.dm === false){
     var hb = field(s.hba1c, 3, 20, false);
     if (hb.st === 'bad') err('hba1c', MSG.hba1c); else if (hb.st === 'ok') a1c = hb.v;
   }
@@ -1892,8 +1896,10 @@ function regActions(o){
   return A.length ? 'مقترح: ' + A.join('، ') : '';
 }
 /* Referral applies on a danger reading, the urgent BP rule, or a risk above 20%. */
-function regRefApplies(o){ return dangerList(o).length > 0 || !!o.urgent || !!o.override || o.cat === 'gt20'; }
+function regRefApplies(o){ return dangerList(o).length > 0 || !!o.urgent || !!o.override || o.cat === 'gt20' || (!!o.refer && o.refer.length > 0); }
 /* Follow-up date applies only when a date is set (same rule as the report: not urgent, a risk band exists). */
+/* Date n days after an ISO date (used for the recall and referral follow-up days). */
+function addDaysISO(iso, n){ var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)).toISOString().slice(0, 10); }
 function regFollowApplies(o){ return !!o && o.ok === true && !o.urgent && !!o.cat; }
 function regFollowDate(s, o){ return regFollowApplies(o) ? fmtDMY(addMonths(visitISO(s), FU_FIRST[o.cat])) : ''; }
 function regReason(o){
@@ -1906,6 +1912,7 @@ function regReason(o){
   }
   if (o.urgent) R.push('ضغط عالي جدًا');
   if (o.override || o.cat === 'gt20') R.push('خطورة أكتر من 20%');
+  (o.refer || []).forEach(function(x){ R.push(x); });
   return R.join('؛ ');
 }
 /* Values for one register, keyed by column name. Blank string means the nurse fills it in. */
@@ -1945,11 +1952,13 @@ function regValues(k, s, o){
     V['سبب الاحاله'] = regReason(o);
     V['نوع التحويل (علاج/فحوصات/حجز/اخرى)'] = 'علاج';
     V['حاله طارئه /عاديه'] = (dangerList(o).length > 0 || o.urgent) ? 'طارئه' : 'عاديه';
+    if (regRefApplies(o)){ var r1 = addDaysISO(visitISO(s), 3), r2 = addDaysISO(r1, 2), r3 = addDaysISO(r2, 2); V['متابعه (1)'] = fmtDMY(r1); V['متابعه (2)'] = fmtDMY(r2); V['متابعه (3)'] = fmtDMY(r3); }
   }
   if (k === 'followup'){
     V['التاريخ'] = d;
     V['اسم المريض'] = P.name; V['رقم الملف العائلى'] = P.file; V['رقم الموبايل'] = P.phone;
     V['تاريخ المتابعه الدوريه'] = regFollowDate(s, o);
+    if (regFollowApplies(o)){ var f0 = addMonths(visitISO(s), FU_FIRST[o.cat]); V['الاستدعاء (1) تاريخ'] = fmtDMY(f0); V['الاستدعاء (2) تاريخ'] = fmtDMY(addDaysISO(f0, 1)); V['الاستدعاء (3) تاريخ'] = fmtDMY(addDaysISO(f0, 2)); }
   }
   return V;
 }
@@ -2071,7 +2080,7 @@ function ttSummary(){
 function isPristine(s){
   return !s.patientId && s.sex === null && s.smoker === null && s.dm === null && s.hasLab === null && s.gluKind === null && !s.glu && !s.age && !s.sbp && !s.dbp &&
     !s.chol && !s.ldl && !s.height && !s.weight && !s.bmi && !s.ascvd && !s.ckd && !s.dmTod && !s.intol && !s.hba1c && !s.htn &&
-    !s.sedentary && !s.famHx && !s.dyslip && !s.visitType && !s.visitDate && !s.dmKind && !s.htnKind && !s.drugName;
+    !s.sedentary && !s.famHx && !s.dyslip && !s.visitType && !s.visitDate && !s.dmKind && !s.htnKind && !s.drugName && !s.dob && !s.natId;
 }
 
 /* ---------- Gauge ---------- */
@@ -2134,7 +2143,7 @@ function pendingHTML(o){
   return '<div class="pending"><p class="ptitle nm-hide">' + (hasErr ? 'في خانة محتاجة تراجعها' : 'باقي شوية عشان تظهر النتيجة') + '</p>'
     + '<p class="ptitle nm-alt">' + (hasErr ? 'في خانة محتاجة تراجعها' : 'في خانات لسه فاضية') + '</p>'
     + '<ul class="todo">' + rows.join('') + '</ul>'
-    + '<div class="nm-hide">' + lowBPHTML(o) + gluHTML(o) + (o.dm ? dmBlockHTML(o) : '') + '</div>'
+    + '<div class="nm-hide">' + lowBPHTML(o) + gluHTML(o) + a1cPreHTML(o) + (o.dm ? dmBlockHTML(o) : '') + '</div>'
     + '<p class="muted nm-hide" style="font-size:.95rem">أول ما تكمّل الخانات دي، النتيجة هتظهر هنا فورًا.</p>'
     + '<p class="muted nm-alt" style="font-size:.95rem">كمّل الخانات دي، وبعدين زرار إرسال الحالة للدكتور هيظهر.</p></div>';
 }
@@ -2391,7 +2400,7 @@ function gluLabel(o){
 function gluHTML(o){
   if (o.glu === null) return '';
   var g = o.glu, L = [];
-  if (g < 50) L.push('سكر منخفض جدًا (أقل من 50): ادي المريض مشروب فيه سكر، أو ملعقة أو اتنين سكر، فورًا. لو فاقد الوعي، حوّله المستشفى فورًا.');
+  if (g < 50) L.push('سكر منخفض جدًا (أقل من 50): ادي المريض مشروب فيه سكر، أو ملعقة أو اتنين سكر، فورًا. لو فاقد الوعي: جلوكوز 50% في الوريد من 20 لـ 50 مل على 1 لـ 3 دقايق، وحوّله المستشفى فورًا.');
   else if (g < 70) L.push('سكر منخفض (أقل من 70): لو بيتكرر أكتر من مرة في الأسبوع، حوّله لمتخصص.');
   if (g >= 300) L.push('سكر 300 أو أكتر: اعمل تحليل كيتونات في البول. لو فيه كيتونات، حوّله الطوارئ فورًا.');
   if (g > 300) L.push('سكر أكتر من 300: الدليل بيقول حوّل المستشفى فورًا، مع أو من غير أعراض.');
@@ -2421,21 +2430,45 @@ function ecgHTML(o){
 }
 
 /* Screening reminder for people 40+ without diabetes (f08 p.1). Due dates only. */
+/* HbA1c text for a person without diabetes (f08 p.2). Empty outside the 5.7-6.4 band and the 7%+ band. */
+function a1cPreText(o){
+  var a = o.a1c;
+  if (a === null || a === undefined || o.dm) return '';
+  if (a >= 7) return 'من 7% لفوق: ده في نطاق السكر. لو مفيش أعراض، لازم قياسين غير طبيعيين (من نفس العينة، أو من عينتين منفصلتين) قبل التشخيص، فأكّد بتحليل تاني. (السكر التراكمي ممكن ما يكونش دقيق مع بعض أمراض الدم، وفشل الكلى، وبعض أنواع الأنيميا.)';
+  if (a > 6.4) return 'بين 6.4 و 7%: الدليل مابيصنّفهاش بوضوح، فراجع الطبيب.';
+  if (a >= 5.7) return 'ما قبل السكر (من 5.7 لـ 6.4%): ده مش مرض، لكنه خطورة أعلى. الإجراء: تغيير نمط الحياة بشكل مكثف، وإعادة قياس السكر التراكمي أو السكر الصايم كل سنة. لو مفيش تحسن بتغيير نمط الحياة، الميتفورمين ممكن لبعض الناس: لو الخطورة القلبية 30% أو أكتر، أو لو مؤشر الكتلة 35 أو أكتر.';
+  return '';
+}
+function a1cPreHTML(o){
+  var t = a1cPreText(o);
+  if (!t) return '';
+  return '<div class="kvb a1cpre"><h3>السكر التراكمي (HbA1c): ' + esc(o.a1c) + '%</h3>' + ul([t]) + '</div>';
+}
+
+/* Screening reminder for people 40+ without diabetes (f08 p.1). Due dates from the visit date. */
 function dmScreenHTML(o){
   if (o.dm || o.ageV === null || o.ageV < 40) return '';
-  return '<p class="infobox">فحص السكر: كل 3 سنين لو النتيجة طبيعية، وكل سنة لو فيه عوامل خطر زي السمنة (BMI 25 أو أكتر)، أو الضغط، أو تاريخ عائلي.</p>';
+  var v = visitISO(S), d1 = fmtDMY(addMonths(v, 12)), d3 = fmtDMY(addMonths(v, 36));
+  var bi = bmiInfo(S), rf = [];
+  if (bi && bi.v >= 25) rf.push('السمنة (BMI 25 أو أكتر)');
+  if (o.htn) rf.push('ضغط');
+  if (S.famHx) rf.push('تاريخ عائلي');
+  if (S.dyslip) rf.push('دهون عالية');
+  var h = '<p class="infobox">فحص السكر (من 40 سنة، ومن غير سكر): لو النتيجة طبيعية، كرّر الفحص كل 3 سنين، أي في <b>' + d3 + '</b>. ';
+  h += rf.length ? 'عندك عامل خطر (' + rf.join('، ') + ')، كرّر كل سنة، أي في <b>' + d1 + '</b>.' : 'لو فيه عامل خطر، كرّر كل سنة، أي في <b>' + d1 + '</b>.';
+  return h + '</p><p class="infobox">عوامل الخطر اللي في الدليل: السمنة (BMI 25 أو أكتر)، أو محيط البطن (رجالة 94 سم أو أكتر، وستات 80 سم أو أكتر)، أو ضغط أو أمراض قلب أو أوعية، أو عدوى متكررة، أو أدوية بترفع السكر (كورتيزون بالفم، بعض أدوية الفيروسات، أدوية الأعصاب والنفسية، أو كورس أكتر من شهر)، أو سكر حمل قبل كده، أو تسمم حمل، أو دهون عالية، أو تكيس مبايض، أو تاريخ عائلي (أب، أم، ابن، بنت، أخ، أخت)، أو أعراض السكر أو نقص وزن من غير سبب.</p>';
 }
 
 /* Diabetes guidance: shown for every diabetic, with or without a score */
 function dmBlockHTML(o){
   /* Statin and LDL target for diabetes are in the drug section only, so they are not repeated here. */
   var h = '<div class="kvb dm"><h3>السكر (حسب الدليل)</h3><ul>';
-  var a1 = '<li><b>السكر التراكمي (HbA1c):</b> الهدف أقل من 7%. (الدليل بيقول أقل من أو يساوي 7% للمريض اللايق، وأقل من 8% للمريض الهشّ. الأداة بتعرض الهدف الأشد.)';
-  if (o.a1c !== null) a1 += ' نتيجتك ' + o.a1c + '%: ' + (o.a1c < 7 ? 'في الهدف' : 'فوق الهدف') + '.';
+  var a1 = '<li><b>السكر التراكمي (HbA1c):</b> الهدف أقل من أو يساوي 7% لو المريض لايق، وأقل من 8% لو المريض هشّ (الدليل). الأداة بتعرض الهدف الأشد (7%).';
+  if (o.a1c !== null) a1 += ' نتيجتك ' + o.a1c + '%: ' + (o.a1c <= 7 ? 'في الهدف' : 'فوق الهدف') + '.';
   h += a1 + '</li>';
   if (o.a1c !== null && o.a1c > 10) h += '<li><b>خطة السكر:</b> السكر التراكمي فوق 10%: حوّل المريض.</li>';
   else if (o.a1c !== null && o.a1c >= 7.5) h += '<li><b>خطة السكر:</b> من 7.5 لـ 10%: زوّد دوا تاني حسب بروتوكول السكر. ما تغيّرش العلاج على قراءة واحدة.</li>';
-  h += '<li><b>المتابعة:</b> كل 1 لـ 3 شهور، ولو مستقر كل 6 شهور. السكر التراكمي مرة كل 3 شهور على الأقل. فحص القدم كل زيارة لو الخطورة عالية، وغير كده مرة في السنة. الدهون وتقييم الخطورة القلبية مرة في السنة.</li>';
+  h += '<li><b>المتابعة:</b> كل 1 لـ 3 شهور، ولو مستقر كل 6 شهور. السكر التراكمي: ما تعملوش قبل 3 شهور من القياس اللي قبله (لازم يفصل 3 شهور على الأقل بين القياسين). فحص القدم كل زيارة لو الخطورة عالية، وغير كده مرة في السنة، والفحص الكامل بالمونوفيلامنت وقياس نبض القدم مرة في السنة. الدهون وتقييم الخطورة القلبية مرة في السنة.</li>';
   h += '<li><b>أدوية السكر:</b> حسب بروتوكول السكر.</li>';
   return h + '</ul></div>';
 }
@@ -2596,8 +2629,12 @@ function indicatorRows(o){
     add(gn, g + ' مجم/ديسيلتر', gl[0], gl[1]);
   }
   if (S.dm === true && o.a1c !== null){
-    var a = o.a1c, ha = a < 7 ? [0, 'في الهدف'] : a <= 10 ? [2, 'فوق الهدف'] : [3, 'عالي جدًا - حوّل'];
+    var a = o.a1c, ha = a <= 7 ? [0, 'في الهدف'] : a <= 10 ? [2, 'فوق الهدف'] : [3, 'عالي جدًا - حوّل'];
     add('السكر التراكمي (HbA1c)', a + '%', ha[0], ha[1]);
+  }
+  if (S.dm === false && o.a1c !== null){
+    var ba1c = o.a1c, hb2 = ba1c >= 7 ? [2, 'نطاق السكر: أكّد'] : ba1c > 6.4 ? [4, 'راجع الطبيب'] : ba1c >= 5.7 ? [1, 'ما قبل السكر'] : [0, 'أقل من 5.7%'];
+    add('السكر التراكمي (HbA1c)', ba1c + '%', hb2[0], hb2[1]);
   }
   if (S.hasLab === false && o.bmi !== null){
     var b = o.bmi, bl = b < 20 ? [1, 'أقل من الطبيعي'] : b < 25 ? [0, 'وزن طبيعي'] : b < 30 ? [1, 'زيادة وزن'] : [2, 'سمنة (30 أو أكتر)'];
@@ -2663,7 +2700,7 @@ function readyHTML(o){
     + '<div class="kvb ' + (o.bpc >= 3 ? 'bad' : 'good') + '"><h3>حالة الضغط</h3><p>' + (o.bpAbove ? 'أعلى من الهدف' : 'ضمن الهدف') + '</p><p class="sub">التصنيف: ' + esc(BP_CATS[o.bpc].t) + '. الهدف: أقل من ' + o.tS + '/' + o.tD + ' ملليمتر زئبق</p></div>'
     + '</div>';
   h += lowBPHTML(o);
-  h += gluHTML(o);
+  h += gluHTML(o) + a1cPreHTML(o);
   if (o.dm) h += dmBlockHTML(o);
   h += dmScreenHTML(o);
   h += ecgHTML(o);
@@ -2737,8 +2774,9 @@ function copyText(o){
   if (o.htn) L.push('عنده ضغط عالي معروف أو بياخد علاج ضغط: الدليل بيقول تغيير نمط الحياة الأول، وعلاج الضغط حسب بروتوكول الضغط لو فضل عالي.');
   if (o.st.length) L.push('الستاتين: ' + (o.topLvl === 2 ? 'عالي الشدة' : 'متوسط الشدة'));
   if (o.ldlTarget !== null) L.push('هدف LDL: أقل من ' + o.ldlTarget + ' مجم/ديسيلتر');
+  if (!o.dm && a1cPreText(o)) L.push('السكر التراكمي HbA1c: ' + o.a1c + '%: ' + a1cPreText(o));
   if (o.dm){
-    L.push('السكر التراكمي HbA1c: الهدف أقل من 7%' + (o.a1c !== null ? ' — نتيجة ' + o.a1c + '%: ' + (o.a1c < 7 ? 'في الهدف' : 'فوق الهدف') : ''));
+    L.push('السكر التراكمي HbA1c: الهدف أقل من أو يساوي 7%' + (o.a1c !== null ? ' — نتيجة ' + o.a1c + '%: ' + (o.a1c <= 7 ? 'في الهدف' : 'فوق الهدف') : ''));
     if (o.chart === 'nl') L.push('تنبيه: الجدول غير المعملي ما بيحسبش السكر، فالنسبة ممكن تكون أقل من الحقيقي. اعمل تحليل الكوليسترول وأعد الحساب بالجدول المعملي.');
   }
   if (o.glu !== null){
@@ -2854,7 +2892,8 @@ function render(){
   secAriaAll();
   $('labBox').hidden = S.hasLab !== true;
   $('bmiBox').hidden = S.hasLab !== false;
-  $('dmBox').hidden = S.dm !== true;
+  $('dmBox').hidden = S.dm === null;
+  $('dmBox').classList.toggle('nm-hide', S.dm === false);
   $('drugBox').hidden = !(S.dm === true || S.htn === true);
   var rfn = riskList(S, o).length;
   $('rfCount').textContent = rfn ? 'مسجّل: ' + rfn : '';
@@ -3132,6 +3171,8 @@ function caseReportHTML(s, o){
     + rvFact('التدخين', s.smoker === true ? 'مدخن' : s.smoker === false ? 'غير مدخن' : '—')
     + rvFact('مؤشر كتلة الجسم', bi ? bi.v.toFixed(1) : '—')
     + rvFact('السكر', s.dm === true ? 'عنده سكر' : s.dm === false ? 'مفيش سكر' : '—')
+    + rvFact('تاريخ الميلاد', s.dob || '—')
+    + rvFact('الرقم القومي', s.natId || '—')
     + '</dl>');
   h += rvCard('rv-c-amber', 'عوامل الخطر الموجودة', rf.length
     ? '<ul class="rv-tags">' + rf.map(function(k){ return '<li>' + esc(RF_LABEL[k]) + '</li>'; }).join('') + '</ul>'
@@ -3166,6 +3207,8 @@ function caseReportHTML(s, o){
   f += '<p class="rv-muted">لو ظهرت أعراض، رجّع المريض بدري.</p>';
   h += rvCard('rv-c-slate', 'المتابعة', f);
   h += rvCard('rv-c-green', 'نمط الحياة', '<ol class="rv-life">' + LIFE_ITEMS.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>');
+  h += '<div class="rv-sign"><p class="nm-hide">تمت الإحالة: [   ] (علّم بعلامة لو اتحوّل)</p>'
+    + '<p>توقيع الدكتور: ........................ &nbsp; الاسم الثلاثي: ........................</p></div>';
   h += '</div>' + rvFoot() + '</div>';
   return h;
 }
@@ -3303,8 +3346,10 @@ function pdfModel(withPid, notes){
     plan.push({rule: true});
     plan.push({h: 'سجّل في الدفاتر: ' + sec.title, lines: sec.parts.length ? sec.parts : ['مفيش خانات متعبّية.']});
   });
+  plan.push({h: 'الإحالة والتوقيع', lines: (PDF_NURSE ? [] : ['تمت الإحالة: [   ] (علّم بعلامة لو اتحوّل)']).concat(['توقيع الدكتور: ........................   الاسم الثلاثي: ........................'])});
   if (o.notes.length) plan.push({h: 'ملاحظات', lines: o.notes.map(pdfDecode)});
   if (o.dm) plan.push({h: 'السكر (حسب الدليل)', lines: pdfHtmlLines(dmBlockHTML(o)).slice(1)});
+  if (!o.dm && a1cPreText(o)) plan.push({h: 'السكر التراكمي (HbA1c)', lines: [a1cPreText(o)]});
   if (s.drugName) plan.push({h: 'اسم العلاج (اختياري)', lines: [pdfDecode(s.drugName)]});
   return {
     pid: withPid ? personLines() : [],
@@ -3319,7 +3364,7 @@ function pdfModel(withPid, notes){
       ['النوع', s.sex === 'm' ? 'ذكر' : s.sex === 'f' ? 'أنثى' : '—'],
       ['التدخين', s.smoker === true ? 'مدخن' : s.smoker === false ? 'غير مدخن' : '—'],
       ['مؤشر كتلة الجسم', bi ? bi.v.toFixed(1) : '—'],
-      ['السكر', s.dm === true ? 'عنده سكر' : s.dm === false ? 'مفيش سكر' : '—']
+      ['السكر', s.dm === true ? 'عنده سكر' : s.dm === false ? 'مفيش سكر' : '—'], ['تاريخ الميلاد', s.dob || '—'], ['الرقم القومي', s.natId || '—']
     ],
     rf: riskList(s, o).map(function(k){ return RF_LABEL[k]; }),
     meas: indicatorRows(o).map(function(r){ return {n: r.n, v: r.v, lvl: r.lvl, lbl: r.lbl}; }),
