@@ -1203,6 +1203,12 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
   details.sec.v15 .vrow{border-inline-start-color:#000}
   details.sec.v15-life .pc-list li::before{background:#fff!important;color:#000!important;border-color:#000!important}
 }
+/* v21: welcome splash after a successful sign-in. A small card, not a full cover, so the calculator stays usable under it. */
+#unlockSplash{position:fixed;left:50%;top:50%;z-index:1900;box-sizing:border-box;width:min(86vw,320px);margin:0;padding:18px 20px;transform:translate(-50%,-50%);text-align:center;font-family:var(--font);font-size:clamp(20px,5.6vw,26px);font-weight:700;line-height:1.75;color:#e3f7f6;background:rgba(8,58,59,.84);border:1px solid rgba(106,216,212,.45);border-radius:16px;box-shadow:0 10px 30px rgba(4,31,33,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s ease;}
+#unlockSplash.on{opacity:1;pointer-events:auto;transition-duration:.35s}
+#unlockSplash[hidden]{display:none}
+@media (prefers-reduced-motion: reduce){#unlockSplash,#unlockSplash.on{transition:none}}
+@media print{#unlockSplash{display:none !important}}
 </style>
 </head>
 <body>
@@ -1228,6 +1234,8 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
     <p class="gate-foot">قفل بسيط على المتصفح ده بس، مش حماية كاملة للبيانات.</p>
   </div>
 </div>
+
+<div id="unlockSplash" class="unlock-splash" role="status" aria-live="polite" hidden><span>اللهم صلِّ على محمد</span></div>
 
 <div id="app" inert aria-hidden="true">
 <header class="hero">
@@ -4353,6 +4361,52 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && gate
 if (reduce){ input.focus(); }
 else { gate.classList.add('intro'); introTimer = setTimeout(endIntro, 1500); }
 if (lockLeft() > 0) startLock();
+})();
+</script>
+<script>
+/* v21: welcome splash, shown once each time the gate turns to unlocked (not on a reload of an open session).
+   It fades in, stays about 1.3 s and is gone by about 1.65 s. A tap, click, Enter or Escape hides it at once.
+   It never blocks input or delays the calculator, keeps nothing in storage, makes no requests and is hidden in print.
+   The gate code itself is not touched. */
+(function(){
+'use strict';
+var root = document.documentElement;
+var el = document.getElementById('unlockSplash');
+if (!el || !window.MutationObserver) return;
+var SHOW_MS = 1300, OUT_MS = 350;
+var t1 = 0, t2 = 0, listening = false;
+function onDown(){ hide(); }
+function onKey(e){ if (e.key === 'Enter' || e.key === 'Escape' || e.key === 'Esc') hide(); }
+function listen(on){
+  if (on === listening) return;
+  listening = on;
+  var m = on ? 'addEventListener' : 'removeEventListener';
+  document[m]('pointerdown', onDown, true);
+  document[m]('keydown', onKey, true);
+}
+function show(){
+  clearTimeout(t1); clearTimeout(t2);
+  el.removeAttribute('hidden');
+  void el.offsetWidth;
+  el.classList.add('on');
+  listen(true);
+  t1 = setTimeout(hide, SHOW_MS);
+}
+function hide(){
+  clearTimeout(t1);
+  listen(false);
+  if (!el.classList.contains('on')) return;
+  el.classList.remove('on');
+  clearTimeout(t2);
+  t2 = setTimeout(function(){ el.setAttribute('hidden', ''); }, OUT_MS);
+}
+var was = root.classList.contains('unlocked');
+new MutationObserver(function(){
+  var now = root.classList.contains('unlocked');
+  if (now && !was) show();
+  was = now;
+}).observe(root, { attributes: true, attributeFilter: ['class'] });
+window.addEventListener('beforeprint', hide, false);
 })();
 </script>
 <script>
