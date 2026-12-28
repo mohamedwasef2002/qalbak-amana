@@ -1203,11 +1203,50 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
   details.sec.v15 .vrow{border-inline-start-color:#000}
   details.sec.v15-life .pc-list li::before{background:#fff!important;color:#000!important;border-color:#000!important}
 }
-/* v21: welcome splash after a successful sign-in. A small card, not a full cover, so the calculator stays usable under it. */
-#unlockSplash{position:fixed;left:50%;top:50%;z-index:1900;box-sizing:border-box;width:min(86vw,320px);margin:0;padding:18px 20px;transform:translate(-50%,-50%);text-align:center;font-family:var(--font);font-size:clamp(20px,5.6vw,26px);font-weight:700;line-height:1.75;color:#e3f7f6;background:rgba(8,58,59,.84);border:1px solid rgba(106,216,212,.45);border-radius:16px;box-shadow:0 10px 30px rgba(4,31,33,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s ease;}
-#unlockSplash.on{opacity:1;pointer-events:auto;transition-duration:.35s}
+/* v22: welcome splash after a successful sign-in. A full-screen blurred veil and a calm glass card with a thin gold ornament.
+   It shows for about 3 s (fade in 0.5 s, hold, fade out 0.6 s), then it hides itself. Pointer events pass through the veil,
+   so the calculator stays usable underneath. Animation uses transform, opacity and stroke-dashoffset only. The blur applies only while shown. */
+#unlockSplash{position:fixed;inset:0;z-index:1900;display:flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0;padding:16px;pointer-events:none;font-family:'Cairo',system-ui,"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;}
 #unlockSplash[hidden]{display:none}
-@media (prefers-reduced-motion: reduce){#unlockSplash,#unlockSplash.on{transition:none}}
+#unlockSplash .us-veil{position:absolute;inset:0;background:rgba(6,50,52,.24);opacity:0;transition:opacity .5s ease}
+#unlockSplash:not([hidden]) .us-veil{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#unlockSplash .us-veil{background:rgba(6,50,52,.86)}}
+#unlockSplash.on .us-veil{opacity:1}
+#unlockSplash .us-glow{position:absolute;left:50%;top:50%;width:min(130vw,560px);height:min(130vw,560px);border-radius:50%;background:radial-gradient(closest-side,rgba(120,230,222,.34),rgba(120,230,222,.12) 55%,rgba(120,230,222,0));opacity:0;transform:translate(-50%,-50%) scale(.82);transition:opacity 1s ease,transform 1.6s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+#unlockSplash.on .us-glow{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#unlockSplash .us-card{position:relative;box-sizing:border-box;width:min(88vw,340px);max-width:100%;padding:28px 22px 24px;border-radius:24px;overflow:hidden;text-align:center;color:#f2fffc;background:radial-gradient(120% 70% at 50% 0%,rgba(170,242,234,.2),rgba(170,242,234,0) 62%),linear-gradient(170deg,rgba(17,101,103,.94),rgba(6,56,58,.96));border:1px solid rgba(230,199,127,.42);box-shadow:0 24px 60px rgba(2,28,30,.42),0 2px 8px rgba(2,28,30,.25),inset 0 1px 0 rgba(255,255,255,.16);opacity:0;transform:translateY(12px) scale(.96);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+#unlockSplash.on .us-card{opacity:1;transform:none}
+#unlockSplash .us-card::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.14) 50%,rgba(255,255,255,0) 62%);transform:translateX(-100%);animation:usSheen 1.2s ease-in-out 1.25s both}
+#unlockSplash .us-frame{position:absolute;inset:14px;border:1px solid rgba(230,199,127,.34);border-radius:12px;pointer-events:none}
+#unlockSplash .us-ros{position:absolute;width:24px;height:24px;overflow:visible;pointer-events:none}
+#unlockSplash .us-ros.tl{left:2px;top:2px}
+#unlockSplash .us-ros.tr{right:2px;top:2px}
+#unlockSplash .us-ros.bl{left:2px;bottom:2px}
+#unlockSplash .us-ros.br{right:2px;bottom:2px}
+#unlockSplash .us-star{display:block;width:100px;height:100px;margin:0 auto 4px;overflow:visible;pointer-events:none}
+#unlockSplash .us-ros path,#unlockSplash .us-star path,#unlockSplash .us-star circle{fill:none;stroke:#e6c77f;stroke-width:1.1;stroke-linejoin:round;stroke-linecap:round}
+#unlockSplash .us-star .soft{stroke-opacity:.5}
+#unlockSplash .us-star .sq{stroke-opacity:.8}
+#unlockSplash .us-star .star{fill:rgba(240,217,143,.1);stroke:#f3dc98;stroke-width:1.4}
+#unlockSplash .us-star .dot{fill:#f1d98f;stroke:none}
+#unlockSplash .us-d{stroke-dasharray:1;stroke-dashoffset:0;animation:usDraw 1.6s cubic-bezier(.45,.05,.25,1) var(--d,0s) backwards}
+#unlockSplash .d1{--d:.15s}
+#unlockSplash .d2{--d:.45s}
+#unlockSplash .d3{--d:.9s}
+#unlockSplash .us-say{position:relative;margin:0;padding:0 2px;line-height:1.95;text-shadow:0 0 16px rgba(120,230,222,.32);animation:usReveal .9s cubic-bezier(.2,.7,.2,1) .35s backwards}
+#unlockSplash .us-l1{display:block;font-size:clamp(18px,5.2vw,22px);font-weight:600;color:#d3f4ef}
+#unlockSplash .us-l2{display:block;font-size:clamp(30px,9vw,38px);font-weight:800;line-height:1.75;color:#f1d98f}
+#unlockSplash.fast .us-veil,#unlockSplash.fast .us-card,#unlockSplash.fast .us-glow{transition-duration:.22s}
+@keyframes usDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes usReveal{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes usSheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media (prefers-reduced-motion: reduce){
+  #unlockSplash .us-veil,#unlockSplash .us-card,#unlockSplash .us-glow{transition:opacity .4s ease !important}
+  #unlockSplash.fast .us-veil,#unlockSplash.fast .us-card,#unlockSplash.fast .us-glow{transition-duration:.22s !important}
+  #unlockSplash .us-card{transform:none}
+  #unlockSplash .us-glow{transform:translate(-50%,-50%)}
+  #unlockSplash .us-d,#unlockSplash .us-say,#unlockSplash .us-card::after{animation:none}
+}
 @media print{#unlockSplash{display:none !important}}
 </style>
 </head>
@@ -1235,7 +1274,7 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
   </div>
 </div>
 
-<div id="unlockSplash" class="unlock-splash" role="status" aria-live="polite" hidden><span>اللهم صلِّ على محمد</span></div>
+<div id="unlockSplash" class="unlock-splash" role="status" aria-live="polite" hidden><div class="us-veil"></div><div class="us-glow"></div><div class="us-card"><div class="us-frame"></div><svg class="us-ros tl" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22.00 12.00 L19.07 14.93 L19.07 19.07 L14.93 19.07 L12.00 22.00 L9.07 19.07 L4.93 19.07 L4.93 14.93 L2.00 12.00 L4.93 9.07 L4.93 4.93 L9.07 4.93 L12.00 2.00 L14.93 4.93 L19.07 4.93 L19.07 9.07Z"/></svg><svg class="us-ros tr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22.00 12.00 L19.07 14.93 L19.07 19.07 L14.93 19.07 L12.00 22.00 L9.07 19.07 L4.93 19.07 L4.93 14.93 L2.00 12.00 L4.93 9.07 L4.93 4.93 L9.07 4.93 L12.00 2.00 L14.93 4.93 L19.07 4.93 L19.07 9.07Z"/></svg><svg class="us-ros bl" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22.00 12.00 L19.07 14.93 L19.07 19.07 L14.93 19.07 L12.00 22.00 L9.07 19.07 L4.93 19.07 L4.93 14.93 L2.00 12.00 L4.93 9.07 L4.93 4.93 L9.07 4.93 L12.00 2.00 L14.93 4.93 L19.07 4.93 L19.07 9.07Z"/></svg><svg class="us-ros br" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22.00 12.00 L19.07 14.93 L19.07 19.07 L14.93 19.07 L12.00 22.00 L9.07 19.07 L4.93 19.07 L4.93 14.93 L2.00 12.00 L4.93 9.07 L4.93 4.93 L9.07 4.93 L12.00 2.00 L14.93 4.93 L19.07 4.93 L19.07 9.07Z"/></svg><svg class="us-star" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle class="us-d d1 soft" pathLength="1" cx="60" cy="60" r="56"/><path class="us-d d2 sq" pathLength="1" d="M110 60 L60 110 L10 60 L60 10Z"/><path class="us-d d2 sq" pathLength="1" d="M95.36 95.36L24.64 95.36L24.64 24.64L95.36 24.64Z"/><path class="us-d d3 star" pathLength="1" d="M110.00 60.00 L95.36 74.64 L95.36 95.36 L74.64 95.36 L60.00 110.00 L45.36 95.36 L24.64 95.36 L24.64 74.64 L10.00 60.00 L24.64 45.36 L24.64 24.64 L45.36 24.64 L60.00 10.00 L74.64 24.64 L95.36 24.64 L95.36 45.36Z"/><circle class="dot" cx="60" cy="60" r="3"/></svg><p class="us-say"><span class="us-l1">اللهم صلِّ</span> <span class="us-l2">على محمد</span></p></div></div>
 
 <div id="app" inert aria-hidden="true">
 <header class="hero">
@@ -4364,19 +4403,19 @@ if (lockLeft() > 0) startLock();
 })();
 </script>
 <script>
-/* v21: welcome splash, shown once each time the gate turns to unlocked (not on a reload of an open session).
-   It fades in, stays about 1.3 s and is gone by about 1.65 s. A tap, click, Enter or Escape hides it at once.
-   It never blocks input or delays the calculator, keeps nothing in storage, makes no requests and is hidden in print.
-   The gate code itself is not touched. */
+/* v22: welcome splash, shown once each time the gate turns to unlocked (not on a reload of an open session).
+   It fades in over about 0.5 s, holds, fades out over about 0.6 s and is gone by about 3 s. A tap, click, Enter or Escape hides it at once.
+   The veil takes no pointer input, so the calculator stays usable underneath and nothing is delayed. It keeps nothing in storage,
+   makes no requests and is hidden in print. The gate code itself is not touched. */
 (function(){
 'use strict';
 var root = document.documentElement;
 var el = document.getElementById('unlockSplash');
 if (!el || !window.MutationObserver) return;
-var SHOW_MS = 1300, OUT_MS = 350;
+var HOLD_MS = 2400, OUT_MS = 600, FAST_MS = 220;
 var t1 = 0, t2 = 0, listening = false;
-function onDown(){ hide(); }
-function onKey(e){ if (e.key === 'Enter' || e.key === 'Escape' || e.key === 'Esc') hide(); }
+function onDown(){ hide(true); }
+function onKey(e){ if (e.key === 'Enter' || e.key === 'Escape' || e.key === 'Esc') hide(true); }
 function listen(on){
   if (on === listening) return;
   listening = on;
@@ -4386,19 +4425,21 @@ function listen(on){
 }
 function show(){
   clearTimeout(t1); clearTimeout(t2);
+  el.classList.remove('fast');
   el.removeAttribute('hidden');
   void el.offsetWidth;
   el.classList.add('on');
   listen(true);
-  t1 = setTimeout(hide, SHOW_MS);
+  t1 = setTimeout(function(){ hide(false); }, HOLD_MS);
 }
-function hide(){
+function hide(fast){
   clearTimeout(t1);
   listen(false);
   if (!el.classList.contains('on')) return;
+  if (fast) el.classList.add('fast');
   el.classList.remove('on');
   clearTimeout(t2);
-  t2 = setTimeout(function(){ el.setAttribute('hidden', ''); }, OUT_MS);
+  t2 = setTimeout(function(){ el.setAttribute('hidden', ''); }, fast ? FAST_MS : OUT_MS);
 }
 var was = root.classList.contains('unlocked');
 new MutationObserver(function(){
@@ -4406,7 +4447,7 @@ new MutationObserver(function(){
   if (now && !was) show();
   was = now;
 }).observe(root, { attributes: true, attributeFilter: ['class'] });
-window.addEventListener('beforeprint', hide, false);
+window.addEventListener('beforeprint', function(){ hide(true); }, false);
 })();
 </script>
 <script>
