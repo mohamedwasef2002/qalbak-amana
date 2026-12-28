@@ -125,6 +125,28 @@ legend{font-weight:700;padding:0;margin-bottom:6px;font-size:1rem}
 .inp.dg-blink{animation:dgField .5s ease-in-out infinite alternate}
 @keyframes dgField{from{box-shadow:0 0 0 0 rgba(176,0,32,0)}to{box-shadow:0 0 0 7px rgba(176,0,32,.45)}}
 @media (prefers-reduced-motion: reduce){.inp.dg-blink{animation:none}}
+/* v20: band colour under each measurement cell (border), a 4 second ring, and a detail card under the cell (set by script).
+   Red cells reuse the v19 danger look: .inp.dg-on (red tint) and .inp.dg-blink (4 seconds). */
+.inp.bc-0{--bc:var(--good);border-color:var(--bc)}
+.inp.bc-1{--bc:var(--warn-ink);border-color:var(--bc)}
+.inp.bc-2{--bc:var(--s2);border-color:var(--bc);border-width:2px}
+.inp.bc-3{--bc:var(--bad);border-color:var(--bc);border-width:2px}
+.inp.bc-4{--bc:var(--muted);border-style:dashed}
+.inp.bhl{box-shadow:0 0 0 4px color-mix(in srgb,var(--bc) 30%,transparent)}
+.bandcard{margin:6px 2px 0;display:grid;gap:4px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--bcc) 45%,var(--line));border-inline-start:5px solid var(--bcc);background:color-mix(in srgb,var(--bcc) 8%,var(--surface));color:var(--ink);font-size:.93rem;line-height:1.55;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.bandcard[hidden]{display:none}
+.bandcard.bl-0{--bcc:var(--good)}
+.bandcard.bl-1{--bcc:var(--warn-ink)}
+.bandcard.bl-2{--bcc:var(--s2)}
+.bandcard.bl-3{--bcc:var(--bad)}
+.bandcard.bl-4{--bcc:var(--muted)}
+.bandcard .bch{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1rem;line-height:1.4}
+.bandcard .bch i{font-style:normal;display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--bcc) 18%,transparent);color:var(--bcc);font-size:.85rem;font-weight:800;flex:none}
+.bandcard .bcr,.bandcard .bca{color:var(--muted);font-weight:600;font-size:.92rem}
+.bandcard .bca b{color:var(--ink);font-weight:800}
+.bandcard .bcr span{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){.inp.bhl{box-shadow:0 0 0 3px color-mix(in srgb,var(--bc) 30%,transparent)}}
+@media print{.bandcard{display:none !important}.inp.bhl{box-shadow:none !important}.inp.dg-blink{animation:none}}
 .inp input{flex:1 1 0;width:0;min-width:0;border:0;background:transparent;font-size:1.35rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;min-height:48px;outline:none;direction:ltr;text-align:start}
 .inp input::placeholder{color:color-mix(in srgb, var(--muted) 70%, transparent);font-weight:500;font-size:1rem}
 .inp .unit{color:var(--muted);font-weight:600;white-space:nowrap;font-size:.92rem}
@@ -1636,7 +1658,7 @@ function sbpRow(s){ return s >= 180 ? 0 : s >= 160 ? 1 : s >= 140 ? 2 : s >= 120
 function cholCol(c){ return c < 4 ? 0 : c < 5 ? 1 : c < 6 ? 2 : c < 7 ? 3 : 4; }
 function bmiCol(b){ return b < 20 ? 0 : b < 25 ? 1 : b < 30 ? 2 : b < 35 ? 3 : 4; }
 function ageKey(a){ var lo = Math.floor((a - 40) / 5) * 5 + 40; return lo + '-' + (lo + 4); }
-function bmiCat(b){ return b < 20 ? {t:'نحافة', c:'var(--info)'} : b < 25 ? {t:'وزن طبيعي', c:'var(--good)'} : b < 30 ? {t:'زيادة وزن', c:'#c76a00'} : {t:'سمنة', c:'var(--bad)'}; }
+function bmiCat(b){ var k = bandBMI(b); return {t:k.lbl, c: k.lvl === 0 ? 'var(--good)' : k.lvl === 1 ? '#c76a00' : 'var(--bad)'}; }
 
 /* BMI from height and weight first; the direct BMI field is only a fallback */
 function bmiInfo(s){
@@ -1663,6 +1685,72 @@ function bpCat(sb, db){
   if (sb >= 120 || db >= 80) return 1;
   return 0;
 }
+
+/* ---- v20: one set of bands for the strip, the cell labels, the detail cards and the alerts. Thresholds from the chronic-disease lecture
+ * (BP, glucose, HbA1c, BMI, total cholesterol, LDL). lvl: 0 green, 1 yellow (borderline or at risk), 2 orange (high),
+ * 3 red (very high, dangerous or urgent), 4 neutral (no band in the lecture). rng = the range the band belongs to, act = one short action. */
+function band(lvl, lbl, rng, act){ return {lvl: lvl, lbl: lbl, rng: rng, act: act}; }
+function bandBP(sb, db){
+  var c = bpCat(sb === null ? 0 : sb, db === null ? 0 : db);
+  if (c >= 5) return band(3, 'طوارئ', '180 أو أكتر / 110 أو أكتر', 'حوّل للمستشفى فورًا');
+  if (c === 4) return band(2, 'ارتفاع متوسط', '160 لـ 179 / 100 لـ 109', 'حوّل لطبيب الرعاية الأولية');
+  if (c === 3) return band(2, 'ارتفاع خفيف', '140 لـ 159 / 90 لـ 99', 'حوّل لطبيب الرعاية الأولية');
+  if (c === 2) return band(1, 'طبيعي عالي', '130 لـ 139 / 85 لـ 89', 'غيّر نمط الحياة');
+  return band(0, 'طبيعي', 'أقل من 130 / أقل من 85', 'كمّل على نمط حياة صحي');
+}
+function bandGlu(g, kind){
+  if (g < 50) return band(3, 'منخفض جدًا - عاجل', 'أقل من 50 مجم/دل', 'تصرّف فورًا، ده سكر واطي جدًا');
+  if (g < 70) return band(2, 'سكر منخفض', '50 لـ 69 مجم/دل', 'عالج السكر الواطي فورًا');
+  if (kind === 'fast') return g < 100 ? band(0, 'سكر طبيعي', '70 لـ 99 مجم/دل', 'كمّل على نمط حياة صحي')
+    : g < 126 ? band(1, 'ما قبل السكر', '100 لـ 125 مجم/دل', 'غيّر نمط الحياة، وأعد القياس')
+    : g <= 300 ? band(2, 'في نطاق السكر', '126 لـ 300 مجم/دل', 'أكّد التشخيص بتحليل تاني')
+    : band(3, 'عالي جدًا - عاجل', 'أكتر من 300 مجم/دل', 'حوّل فورًا');
+  if (kind === 'rand'){
+    if (g > 300) return band(3, 'عالي جدًا - عاجل', 'أكتر من 300 مجم/دل', 'حوّل فورًا');
+    if (g > 200) return band(2, 'محتاج تحاليل إضافية', 'أكتر من 200 مجم/دل', 'راجع الدكتور، واعمل تحاليل إضافية');
+    if (g > 160) return band(1, 'ما قبل السكر', '161 لـ 200 مجم/دل', 'غيّر نمط الحياة، وأعد القياس');
+    if (g >= 79) return band(0, 'طبيعي', '79 لـ 160 مجم/دل', 'كمّل على نمط حياة صحي');
+    return band(4, 'تحت 79: راجع الدكتور', '70 لـ 78 مجم/دل', 'الدليل مابيذكرش الرقم ده، فراجع الدكتور');
+  }
+  return band(4, 'اختار نوع القياس', '', '');
+}
+function bandA1c(a, dm){
+  if (dm === true) return a <= 7 ? band(0, 'في الهدف', '7% أو أقل', 'كمّل على نفس خطة العلاج')
+    : a <= 10 ? band(2, 'فوق الهدف', 'أكتر من 7% لحد 10%', 'راجع خطة العلاج')
+    : band(3, 'عالي جدًا - حوّل', 'أكتر من 10%', 'حوّل للدكتور فورًا');
+  if (dm === false) return a >= 6.5 ? band(2, 'نطاق السكر: أكّد', '6.5% أو أكتر', 'أكّد بتحليل تاني')
+    : a >= 6 ? band(1, 'ما قبل السكر', '6% لـ 6.4%', 'غيّر نمط الحياة، وأعد القياس')
+    : band(0, 'طبيعي', 'أقل من 6%', 'كمّل على نمط حياة صحي');
+  return null;
+}
+function bandBMI(b){
+  var x = Math.round(b * 10) / 10;
+  if (x < 18.5) return band(1, 'نحافة', 'أقل من 18.5', 'راجع الدكتور');
+  if (x < 25) return band(0, 'وزن طبيعي', '18.5 لـ 24.9', 'حافظ على وزنك');
+  if (x < 30) return band(1, 'زيادة وزن', '25 لـ 29.9', 'غيّر نمط الحياة');
+  if (x < 40) return band(2, 'سمنة خفيفة', '30 لـ 39.9', 'غيّر نمط الحياة، وتابع الوزن مع الدكتور');
+  return band(2, 'سمنة مرضية', '40 أو أكتر', 'راجع الدكتور لخطة الوزن');
+}
+function bandTC(t){
+  var x = Math.round(t);
+  var mm = S.cholUnit !== 'mgdl';
+  if (x < 200) return band(0, 'طبيعي', mm ? 'أقل من 5.2 مول/لتر' : 'أقل من 200 مجم/دل', 'كمّل على نمط حياة صحي');
+  if (x < 240) return band(1, 'في الخطر', mm ? '5.2 لـ 6.2 مول/لتر' : '200 لـ 239 مجم/دل', 'غيّر نمط الحياة، وراجع الدكتور');
+  return band(3, 'خطر', mm ? '6.2 مول/لتر أو أكتر' : '240 أو أكتر مجم/دل', 'راجع الدكتور فورًا');
+}
+function bandLDL(l){
+  if (l >= 190) return band(3, 'عالي جدًا - راجع', '190 أو أكتر مجم/دل', 'راجع الدكتور فورًا');
+  if (l >= 160) return band(3, 'خطر', '160 لـ 189 مجم/دل', 'راجع الدكتور وخطة العلاج');
+  if (l >= 100) return band(1, 'في الخطر', '100 لـ 159 مجم/دل', 'غيّر نمط الحياة، وراجع الخطة');
+  return band(0, 'طبيعي', 'أقل من 100 مجم/دل', 'كمّل على نمط حياة صحي');
+}
+/* v20: the band module (script below) reads the same bands, the same form state and the same icon list as the strip */
+window.qBands = {
+  bandBP: bandBP, bandGlu: bandGlu, bandA1c: bandA1c, bandBMI: bandBMI, bandTC: bandTC, bandLDL: bandLDL,
+  compute: function(){ return compute(S); },
+  state: function(){ return S; },
+  get ind(){ return IND_LVL; }
+};
 
 function compute(s){
   var o = {errors:{}, missing:[]};
@@ -1904,7 +1992,7 @@ function regFollowApplies(o){ return !!o && o.ok === true && !o.urgent && !!o.ca
 function regFollowDate(s, o){ return regFollowApplies(o) ? fmtDMY(addMonths(visitISO(s), FU_FIRST[o.cat])) : ''; }
 function regReason(o){
   var R = [];
-  if ((o.sbpV !== null && o.sbpV >= 180) || (o.dbpV !== null && o.dbpV >= 120))
+  if ((o.sbpV !== null && o.sbpV >= 180) || (o.dbpV !== null && o.dbpV >= 110))
     R.push('ضغط خطير ' + (o.sbpV !== null ? o.sbpV : '—') + '/' + (o.dbpV !== null ? o.dbpV : '—'));
   if (o.glu !== null && o.glu !== undefined){
     if (o.glu >= 300) R.push('سكر عالي خطير ' + o.glu);
@@ -2159,11 +2247,11 @@ function chartLabel(o){
 function dangerList(o){
   var L = [];
   if (!o) return L;
-  if ((o.sbpV !== null && o.sbpV >= 180) || (o.dbpV !== null && o.dbpV >= 120))
+  if ((o.sbpV !== null && o.sbpV >= 180) || (o.dbpV !== null && o.dbpV >= 110))
     L.push('ضغط خطير: ' + (o.sbpV !== null ? o.sbpV : '—') + '/' + (o.dbpV !== null ? o.dbpV : '—') + ' مليمتر زئبق. ده مستوى لازم يتشاف فورًا.');
   if (o.glu !== null && o.glu !== undefined){
-    if (o.glu >= 300) L.push('سكر عالي خطير: ' + o.glu + ' مجم/دل.');
-    else if (o.glu < 54) L.push('سكر واطي خطير: ' + o.glu + ' مجم/دل.');
+    if (o.glu > 300) L.push('سكر عالي خطير: ' + o.glu + ' مجم/دل.');
+    else if (o.glu < 50) L.push('سكر واطي خطير: ' + o.glu + ' مجم/دل.');
   }
   return L;
 }
@@ -2393,7 +2481,7 @@ function gluLabel(o){
     return 'في نطاق السكر';
   }
   if (o.gluKind === 'rand'){
-    return o.glu >= 200 ? 'في نطاق السكر لو فيه أعراض' : 'مش كفاية لتشخيص السكر';
+    return bandGlu(o.glu, 'rand').lbl;
   }
   return '';
 }
@@ -2411,8 +2499,10 @@ function gluHTML(o){
     else if (g >= 100) L.push('نطاق ما قبل السكر (من 100 لـ 125). الإجراء: تغيير نمط الحياة، وإعادة قياس السكر الصايم أو السكر التراكمي (HbA1c) كل سنة. الميتفورمين بس لو مفيش تحسن بتغيير نمط الحياة، ولو الخطورة من الجدول 30% أو أكتر، أو مؤشر الكتلة 35 أو أكتر.');
     else L.push('السكر الصايم أقل من 100: طبيعي.');
   } else if (o.gluKind === 'rand' && !o.dm){
-    if (g >= 200) L.push('السكر العشوائي 200 أو أكتر: ده تشخيص لو فيه أعراض واضحة (عطش شديد، تبول كتير، نقص وزن من غير سبب). لو مفيش أعراض، لازم قياسين غير طبيعيين قبل التشخيص.');
-    else L.push('السكر العشوائي أقل من 200: مش كفاية لتشخيص السكر لوحده.');
+    if (g > 200) L.push('السكر العشوائي أكتر من 200: الدليل بيقول اعمل تحاليل إضافية، ومش لازم يكون سكر. راجع الدكتور.');
+    else if (g > 160) L.push('السكر العشوائي من 161 لـ 200: نطاق ما قبل السكر. الإجراء: تغيير نمط الحياة، وإعادة القياس.');
+    else if (g >= 79) L.push('السكر العشوائي من 79 لـ 160: طبيعي.');
+    else L.push('السكر العشوائي تحت 79: الدليل مابيذكرش الرقم ده، فراجع الدكتور.');
   }
   if (o.dm) L.push('المريض عنده سكر مشخّص أصلًا: القياس ده للمتابعة، والعلاج حسب بروتوكول السكر.');
   if (!L.length) return '';
@@ -2430,13 +2520,12 @@ function ecgHTML(o){
 }
 
 /* Screening reminder for people 40+ without diabetes (f08 p.1). Due dates only. */
-/* HbA1c text for a person without diabetes (f08 p.2). Empty outside the 5.7-6.4 band and the 7%+ band. */
+/* HbA1c text for a person without diabetes (lecture bands: 6 to 6.4 pre-diabetes, 6.5 and above diabetic range). Empty below 6. */
 function a1cPreText(o){
   var a = o.a1c;
   if (a === null || a === undefined || o.dm) return '';
-  if (a >= 7) return 'من 7% لفوق: ده في نطاق السكر. لو مفيش أعراض، لازم قياسين غير طبيعيين (من نفس العينة، أو من عينتين منفصلتين) قبل التشخيص، فأكّد بتحليل تاني. (السكر التراكمي ممكن ما يكونش دقيق مع بعض أمراض الدم، وفشل الكلى، وبعض أنواع الأنيميا.)';
-  if (a > 6.4) return 'بين 6.4 و 7%: الدليل مابيصنّفهاش بوضوح، فراجع الطبيب.';
-  if (a >= 5.7) return 'ما قبل السكر (من 5.7 لـ 6.4%): ده مش مرض، لكنه خطورة أعلى. الإجراء: تغيير نمط الحياة بشكل مكثف، وإعادة قياس السكر التراكمي أو السكر الصايم كل سنة. لو مفيش تحسن بتغيير نمط الحياة، الميتفورمين ممكن لبعض الناس: لو الخطورة القلبية 30% أو أكتر، أو لو مؤشر الكتلة 35 أو أكتر.';
+  if (a >= 6.5) return 'من 6.5% لفوق: ده في نطاق السكر. لو مفيش أعراض، لازم قياسين غير طبيعيين (من نفس العينة، أو من عينتين منفصلتين) قبل التشخيص، فأكّد بتحليل تاني. (السكر التراكمي ممكن ما يكونش دقيق مع بعض أمراض الدم، وفشل الكلى، وبعض أنواع الأنيميا.)';
+  if (a >= 6) return 'ما قبل السكر (من 6 لـ 6.4%): ده مش مرض، لكنه خطورة أعلى. الإجراء: تغيير نمط الحياة بشكل مكثف، وإعادة قياس السكر التراكمي أو السكر الصايم كل سنة. لو مفيش تحسن بتغيير نمط الحياة، الميتفورمين ممكن لبعض الناس: لو الخطورة القلبية 30% أو أكتر، أو لو مؤشر الكتلة 35 أو أكتر.';
   return '';
 }
 function a1cPreHTML(o){
@@ -2613,45 +2702,22 @@ function openState(){
 var IND_LVL = [{c:'g', i:'✓'}, {c:'y', i:'~'}, {c:'o', i:'▲'}, {c:'r', i:'!!'}, {c:'n', i:'•'}];
 function indicatorRows(o){
   var R = [];
-  function add(n, v, lvl, lbl){ R.push({n:n, v:v, lvl:lvl, lbl:lbl}); }
-  if (o.sbpV !== null && o.dbpV !== null){
-    var bp = [[0,'ضمن المثالي'],[0,'ضغط طبيعي'],[1,'طبيعي عالي'],[2,'ارتفاع درجة 1'],[2,'ارتفاع درجة 2'],[3,'عالي جدًا - عاجل']][o.bpc];
-    add('ضغط الدم', o.sbpV + '/' + o.dbpV, bp[0], bp[1]);
-  }
+  function add(n, v, b){ R.push({n:n, v:v, lvl:b.lvl, lbl:b.lbl}); }
+  if (o.sbpV !== null && o.dbpV !== null) add('ضغط الدم', o.sbpV + '/' + o.dbpV, bandBP(o.sbpV, o.dbpV));
   if (o.glu !== null){
-    var g = o.glu, gl;
-    if (g < 50) gl = [3, 'منخفض جدًا - عاجل'];
-    else if (g < 70) gl = [2, 'سكر منخفض'];
-    else if (o.gluKind === 'fast') gl = g < 100 ? [0, 'سكر طبيعي'] : g < 126 ? [1, 'ما قبل السكر'] : g <= 300 ? [2, 'في نطاق السكر'] : [3, 'عالي جدًا - عاجل'];
-    else if (o.gluKind === 'rand') gl = g > 300 ? [3, 'عالي جدًا - عاجل'] : g >= 200 ? [2, 'نطاق السكر لو أعراض'] : [4, 'مش كفاية للتشخيص'];
-    else gl = [4, 'اختار نوع القياس'];
     var gn = o.gluKind === 'fast' ? 'السكر الصايم' : o.gluKind === 'rand' ? 'السكر العشوائي' : 'السكر';
-    add(gn, g + ' مجم/ديسيلتر', gl[0], gl[1]);
+    add(gn, o.glu + ' مجم/ديسيلتر', bandGlu(o.glu, o.gluKind));
   }
-  if (S.dm === true && o.a1c !== null){
-    var a = o.a1c, ha = a <= 7 ? [0, 'في الهدف'] : a <= 10 ? [2, 'فوق الهدف'] : [3, 'عالي جدًا - حوّل'];
-    add('السكر التراكمي (HbA1c)', a + '%', ha[0], ha[1]);
+  if (o.a1c !== null){
+    var ha = bandA1c(o.a1c, S.dm);
+    if (ha) add('السكر التراكمي (HbA1c)', o.a1c + '%', ha);
   }
-  if (S.dm === false && o.a1c !== null){
-    var ba1c = o.a1c, hb2 = ba1c >= 7 ? [2, 'نطاق السكر: أكّد'] : ba1c > 6.4 ? [4, 'راجع الطبيب'] : ba1c >= 5.7 ? [1, 'ما قبل السكر'] : [0, 'أقل من 5.7%'];
-    add('السكر التراكمي (HbA1c)', ba1c + '%', hb2[0], hb2[1]);
-  }
-  if (S.hasLab === false && o.bmi !== null){
-    var b = o.bmi, bl = b < 20 ? [1, 'أقل من الطبيعي'] : b < 25 ? [0, 'وزن طبيعي'] : b < 30 ? [1, 'زيادة وزن'] : [2, 'سمنة (30 أو أكتر)'];
-    add('مؤشر كتلة الجسم (BMI)', b.toFixed(1), bl[0], bl[1]);
-  }
+  if (S.hasLab === false && o.bmi !== null) add('مؤشر كتلة الجسم (BMI)', o.bmi.toFixed(1), bandBMI(o.bmi));
   if (S.hasLab === true && o.tcMg !== null){
-    var t = o.tcMg, tl = t > 320 ? [2, 'عالي، راجع العلاج'] : t > 310 ? [1, 'يحتاج مراجعة'] : [4, 'أقل من حد المراجعة'];
-    var tv = S.cholUnit === 'mgdl' ? Math.round(t) + ' مجم/ديسيلتر' : o.cholM.toFixed(1) + ' مول/لتر';
-    add('الكوليسترول الكلي', tv, tl[0], tl[1]);
+    var tv = S.cholUnit === 'mgdl' ? Math.round(o.tcMg) + ' مجم/ديسيلتر' : o.cholM.toFixed(1) + ' مول/لتر';
+    add('الكوليسترول الكلي', tv, bandTC(o.tcMg));
   }
-  if (S.hasLab === true && o.ldl !== null){
-    var l = o.ldl, ll;
-    if (l >= 190) ll = [3, 'عالي جدًا - راجع'];
-    else if (o.ldlTarget !== null) ll = l < o.ldlTarget ? [0, 'في الهدف'] : [2, 'فوق الهدف'];
-    else ll = [4, 'مفيش هدف هنا'];
-    add('LDL', l + ' مجم/ديسيلتر', ll[0], ll[1]);
-  }
+  if (S.hasLab === true && o.ldl !== null) add('LDL', o.ldl + ' مجم/ديسيلتر', bandLDL(o.ldl));
   return R;
 }
 function indicatorHTML(o){
@@ -4351,6 +4417,7 @@ var SOUNDS = {
   send:   function(t){ tone('sine', 660, t, 0.12, 0.04); tone('sine', 880, t + 0.1, 0.16, 0.04); },
   save:   function(t){ tone('sine', 784, t, 0.1, 0.04); tone('sine', 1046.5, t + 0.09, 0.14, 0.035); },
   warn:   function(t){ tone('triangle', 880, t, 0.34, 0.05, 740); tone('triangle', 880, t + 0.46, 0.34, 0.05, 740); },
+  soft:   function(t){ tone('sine', 587.33, t, 0.28, 0.035, 523.25); },
   urgent: function(t){ for (var i = 0; i < 6; i++) tone('square', i % 2 ? 740 : 988, t + i * 0.16, 0.13, 0.03); },
   beat:   function(t){ tone('sine', 72, t, 0.16, 0.08, 50); tone('sine', 60, t + 0.2, 0.13, 0.05, 44); }
 };
@@ -4434,8 +4501,8 @@ if (window.MutationObserver) new MutationObserver(function(){
 var BLINK_MS = 4000, PAUSE_MS = 600;
 var FLD = [
   { id: 'sbp', lo: 60, hi: 300, isInt: true,  bad: function(v){ return v >= 180; } },
-  { id: 'dbp', lo: 30, hi: 200, isInt: true,  bad: function(v){ return v >= 120; } },
-  { id: 'glu', lo: 20, hi: 800, isInt: false, bad: function(v){ return v >= 300 || v < 54; } }
+  { id: 'dbp', lo: 30, hi: 200, isInt: true,  bad: function(v){ return v >= 110; } },
+  { id: 'glu', lo: 20, hi: 800, isInt: false, bad: function(v){ return v > 300 || v < 50; } }
 ];
 var ST = {};
 function reduced(){
@@ -4489,6 +4556,135 @@ document.addEventListener('qa:fields', function(){
     settle(f, false);
   });
 }, false);
+})();
+</script>
+<script>
+/* v20: band colour, icon, label and detail card under each measurement cell. The same bands as the strip (bandBP, bandGlu, ...).
+ * A cell gets a 4 second highlight when its band changes. A red cell reuses the v19 danger look (red tint and blink), and the
+ * sound is one soft tone (orange) or one warning tone (red), once per change into a worse band, after a short pause.
+ * Red on sbp, dbp and glucose is owned by the danger-field block (it plays the urgent alarm). */
+(function(){
+'use strict';
+var W = window.qBands;
+var bandBP = W.bandBP, bandGlu = W.bandGlu, bandA1c = W.bandA1c, bandBMI = W.bandBMI, bandTC = W.bandTC, bandLDL = W.bandLDL;
+var HL_MS = 4000, PAUSE_MS = 600;
+var CELLS = ['hba1c', 'sbp', 'dbp', 'glu', 'chol', 'ldl', 'bmi'];
+var FLD_OWN = ['sbp', 'dbp', 'glu'];
+var CST = {}, SND = {};
+function reduced(){
+  try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+}
+function mk(tag, cls, txt){ var n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; }
+function ensure(id){
+  var e = document.getElementById(id); if (!e) return null;
+  var box = e.closest('.inp'); if (!box) return null;
+  var p = document.getElementById('bl-' + id);
+  if (!p){
+    p = mk('div', 'bandcard'); p.id = 'bl-' + id; p.hidden = true;
+    p.setAttribute('aria-live', 'polite');
+    box.insertAdjacentElement('afterend', p);
+  }
+  return {box: box, card: p};
+}
+function has(v){ return v !== null && v !== undefined; }
+function cellBands(o){
+  var M = {};
+  if (has(o.sbpV)) M.sbp = bandBP(o.sbpV, null);
+  if (has(o.dbpV)) M.dbp = bandBP(null, o.dbpV);
+  if (has(o.glu)) M.glu = bandGlu(o.glu, o.gluKind);
+  if (has(o.a1c)){ var a = bandA1c(o.a1c, W.state().dm); if (a) M.hba1c = a; }
+  if (W.state().hasLab === true){
+    if (has(o.tcMg)) M.chol = bandTC(o.tcMg);
+    if (has(o.ldl)) M.ldl = bandLDL(o.ldl);
+  }
+  if (W.state().hasLab === false && has(o.bmi)) M.bmi = bandBMI(o.bmi);
+  return M;
+}
+function fill(card, b){
+  var k = W.ind[b.lvl];
+  card.className = 'bandcard bl-' + b.lvl;
+  card.textContent = '';
+  var ic = mk('i', '', k.i); ic.setAttribute('aria-hidden', 'true');
+  var h = mk('div', 'bch'); h.appendChild(ic); h.appendChild(mk('span', '', b.lbl));
+  var r = mk('div', 'bcr'); r.appendChild(document.createTextNode('المدى: ')); r.appendChild(mk('span', '', b.rng));
+  var a = mk('div', 'bca'); a.appendChild(document.createTextNode('الإجراء: ')); a.appendChild(mk('b', '', b.act));
+  card.appendChild(h); card.appendChild(r); card.appendChild(a);
+  card.hidden = false;
+}
+function flash(id, box, st, lvl){
+  st.timers.forEach(clearTimeout); st.timers = [];
+  var own = FLD_OWN.indexOf(id) >= 0;
+  box.classList.remove('bhl', 'dg-blink');
+  if (!own) box.classList.toggle('dg-on', lvl === 3);
+  if (own && lvl === 3) return;
+  void box.offsetWidth;
+  if (lvl === 3){ if (!reduced()) box.classList.add('dg-blink'); }
+  else box.classList.add('bhl');
+  st.timers.push(setTimeout(function(){ box.classList.remove('bhl', 'dg-blink'); }, HL_MS));
+}
+function paintOne(id, b){
+  var c = ensure(id); if (!c) return;
+  var st = CST[id] || (CST[id] = {lvl: -1, sig: '', timers: []});
+  var box = c.box, own = FLD_OWN.indexOf(id) >= 0;
+  if (!b){
+    st.timers.forEach(clearTimeout); st.timers = [];
+    box.classList.remove('bc-0', 'bc-1', 'bc-2', 'bc-3', 'bc-4', 'bhl');
+    if (!own) box.classList.remove('dg-on', 'dg-blink');
+    c.card.hidden = true; c.card.textContent = ''; c.card.className = 'bandcard';
+    st.lvl = -1; st.sig = '';
+    return;
+  }
+  var prev = st.lvl;
+  [0, 1, 2, 3, 4].forEach(function(k){ box.classList.toggle('bc-' + k, k === b.lvl); });
+  var sig = b.lvl + '|' + b.lbl + '|' + b.rng + '|' + b.act;
+  if (sig !== st.sig){ fill(c.card, b); st.sig = sig; }
+  if (b.lvl !== prev) flash(id, box, st, b.lvl);
+  else if (!own && b.lvl !== 3) box.classList.remove('dg-on');
+  st.lvl = b.lvl;
+}
+function paintAll(){
+  var o;
+  try { o = W.compute(); } catch (e) { return; }
+  var M = cellBands(o);
+  CELLS.forEach(function(id){ paintOne(id, M[id] || null); });
+}
+function state(id){ return SND[id] || (SND[id] = {ann: -1, pend: 0}); }
+function announce(id){
+  var s = state(id), st = CST[id];
+  var cur = st ? st.lvl : -1;
+  s.pend = 0;
+  if (cur < 0){ s.ann = -1; return; }
+  if (cur > s.ann && window.qPlay){
+    if (cur === 3){ if (FLD_OWN.indexOf(id) < 0) window.qPlay('warn'); }
+    else if (cur === 2) window.qPlay('soft');
+  }
+  s.ann = cur;
+}
+document.addEventListener('input', function(e){
+  setTimeout(paintAll, 0);
+  var id = e.target && e.target.id;
+  if (CELLS.indexOf(id) < 0) return;
+  var s = state(id);
+  clearTimeout(s.pend);
+  s.pend = setTimeout(function(){ announce(id); }, PAUSE_MS);
+}, false);
+/* Choices (sex, smoker, glucose type, diabetes, units) change the bands: repaint, no sound */
+document.addEventListener('click', function(){ setTimeout(paintAll, 0); }, true);
+document.addEventListener('change', function(){ setTimeout(paintAll, 0); }, true);
+/* The form was filled or cleared by the page: show the state, no sound */
+document.addEventListener('qa:fields', function(){
+  setTimeout(function(){
+    paintAll();
+    CELLS.forEach(function(id){
+      var s = state(id);
+      if (s.pend){ clearTimeout(s.pend); s.pend = 0; }
+      var st = CST[id];
+      s.ann = st && st.lvl >= 0 ? st.lvl : -1;
+    });
+  }, 0);
+}, false);
+function init(){ CELLS.forEach(ensure); paintAll(); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
 <script>
