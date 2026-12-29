@@ -411,6 +411,9 @@ details.sec .secbody ol{padding-inline-start:1.2rem;list-style:decimal;display:g
 .lstlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .lstlist li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--t-plum) 35%,var(--line));border-radius:10px;font-size:.95rem;overflow-wrap:anywhere;min-width:0}
 .lstlist li .btn{min-height:44px;padding:4px 10px;font-size:.9rem}
+.lstname{flex:1 1 100%;min-width:0}
+.lstacts{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px}
+.lstacts .btn{flex:1 1 auto;min-height:44px}
 .casesub{font-size:.98rem;margin:12px 0 6px;color:var(--muted)}
 .tbtns.casesolo{grid-template-columns:minmax(0,1fr)}
 @media (min-width:680px){.tbtns.casesolo{grid-template-columns:minmax(0,1fr)}}
@@ -1608,12 +1611,11 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
       <ol class="lstlist" id="caseList"></ol>
       <h4 class="casesub">للدكتور</h4>
       <div class="tbtns casesolo">
-        <button class="btn primary" id="casePdfDoc" type="button">إرسال للدكتور PDF (كل حالة في صفحة)</button>
+        <button class="btn primary" id="casePdfDoc" type="button">إرسال كل الحالات للدكتور PDF (كل حالة في صفحة)</button>
       </div>
       <h4 class="casesub">للتمريض</h4>
       <div class="tbtns casesolo">
-        <button class="btn primary" id="casePdfNurse" type="button">إرسال للتمريض PDF (شغل الدفاتر)</button>
-        <button class="btn primary" id="caseWa" type="button">إرسال للتمريض كرسالة واتساب</button>
+        <button class="btn primary" id="casePdfNurse" type="button">إرسال كل الحالات للتمريض PDF (شغل الدفاتر)</button>
       </div>
       <div class="tbtns casesolo">
         <button class="btn ghost" id="caseClear" type="button">مسح قايمة اليوم</button>
@@ -1625,14 +1627,11 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
           <button class="btn primary" id="caseClearNo" type="button">لا</button>
         </div>
       </div>
-      <div class="tbtns" id="caseParts" hidden></div>
-      <p class="fhint" id="caseNote" hidden></p>
-      <p class="walink-wrap"><a class="walink" id="caseFallback" href="#" target="_blank" rel="noopener" hidden>لو واتساب ما اتفتحش، اضغط هنا</a></p>
       <p class="copymsg" id="caseMsg" role="status"></p>
     </div>
   </details>
 
-  <p class="foot"><b>بيانات المريض (الاسم ورقم الملف والموبايل) بتتحفظ على الجهاز ده بس.</b> ومش بتتبعت لوحدها: رسالة التمريض والملف بيتبعتوا لما إنت تضغط الزرار. قايمة حالات اليوم بتحفظ الاسم والرقم القومي مع الحالة لو اتكتبوا، والموبايل ورقم الملف لأ، وبتتمسح تاني يوم. كل الحسابات بتتم على جهازك وبس. عداد اليوم بيحفظ أرقام بس على جهازك، ومن غير أي بيانات مريض.</p>
+  <p class="foot"><b>بيانات المريض (الاسم ورقم الملف والموبايل) بتتحفظ على الجهاز ده بس.</b> ومش بتتبعت لوحدها: ملفات PDF للدكتور والتمريض بتتبعت لما إنت تضغط الزرار. قايمة حالات اليوم بتحفظ الاسم والرقم القومي مع الحالة لو اتكتبوا، والموبايل ورقم الملف لأ، وبتتمسح تاني يوم. كل الحسابات بتتم على جهازك وبس. عداد اليوم بيحفظ أرقام بس على جهازك، ومن غير أي بيانات مريض.</p>
   <p class="perf-row"><button class="linkbtn" id="liteBtn" type="button">وضع الأداء الخفيف: تلقائي</button></p>
 </main>
 
@@ -2291,9 +2290,7 @@ function ttSummary(){
  * Stored per day on this device: name and national ID only when they were typed, never the phone, the file number or the drug.
  * Other days are removed on load. Nothing is sent until a send button is pressed. */
 var LST_PREFIX = 'qalbak_cases_';
-var LST = null, LST_MEM = false, WA_LIMIT = 1800, DAY_BUSY = false, PDF_DAY = null;
-var LST_DROP = ['الاسم', 'اسم المريض', 'رقم الملف', 'رقم الملف العائلى', 'رقم الموبايل', 'التاريخ'];
-function lstEnc(s){ return encodeURIComponent(s).length; }
+var LST = null, LST_MEM = false, DAY_BUSY = false, PDF_DAY = null;
 function lstLoad(){
   var day = todayISO(), fresh = {d: day, c: []};
   try {
@@ -2386,11 +2383,6 @@ function lstClearYes(){
   lstMsg('اتمسحت قايمة اليوم.');
   $('caseBox').querySelector('summary').focus();
 }
-function lstHeader(i, n, day){
-  if (i > 1) return 'قايمة حالات قلبك أمانة — جزء ' + i + ' من ' + n + '\n\n';
-  var h = ['وحدة طب الأسرة بعزبة القصر', 'قايمة حالات قلبك أمانة — ' + fmtDMY(day) + (n > 1 ? ' — جزء 1 من ' + n : ''), 'عدد الحالات: ' + LST.c.length];
-  return h.join('\n') + '\n\n';
-}
 /* The paper registers of one case: every column in its order, with the value the tool knows (or blank for the nurse).
  * Risk, actions and referral columns stay on the form but are left empty, so the nurse file carries no results or advice. */
 var NURSE_BLANK_RE = /تقييم المخاطر|الاجراءات|^الاحالة$|سبب الاحاله|حاله طارئه/;
@@ -2408,102 +2400,39 @@ function nurseRows(c){
     });
   });
 }
-/* The filled register fields of one case for the nurse message (name, file and phone are written in the head of the case). */
-function nurseFilled(c){
-  return nurseRows(c).map(function(sec){
-    return {t: sec.t, p: sec.rows.filter(function(r){ return r.v !== '' && LST_DROP.indexOf(r.c) < 0; }).map(function(r){ return r.c + ': ' + r.v; })};
-  });
-}
-/* Lines of one case. Dates are written only when the visit is on another day than the list. */
-function lstBlock(c, i, day){
-  var L = ['حالة ' + (i + 1)];
-  if (c.nm) L.push('الاسم: ' + c.nm);
-  if (c.nid) L.push('الرقم القومي: ' + c.nid);
-  if (c.dt !== day) L.push('تاريخ الزيارة: ' + fmtDMY(c.dt));
-  nurseFilled(c).forEach(function(x){ if (x.p.length) L.push(x.t + ': ' + x.p.join('، ')); });
-  return L.join('\n');
-}
-/* Words and line breaks are the cut points, so each part fills the room left after its own header. A single word too long for a part is cut by character. */
-function lstChunks(body, limit, n, day){
-  var toks = [], out = [], cur = '', i, cand, room;
-  body.split(/(\s+)/).forEach(function(t){
-    if (!t) return;
-    if (lstEnc(t) <= limit){ toks.push(t); return; }
-    Array.from(t).forEach(function(ch){ toks.push(ch); });
-  });
-  for (i = 0; i < toks.length; i++){
-    room = limit - lstEnc(lstHeader(out.length + 1, n, day));
-    cand = cur + toks[i];
-    if (lstEnc(cand) <= room){ cur = cand; continue; }
-    if (cur.trim()) out.push(cur.trim());
-    cur = /^\s+$/.test(toks[i]) ? '' : toks[i];
-  }
-  if (cur.trim()) out.push(cur.trim());
-  return out;
-}
-/* One list of parts: the whole list text is cut into parts that each fit the limit with their own header. */
-function lstPack(limit){
-  var day = LST.d, total = LST.c.length, lines = [], out = [], n = 1, t, body;
-  LST.c.forEach(function(c, i){ if (i) lines.push(''); lines = lines.concat(lstBlock(c, i, day).split('\n')); });
-  lines.push('', 'إجمالي الحالات: ' + total);
-  body = lines.join('\n');
-  for (t = 0; t < 6; t++){
-    out = lstChunks(body, limit, n, day);
-    if (out.length === n) break;
-    n = out.length;
-  }
-  return out.map(function(part, i){ return lstHeader(i + 1, out.length, day) + part; });
-}
-/* The messages to send: one per WhatsApp link. Each stays inside the limit, shrinking it again if needed. */
-function lstMessages(){
-  if (!LST || !LST.c.length) return [];
-  var lim = WA_LIMIT, out = [], k;
-  for (k = 0; k < 5; k++){
-    out = lstPack(lim);
-    if (out.every(function(t){ return lstEnc(t) <= WA_LIMIT; })) break;
-    lim -= 100;
-  }
-  return out;
-}
-function lstSendWa(i){
-  lstCheck();
-  var ps = lstMessages();
-  if (!ps.length || ps[i] == null){ lstMsg('مفيش حالات في قايمة اليوم لسه.'); return; }
-  var url = 'https://wa.me/?text=' + encodeURIComponent(ps[i]);
-  waOpenLink(url);
-  var cf = $('caseFallback');
-  if (cf){ cf.href = url; cf.hidden = false; }
-}
 function lstBarHTML(pos){
   return '<div class="lstbar no-print">'
     + '<button class="btn lstbtn" type="button" data-lst="' + pos + '"' + (rpCanCase() ? '' : ' disabled') + '>حفظ في حالات اليوم</button>'
     + '<p class="fhint">لتجميع الحالات وإرسالها مرة واحدة من «حالات اليوم» تحت.</p>'
     + '<p class="copymsg lstmsg" role="status"></p></div>';
 }
+/* Buttons of the list are locked while a file is being made, and when the list is empty. */
+function lstBusy(on){
+  var els = document.querySelectorAll('[data-cpdf], #casePdfDoc, #casePdfNurse');
+  var lock = !!on || !(LST && LST.c.length);
+  for (var i = 0; i < els.length; i++) els[i].disabled = lock;
+}
 function lstRender(){
   if (!LST) return;
   lstCheck();
-  var n = LST.c.length, has = n > 0, ps = lstMessages(), h = '';
+  var n = LST.c.length, has = n > 0, h = '';
   LST.c.forEach(function(c, i){
-    h += '<li><span>حالة ' + (i + 1) + ' — ' + esc(c.nm || 'بدون اسم') + ' — ' + esc(c.t) + '</span>'
-      + '<button class="btn ghost" type="button" data-cdel="' + i + '">شيل الحالة ' + (i + 1) + '</button></li>';
+    var num = i + 1, who = esc(c.nm || 'بدون اسم');
+    h += '<li><span class="lstname">حالة ' + num + ' — ' + who + ' — ' + esc(c.t) + '</span>'
+      + '<span class="lstacts">'
+      + '<button class="btn primary" type="button" data-cpdf="doc" data-cidx="' + i + '" aria-label="إرسال حالة ' + num + ' للدكتور PDF">للدكتور</button>'
+      + '<button class="btn primary" type="button" data-cpdf="nurse" data-cidx="' + i + '" aria-label="إرسال حالة ' + num + ' للتمريض PDF">للتمريض</button>'
+      + '<button class="btn ghost" type="button" data-cdel="' + i + '">شيل الحالة ' + num + '</button>'
+      + '</span></li>';
   });
   $('caseList').innerHTML = h;
   $('caseCount').textContent = 'حالات اليوم: ' + n;
   $('caseEmpty').hidden = has;
   $('caseWarn').hidden = !LST_MEM;
-  $('caseWa').disabled = !has;
   $('casePdfDoc').disabled = !has;
   $('casePdfNurse').disabled = !has;
   $('caseClear').disabled = !has;
   if (!has) $('caseClearConfirm').hidden = true;
-  var multi = ps.length > 1, parts = '';
-  ps.forEach(function(t, i){ parts += '<button class="btn primary" type="button" data-wa="' + i + '">إرسال الجزء ' + (i + 1) + ' من ' + ps.length + '</button>'; });
-  $('caseWa').hidden = multi;
-  $('caseParts').innerHTML = multi ? parts : '';
-  $('caseParts').hidden = !multi;
-  $('caseNote').hidden = !multi;
-  $('caseNote').textContent = multi ? 'الرسالة طويلة، هتتبعت على ' + ps.length + ' أجزاء.' : '';
 }
 
 function isPristine(s){
@@ -3432,14 +3361,13 @@ document.addEventListener('click', function(e){
   if (t.closest('#ttView')){ rvOpen('day', t.closest('#ttView')); return; }
   if (t.closest('#rvClose')){ rvClose(); return; }
   if (t.closest('[data-lst]')){ lstAdd(); return; }
-  if (t.closest('#caseWa')){ lstSendWa(0); return; }
   if (t.closest('#casePdfDoc')){ dayPdfShare('doc'); return; }
   if (t.closest('#casePdfNurse')){ dayPdfShare('nurse'); return; }
   if (t.closest('#caseClear')){ lstClearAsk(); return; }
   if (t.closest('#caseClearYes')){ lstClearYes(); return; }
   if (t.closest('#caseClearNo')){ lstClearNo(); return; }
-  var wp = t.closest('[data-wa]');
-  if (wp){ lstSendWa(Number(wp.getAttribute('data-wa'))); return; }
+  var cp = t.closest('[data-cpdf]');
+  if (cp){ dayPdfShare(cp.getAttribute('data-cpdf'), Number(cp.getAttribute('data-cidx'))); return; }
   var cd = t.closest('[data-cdel]');
   if (cd){ lstRemove(Number(cd.getAttribute('data-cdel'))); return; }
   if (t.closest('#pdfBtn')){ pdfOpen(t.closest('#pdfBtn')); return; }
@@ -4264,7 +4192,9 @@ function pdfCasePage(){
   var p = pdfNewCanvas();
   PDF.pages.push(p); PDF.g = p.x; PDF.y = 118;
 }
-async function dayDocBuild(cs, day){
+/* Label of a case in a file: «حالة N من M» for the whole list, «حالة N» for one case sent alone. */
+function dayTag(i, n, num){ return num ? 'حالة ' + num : 'حالة ' + (i + 1) + ' من ' + n; }
+async function dayDocBuild(cs, day, num){
   await pdfFonts();
   var n = cs.length, imgs;
   PDF = {pages: [], g: null, y: 0, box: null};
@@ -4273,12 +4203,13 @@ async function dayDocBuild(cs, day){
   PDF_DOC = true;
   try {
     cs.forEach(function(c, i){
-      PDF_DAY.sub = 'حالة ' + (i + 1) + ' من ' + n + ' (تابع)';
+      var tag = dayTag(i, n, num);
+      PDF_DAY.sub = tag + ' (تابع)';
       withCase(c, function(s, o){
         pdfCasePage();
         var m = pdfModel(true, '');
         m.date = fmtDMY(c.dt);
-        pdfHeader(m, 'حالة ' + (i + 1) + ' من ' + n, 'تاريخ الزيارة ووقت الملف');
+        pdfHeader(m, tag, 'تاريخ الزيارة ووقت الملف');
         pdfCaseBody(m);
       });
     });
@@ -4287,7 +4218,7 @@ async function dayDocBuild(cs, day){
   } finally {
     PDF = null; PDF_DAY = null; PDF_DOC = false;
   }
-  return pdfPack(imgs, 'حالات اليوم للدكتور');
+  return pdfPack(imgs, num ? 'حالة ' + num + ' للدكتور' : 'حالات اليوم للدكتور');
 }
 /* The paper registers only, one page per case: full header (name, ID and visit date when present), then the three
  * registers as a two-column grid, label on the right and the value or a blank line on the left. No risk result and no advice. */
@@ -4321,7 +4252,7 @@ function nurseGrid(fields){
   }
   PDF.y += 4;
 }
-async function dayNurseBuild(cs, day){
+async function dayNurseBuild(cs, day, num){
   await pdfFonts();
   var n = cs.length, imgs;
   PDF = {pages: [], g: null, y: 0, box: null};
@@ -4332,7 +4263,7 @@ async function dayNurseBuild(cs, day){
       if (c.nm) pid.push('المريض: ' + c.nm);
       if (c.nid) pid.push('الرقم القومي: ' + c.nid);
       pdfCasePage();
-      pdfHeader({date: fmtDMY(c.dt), pid: pid}, 'حالة ' + (i + 1) + ' من ' + n, 'تاريخ الزيارة ووقت الملف');
+      pdfHeader({date: fmtDMY(c.dt), pid: pid}, dayTag(i, n, num), 'تاريخ الزيارة ووقت الملف');
       PDF.box = {top: PDF.y}; PDF.y += 8;
       rows.forEach(function(sec){
         pdfEnsure(40);
@@ -4348,22 +4279,24 @@ async function dayNurseBuild(cs, day){
   } finally {
     PDF = null; PDF_DAY = null;
   }
-  return pdfPack(imgs, 'دفاتر حالات اليوم للتمريض');
+  return pdfPack(imgs, num ? 'حالة ' + num + ' للتمريض' : 'دفاتر حالات اليوم للتمريض');
 }
-async function dayPdfShare(kind){
+async function dayPdfShare(kind, idx){
   if (DAY_BUSY || PDF_BUSY) return;
   lstCheck();
-  var nurse = kind === 'nurse';
-  var cs = LST.c.slice(), day = LST.d, btn = $(nurse ? 'casePdfNurse' : 'casePdfDoc');
-  var label = nurse ? 'إرسال للتمريض PDF (شغل الدفاتر)' : 'إرسال للدكتور PDF (كل حالة في صفحة)';
-  if (!cs.length){ lstMsg('مفيش حالات في قايمة اليوم لسه.'); return; }
+  var nurse = kind === 'nurse', solo = idx !== undefined && idx !== null;
+  if (!LST.c.length){ lstMsg('مفيش حالات في قايمة اليوم لسه.'); return; }
+  if (solo && !LST.c[idx]){ lstMsg('الحالة دي مش في القايمة دلوقتي.'); return; }
   if (!pdfSupported()){ lstMsg(PDF_MSG.none); return; }
-  var name = (nurse ? 'qalbak-amana-nurse-cases-' : 'qalbak-amana-doctor-cases-') + day + '.pdf';
+  var cs = solo ? [LST.c[idx]] : LST.c.slice(), day = LST.d, num = solo ? idx + 1 : 0;
+  var who = nurse ? 'nurse' : 'doctor';
+  var name = solo ? 'qalbak-amana-' + who + '-case-' + num + '-' + day + '.pdf'
+                  : 'qalbak-amana-' + who + '-cases-' + day + '.pdf';
   DAY_BUSY = true;
-  if (btn){ btn.disabled = true; btn.textContent = 'جاري تحضير الملف...'; }
+  lstBusy(true);
   lstMsg('');
   try {
-    var blob = nurse ? await dayNurseBuild(cs, day) : await dayDocBuild(cs, day);
+    var blob = nurse ? await dayNurseBuild(cs, day, num) : await dayDocBuild(cs, day, num);
     var file = null;
     try { file = new File([blob], name, {type: 'application/pdf'}); } catch (e) { file = null; }
     if (file && navigator.share && navigator.canShare && navigator.canShare({files: [file]})){
@@ -4379,12 +4312,12 @@ async function dayPdfShare(kind){
     a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-    lstMsg('اتحمّل ملف القايمة على الجهاز. افتح واتساب واختار إرفاق ملف، وبعدين الملف اللي اتحمّل.');
+    lstMsg('اتحمّل الملف على الجهاز. افتح واتساب واختار إرفاق ملف، وبعدين الملف اللي اتحمّل.');
   } catch (err){
     lstMsg(PDF_MSG.fail);
   } finally {
     DAY_BUSY = false;
-    if (btn){ btn.disabled = !LST.c.length; btn.textContent = label; }
+    lstBusy(false);
   }
 }
 
