@@ -823,6 +823,7 @@ details.sec,.rfbox,.tally{border-radius:16px}
 .editbanner{display:grid;gap:8px;padding:10px 12px;border:2px solid var(--t-plum,#5a3f91);border-radius:12px;background:#f5f0fb;color:#3d2a66;margin:0 0 12px;font-size:.95em;line-height:1.6;min-width:0}
 .editbanner p{margin:0;overflow-wrap:anywhere}
 .editbanner[hidden],.nmsug[hidden],.repeatnote[hidden]{display:none}
+.nmopt .nmid{direction:ltr;unicode-bidi:isolate;opacity:.8}
 .nmsug{display:grid;gap:6px;padding:8px 10px;border:1.5px dashed #2a7f8a;border-radius:12px;background:#eefafa;min-width:0}
 .nmsug p{margin:0}
 .nmopts{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
@@ -1595,7 +1596,9 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
         <div class="field"><label for="dob">تاريخ الميلاد <span class="optional">اختياري</span></label>
           <div class="inp"><input id="dob" data-in="dob" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="مثال: 01/01/1970"></div></div>
         <div class="field"><label for="natId">الرقم القومي <span class="optional">اختياري</span></label>
-          <div class="inp"><input id="natId" data-in="natId" type="text" inputmode="numeric" maxlength="20" autocomplete="off"></div></div>
+          <div class="inp"><input id="natId" data-in="natId" type="text" inputmode="numeric" maxlength="20" autocomplete="off"></div>
+          <div class="nmsug" id="nidSug" hidden><p class="fhint">حالات اتسجلت بالرقم ده قبل كده (اختار واحدة):</p><div class="nmopts" id="nidOpts"></div></div></div>
+        <p class="repeatnote" id="nidNote" role="status" hidden></p>
         <div class="field"><label for="phone">رقم الموبايل <span class="optional">اختياري</span></label>
           <div class="inp"><input id="phone" data-in="phone" type="tel" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="01xxxxxxxxx"></div>
           <p class="fhint">بيتحفظوا على الجهاز ده بس. بيدخلوا في الدفاتر الـ3، ورسالة التمريض، ورسالة الدكتور، وملف الـ PDF لو اخترت. الحالة الجديدة بتمسحهم.</p></div>
@@ -2234,7 +2237,48 @@ function cleanCell(x){ return String(x).replace(/[\t\r\n]+/g, ' '); }
  * Stored: a day stamp, counter numbers, and the list of counter keys per added case (for undo).
  * Nothing else. Other days are removed on load. If localStorage is not available, the tally lives in memory only.
  */
-var TT_PREFIX = 'qalbak_tally_';
+var NS_LOADED = null;
+var NS_LEGACY_KEYS = ['qalbak_sync_q', 'qalbak_sync_srv', 'qalbak_regperson', 'qalbak_nurse_numbers', 'qalbak_nurse_last', 'qalbak_regnames'];
+var NS_LEGACY_PRE = ['qalbak_cases_', 'qalbak_tally_'];
+/* Everything a unit keeps on this phone lives under its own unit key. */
+function uNs(){ return unitKeyVal() || 'none'; }
+function uKey(base){ return 'qalbak_u_' + uNs() + '_' + base; }
+function ttPre(){ return uKey('tally_'); }
+function lstPre(){ return uKey('cases_'); }
+function syQKey(){ return uKey('sync_q'); }
+function sySKey(){ return uKey('sync_srv'); }
+function regPKey(){ return uKey('regperson'); }
+function regNKey(){ return uKey('regnames'); }
+function nurseKey(){ return uKey('nurse_numbers'); }
+function nurseLastKey(){ return uKey('nurse_last'); }
+/* Old un-namespaced data (v28-v31) goes to the first unit that logs in on this phone. Runs once. */
+function nsMigrate(){
+  var u = unitKeyVal();
+  if (!u) return;
+  try {
+    var ls = window.localStorage, i, k, keys = [];
+    if (ls.getItem('qalbak_ns_v') === '32') return;
+    for (i = 0; i < ls.length; i++){
+      k = ls.key(i);
+      if (!k) continue;
+      if (NS_LEGACY_KEYS.indexOf(k) >= 0 || NS_LEGACY_PRE.some(function(p){ return k.indexOf(p) === 0; })) keys.push(k);
+    }
+    keys.forEach(function(old){
+      var nk = 'qalbak_u_' + u + '_' + old.slice('qalbak_'.length), v = ls.getItem(old);
+      if (ls.getItem(nk) === null && v !== null) ls.setItem(nk, v);
+      ls.removeItem(old);
+    });
+    ls.setItem('qalbak_ns_v', '32');
+  } catch (err) { /* storage not readable: nothing moved */ }
+}
+/* Deleted case ids of this unit. A pull never brings a deleted case back. */
+function tombMap(){ return syJsonGet(uKey('tomb'), {}) || {}; }
+function tombHas(id){ return !!id && Object.prototype.hasOwnProperty.call(tombMap(), id); }
+function tombAdd(ids){
+  var m = tombMap();
+  (Array.isArray(ids) ? ids : [ids]).forEach(function(id){ if (id) m[id] = Date.now(); });
+  sySet(uKey('tomb'), m);
+}
 var TT_KEYS = [['total','الإجمالي'],['v_new','جديد'],['v_fu','متردد'],['a_1840','18-40'],['a_4065','40-65'],['a_65p','>65'],['s_m','ذكر'],['s_f','أنثى'],['b_lt30','BMI أقل من 30'],['b_gt30','BMI 30 أو أكتر'],['r_lt5','خطورة أقل من 5'],['r_5_10','خطورة 5-10'],['r_10_20','خطورة 10-20'],['r_gt20','خطورة أكتر من 20'],['c_dm','سكر'],['c_htn','ضغط'],['c_both','سكر+ضغط']];
 var RISK_KEY = {'أقل من 5':'r_lt5','5-10':'r_5_10','10-20':'r_10_20','أكبر من 20':'r_gt20'};
 var AGE_KEY = {'18-40':'a_1840','40-65':'a_4065','>65':'a_65p'};
@@ -2242,9 +2286,9 @@ function ttLoad(){
   var day = todayISO(), fresh = {d: day, c: {}, h: []};
   try {
     var ls = window.localStorage, i, k, old = [];
-    for (i = 0; i < ls.length; i++){ k = ls.key(i); if (k && k.indexOf(TT_PREFIX) === 0 && k !== TT_PREFIX + day) old.push(k); }
+    for (i = 0; i < ls.length; i++){ k = ls.key(i); if (k && k.indexOf(ttPre()) === 0 && k !== ttPre() + day) old.push(k); }
     old.forEach(function(x){ ls.removeItem(x); });
-    var raw = ls.getItem(TT_PREFIX + day);
+    var raw = ls.getItem(ttPre() + day);
     if (raw){
       var p = JSON.parse(raw);
       if (p && p.d === day && p.c && Array.isArray(p.h)) fresh = p;
@@ -2255,7 +2299,7 @@ function ttLoad(){
 function ttCheck(){ if (!TT || TT.d !== todayISO()){ ttLoad(); ADDED_SIG = null; } }
 function ttSave(){
   if (TT_MEM) return;
-  try { window.localStorage.setItem(TT_PREFIX + TT.d, JSON.stringify(TT)); }
+  try { window.localStorage.setItem(ttPre() + TT.d, JSON.stringify(TT)); }
   catch (err){ TT_MEM = true; }
 }
 /* Counter keys that one case adds to the tally. */
@@ -2335,31 +2379,31 @@ function ttSummary(){
 /* ---------- حالات اليوم: the day's cases, collected by «حفظ في حالات اليوم» and sent together.
  * Stored per day on this device: name and national ID only when they were typed, never the phone, the file number or the drug.
  * Other days stay stored on this device (see the day history). Nothing is sent until a send button is pressed. */
-var LST_PREFIX = 'qalbak_cases_';
 var LST = null, LST_MEM = false, DAY_BUSY = false, PDF_DAY = null;
 /* Each day has its own entry and stays on this device (history). Only the day's own list is loaded for today. */
 function lstLoadDay(day){
   var fresh = {d: day, c: []};
   try {
-    var raw = window.localStorage.getItem(LST_PREFIX + day);
+    var raw = window.localStorage.getItem(lstPre() + day);
     if (raw){
       var p = JSON.parse(raw);
       if (p && p.d === day && Array.isArray(p.c)){
         fresh.c = p.c.filter(function(x){ return !!x && !!x.st && typeof x.st === 'object'; });
         /* Old-shape entries (v25 «sec») are dropped for good: the cleaned list replaces the stored one. */
         if (fresh.c.length !== p.c.length){
-          try { window.localStorage.setItem(LST_PREFIX + day, JSON.stringify(fresh)); } catch (e) { /* kept in memory */ }
+          try { window.localStorage.setItem(lstPre() + day, JSON.stringify(fresh)); } catch (e) { /* kept in memory */ }
         }
       }
     }
   } catch (err){ LST_MEM = true; }
   return fresh;
 }
-function lstLoad(){ LST = lstLoadDay(todayISO()); }
-function lstCheck(){ if (!LST || LST.d !== todayISO()) lstLoad(); }
+var LST_NS = null;
+function lstLoad(){ LST = lstLoadDay(todayISO()); LST_NS = uNs(); }
+function lstCheck(){ if (!LST || LST.d !== todayISO() || LST_NS !== uNs()) lstLoad(); }
 function lstSave(){
   if (LST_MEM) return;
-  try { window.localStorage.setItem(LST_PREFIX + LST.d, JSON.stringify(LST)); }
+  try { window.localStorage.setItem(lstPre() + LST.d, JSON.stringify(LST)); }
   catch (err){ LST_MEM = true; }
 }
 function lstMsg(t){
@@ -2400,21 +2444,46 @@ function lstAdd(){
     lstMsg('الحالة دي موجودة في القايمة قبل كده. لو حالة تانية، غيّر حاجة في الخانات الأول.');
     return;
   }
-  c.id = syNewId(); c.dev = syDevice(); c.unit = unitKeyVal(); c.day = LST.d;
+  c.id = syNewId(); c.dev = syDevice(); c.unit = unitKeyVal(); c.day = LST.d; c.ed = new Date().toISOString();
   LST.c.push(c);
   lstSave(); lstRender();
   syQPush({op: 'up', id: c.id, row: syRow(c), tries: 0}); syFlush();
   if (window.qPlay) window.qPlay('save');
   lstMsg(LST_MEM ? 'اتضافت ✓ (' + LST.c.length + '). الحفظ مش متاح، القايمة هتفضل لحد ما تقفل الصفحة.' : 'اتضافت ✓ (' + LST.c.length + ')');
 }
-function lstRemove(i){
-  lstCheck();
-  if (i < 0 || i >= LST.c.length) return;
-  var gone = LST.c[i];
-  LST.c.splice(i, 1);
-  if (gone && gone.id) syQPush({op: 'del', id: gone.id, unit: gone.unit || unitKeyVal(), tries: 0});
-  lstSave(); lstRender(); syFlush();
-  lstMsg('اتشالت الحالة من القايمة.');
+/* Delete: asks first. The case goes from this phone, a delete is queued for the sheet, and the id is kept so a pull never brings it back. */
+var DEL_ASK = null;
+function delUI(day, id, num){
+  if (DEL_ASK && DEL_ASK.id === id) return '<span class="lstconfirm">متأكد إنك عايز تحذف الحالة دي؟ '
+    + '<button class="btn primary" type="button" data-cdelyes="" data-cday="' + esc(day) + '" data-cid="' + esc(id) + '">أيوه، احذف</button> '
+    + '<button class="btn ghost" type="button" data-cdelno="">لأ</button></span>';
+  return '<button class="btn ghost" type="button" data-cdelask="" data-cday="' + esc(day) + '" data-cid="' + esc(id) + '" aria-label="حذف حالة ' + esc(String(num)) + '">حذف</button>';
+}
+function caseDelAsk(day, id){
+  DEL_ASK = {id: id, day: day};
+  lstRender(); histRender();
+  var b = document.querySelector('[data-cdelyes]'); if (b) b.focus();
+}
+function caseDelNo(){
+  DEL_ASK = null;
+  lstRender(); histRender();
+  var b = document.querySelector('[data-cdelask]'); if (b) b.focus();
+}
+function caseDelYes(day, id){
+  var list = dayCases(day), i = -1, unit = unitKeyVal();
+  list.forEach(function(x, j){ if (x && x.id === id) i = j; });
+  tombAdd(id);
+  if (i >= 0){
+    list.splice(i, 1);
+    if (day === todayISO()) lstSave(); else lstSaveDay(day, list);
+  }
+  var all = syJsonGet(sySKey(), {}) || {};
+  if (all[unit] && all[unit][id]){ delete all[unit][id]; sySet(sySKey(), all); }
+  syQPush({op: 'del', id: id, unit: unit, tries: 0});
+  DEL_ASK = null;
+  if (CASE_EDIT && CASE_EDIT.id === id){ CASE_EDIT = null; newPatient(); }
+  lstRender(); histRender(); syFlush();
+  lstMsg('اتحذفت الحالة.');
 }
 function lstClearAsk(){
   lstCheck();
@@ -2427,6 +2496,7 @@ function lstClearNo(){
 }
 function lstClearYes(){
   lstCheck();
+  tombAdd(LST.c.map(function(c){ return c.id; }).filter(Boolean));
   LST.c.forEach(function(c){ if (c.id) syQPush({op: 'del', id: c.id, unit: c.unit || unitKeyVal(), tries: 0}); });
   LST.c = [];
   lstSave(); syFlush();
@@ -2436,7 +2506,9 @@ function lstClearYes(){
   $('caseBox').querySelector('summary').focus();
 }
 /* ---------- Names on this phone: suggestions while typing, a repeat notice, and editing a saved case. Nothing here is sent anywhere. ---------- */
-var CASE_EDIT = null, NM_LIST = [], NM_CLOSED = false;
+var CASE_EDIT = null, NM_LIST = [], NM_CLOSED = false, NM_SRC = 'nm';
+/* National ID compared as western digits only. */
+function nidNorm(s){ return toWesternDigits(String(s == null ? '' : s)).replace(/\D/g, ''); }
 /* Names are compared without shakl, tatweel, or the small spelling differences (أ/إ/آ/ا, ى/ي, ة/ه). */
 function nmNorm(s){
   return String(s == null ? '' : s).replace(/[ً-ْـٰ]/g, '')
@@ -2451,18 +2523,19 @@ function nmIndex(exceptId){
   lstDayList().forEach(function(d){
     dayCases(d).forEach(function(c){
       if (!c || c.unit !== unit || (exceptId && c.id === exceptId)) return;
-      var nm = String(c.nm || '').replace(/\s+/g, ' ').trim(), k = nmNorm(nm);
+      var nm = String(c.nm || '').replace(/\s+/g, ' ').trim(), nid = nidNorm(c.nid || (c.st && c.st.natId)), k = nmNorm(nm) || (nid ? '#' + nid : '');
       if (!k) return;
       var day = c.day || d;
       var e = map[k];
-      if (!e){ e = map[k] = {key: k, name: nm.slice(0, 60), days: [], sex: {}}; order.push(e); }
+      if (!e){ e = map[k] = {key: k, name: nm.slice(0, 60), days: [], sex: {}, nids: []}; order.push(e); }
       if (e.days.indexOf(day) < 0) e.days.push(day);
+      if (nid && e.nids.indexOf(nid) < 0) e.nids.push(nid);
       if (c.st && (c.st.sex === 'm' || c.st.sex === 'f')) e.sex[c.st.sex] = true;
     });
   });
   return order;
 }
-function nmClose(){ NM_CLOSED = true; var b = $('nmSug'); if (b) b.hidden = true; }
+function nmClose(){ NM_CLOSED = true; var b = $('nmSug'); if (b) b.hidden = true; b = $('nidSug'); if (b) b.hidden = true; }
 function editRefresh(){
   var b = $('editBanner'); if (!b) return;
   if (!CASE_EDIT){ b.hidden = true; return; }
@@ -2470,34 +2543,54 @@ function editRefresh(){
   if (t) t.textContent = 'بتعدّل حالة: ' + (S.patientId || 'بدون اسم') + ' (' + (CASE_EDIT.day === todayISO() ? 'حالة اليوم' : 'من يوم ' + fmtDMY(CASE_EDIT.day)) + '). لما تحفظ التعديل، الحالة هتتحدّث مكانها ومش هتتكرر.';
   b.hidden = false;
 }
-/* Suggestions (after one letter) and the repeat notice, from the name typed in the form. */
+/* Suggestions and the repeat notice, from the name (after one letter) or the national ID (after 3 digits) typed in the form. */
 function nmRefresh(){
   editRefresh();
-  var box = $('nmSug'), rn = $('repeatNote'), opts = $('nmOpts');
-  if (!box || !rn || !opts) return;
-  var typed = nmNorm(S.patientId), exact = null, sug = [];
-  if (typed){
-    nmIndex(CASE_EDIT ? CASE_EDIT.id : '').forEach(function(e){
+  var byId = NM_SRC === 'nid';
+  var box = $('nmSug'), rn = $('repeatNote'), opts = $('nmOpts'), box2 = $('nidSug'), rn2 = $('nidNote'), opts2 = $('nidOpts');
+  if (!box || !rn || !opts || !box2 || !rn2 || !opts2) return;
+  var typed = nmNorm(S.patientId), tid = nidNorm(S.natId), exact = null, sug = [];
+  var idx = nmIndex(CASE_EDIT ? CASE_EDIT.id : '');
+  if (byId && tid.length >= 3){
+    idx.forEach(function(e){
+      if (e.nids.indexOf(tid) >= 0) exact = e;
+      else if (e.nids.some(function(n){ return n.indexOf(tid) >= 0; })) sug.push(e);
+    });
+    sug.sort(function(a, b){ return (a.nids.some(function(n){ return n.indexOf(tid) === 0; }) ? 0 : 1) - (b.nids.some(function(n){ return n.indexOf(tid) === 0; }) ? 0 : 1); });
+  } else if (!byId && typed){
+    idx.forEach(function(e){
       if (e.key === typed) exact = e;
       else if (e.key.indexOf(typed) >= 0) sug.push(e);
     });
+    sug.sort(function(a, b){ return (a.key.indexOf(typed) === 0 ? 0 : 1) - (b.key.indexOf(typed) === 0 ? 0 : 1); });
   }
-  sug.sort(function(a, b){ return (a.key.indexOf(typed) === 0 ? 0 : 1) - (b.key.indexOf(typed) === 0 ? 0 : 1); });
+  if (!exact && byId && typed) idx.forEach(function(e){ if (e.key === typed) exact = e; });
+  if (!exact && !byId && tid.length >= 3) idx.forEach(function(e){ if (e.nids.indexOf(tid) >= 0) exact = e; });
   sug = sug.slice(0, 6);
   NM_LIST = sug;
-  opts.innerHTML = sug.map(function(e, i){ return '<button class="btn ghost nmopt" type="button" data-nmpick="' + i + '">' + esc(e.name) + '</button>'; }).join('');
-  box.hidden = !sug.length || NM_CLOSED;
+  var html = sug.map(function(e, i){
+    var nid = byId ? (e.nids.filter(function(n){ return n.indexOf(tid) >= 0; })[0] || '') : '';
+    return '<button class="btn ghost nmopt" type="button" data-nmpick="' + i + '">' + esc(e.name || 'بدون اسم') + (nid ? ' — <span class="nmid">' + esc(nid) + '</span>' : '') + '</button>';
+  }).join('');
+  opts.innerHTML = byId ? '' : html; opts2.innerHTML = byId ? html : '';
+  box.hidden = byId || !sug.length || NM_CLOSED;
+  box2.hidden = !byId || !sug.length || NM_CLOSED;
   var ds = exact ? exact.days.filter(isoOK).sort().reverse() : [];
+  var note = byId ? rn2 : rn, other = byId ? rn : rn2;
+  other.innerHTML = ''; other.hidden = true;
   if (ds.length){
-    rn.innerHTML = '<p><b>اتسجلت قبل كده.</b> تواريخ التسجيل: ' + ds.slice(0, 10).map(function(d){ return esc(fmtDMY(d)); }).join('، ') + (ds.length > 10 ? ' وغيرهم' : '') + '.</p>'
+    note.innerHTML = '<p><b>اتسجلت قبل كده.</b> تواريخ التسجيل: ' + ds.slice(0, 10).map(function(d){ return esc(fmtDMY(d)); }).join('، ') + (ds.length > 10 ? ' وغيرهم' : '') + '.</p>'
       + '<p>تقدر تكمّل وتسجّلها تاني عادي لو دي حالة جديدة.</p>';
-    rn.hidden = false;
-  } else { rn.innerHTML = ''; rn.hidden = true; }
+    note.hidden = false;
+  } else { note.innerHTML = ''; note.hidden = true; }
 }
-/* Picking a name fills the name. Sex is filled only when the form has none and every saved case with that name agrees. Age is never filled. */
+/* Picking a suggestion fills the name and, when it is known, the national ID. Sex is filled only when the form has none and every saved case with that name agrees. Age is never filled. */
 function nmPick(i){
   var e = NM_LIST[i]; if (!e) return;
-  S.patientId = e.name;
+  var tid = nidNorm(S.natId);
+  if (e.name) S.patientId = e.name;
+  var nid = NM_SRC === 'nid' ? (e.nids.filter(function(n){ return n.indexOf(tid) >= 0; })[0] || '') : (e.nids.length === 1 && !tid ? e.nids[0] : '');
+  if (nid) S.natId = nid;
   var sx = Object.keys(e.sex);
   if ((S.sex === null || S.sex === undefined) && sx.length === 1) S.sex = sx[0];
   personPersist(); touch();
@@ -2529,7 +2622,7 @@ function caseEditCancel(){
 }
 function lstSaveDay(day, list){
   if (LST_MEM) return;
-  try { window.localStorage.setItem(LST_PREFIX + day, JSON.stringify({d: day, c: list})); }
+  try { window.localStorage.setItem(lstPre() + day, JSON.stringify({d: day, c: list})); }
   catch (err){ LST_MEM = true; }
 }
 /* Saves the edited case in place (same id, same day, same time). The sync queue gets the new row, so the sheet row is updated. */
@@ -2547,7 +2640,7 @@ function caseEditSave(){
   }
   var c = list[i], up = lstCase(S, LAST);
   c.nm = up.nm; c.nid = up.nid; c.dt = up.dt; c.st = up.st;
-  c.id = ed.id; c.day = ed.day; c.dev = c.dev || syDevice(); c.unit = c.unit || unitKeyVal();
+  c.id = ed.id; c.day = ed.day; c.dev = c.dev || syDevice(); c.unit = c.unit || unitKeyVal(); c.ed = new Date().toISOString();
   if (today) lstSave(); else lstSaveDay(ed.day, list);
   syQPush({op: 'up', id: c.id, row: syRow(c), tries: 0}); syFlush();
   if (window.qPlay) window.qPlay('save');
@@ -2596,7 +2689,7 @@ function lstRender(){
       + '<button class="btn primary" type="button" data-cpdf="doc" data-cidx="' + i + '" aria-label="إرسال حالة ' + num + ' للدكتور PDF">للدكتور</button>'
       + '<button class="btn primary" type="button" data-cpdf="nurse" data-cidx="' + i + '" aria-label="إرسال حالة ' + num + ' للتمريض PDF">للتمريض</button>'
       + '<button class="btn ghost" type="button" data-cedit="" data-cday="' + esc(todayISO()) + '" data-cidx="' + i + '" aria-label="تعديل حالة ' + num + '">تعديل</button>'
-      + '<button class="btn ghost" type="button" data-cdel="' + i + '">شيل الحالة ' + num + '</button>'
+      + delUI(todayISO(), c.id, num)
       + '</span></li>';
   });
   $('caseList').innerHTML = h;
@@ -2708,7 +2801,7 @@ function dangerHTML(o){
     + '<p>كلّم الدكتور حالًا، أو حوّل المريض لأقرب مستشفى. ولو فيه ألم في الصدر أو ضيق نفس أو تشوش، اطلب الإسعاف فورًا.</p>'
     + '<p class="dgs">القرار للطبيب، والتنبيه ده مش تشخيص.</p></div>';
 }
-var REG_KEY = 'qalbak_regnames', REG_MEM = null;
+var REG_MEM = null;
 var REG_DEF = {daily: 'سجل الحالات اليومى لقلبك أمانة', referral: 'سجل الاحالة والتغذية الراجعة لقلبك أمانة', followup: 'سجل المتابعه الدوريه والاستدعاء لقلبك امانه'};
 var REG_ORDER = ['daily', 'referral', 'followup'];
 /* v16: one-time clean-up. Older builds saved register names on the device, so the old names kept showing. Once per device (flag qalbak_regnames_v = 2) the saved names are removed and the docx names show. Later renames are kept (the flag stops a second wipe). Patient fields are not touched. */
@@ -2720,7 +2813,7 @@ function regNamesMigrate(){
     var gone = [], i, k;
     for (i = 0; i < ls.length; i++){ k = ls.key(i); if (k && /regnames|reg_names/i.test(k) && k !== REG_VER_KEY) gone.push(k); }
     gone.forEach(function(x){ ls.removeItem(x); });
-    ls.removeItem(REG_KEY);
+    ls.removeItem('qalbak_regnames');
     ls.setItem(REG_VER_KEY, REG_VER);
   } catch (err) {}
   REG_MEM = null;
@@ -2730,7 +2823,7 @@ var REG_NAME_MAX = 60;
 function regNamesLoad(){
   var raw = null;
   if (REG_MEM !== null) raw = REG_MEM;
-  else { try { raw = JSON.parse(window.localStorage.getItem(REG_KEY) || 'null'); } catch (err) { raw = null; } }
+  else { try { raw = JSON.parse(window.localStorage.getItem(regNKey()) || 'null'); } catch (err) { raw = null; } }
   var out = {};
   REG_ORDER.forEach(function(k){
     var v = raw && typeof raw[k] === 'string' ? raw[k].trim() : '';
@@ -2740,10 +2833,10 @@ function regNamesLoad(){
 }
 function regNamesSave(map){
   REG_MEM = map;
-  try { window.localStorage.setItem(REG_KEY, JSON.stringify(map)); } catch (err) {}
+  try { window.localStorage.setItem(regNKey(), JSON.stringify(map)); } catch (err) {}
 }
 /* Name, file no. and phone: typed by the nurse, kept on this device only. Never sent anywhere (not in the message, the PDF or the case link). */
-var REG_P_KEY = 'qalbak_regperson', REG_P_MEM = null;
+var REG_P_MEM = null;
 /* Name, file no. and phone: one set (the side box), stored on this device only (never sent to a server). */
 function personOf(s){
   function g(k, n){ return String(s && s[k] != null ? s[k] : '').trim().slice(0, n); }
@@ -2752,14 +2845,14 @@ function personOf(s){
 function personStored(){
   var raw = null;
   if (REG_P_MEM !== null) raw = REG_P_MEM;
-  else { try { raw = JSON.parse(window.localStorage.getItem(REG_P_KEY) || 'null'); } catch (err) { raw = null; } }
+  else { try { raw = JSON.parse(window.localStorage.getItem(regPKey()) || 'null'); } catch (err) { raw = null; } }
   function g(k, n){ var v = raw && typeof raw[k] === 'string' ? raw[k].trim() : ''; return (v.length <= n && !/[<>]/.test(v)) ? v : ''; }
   return {name: g('name', 60), file: g('file', 30), phone: g('phone', 20)};
 }
 function regPerson(){ return personOf(S); }
 function regPersonSave(p){
   REG_P_MEM = {name: p.name || '', file: p.file || '', phone: p.phone || ''};
-  try { window.localStorage.setItem(REG_P_KEY, JSON.stringify(REG_P_MEM)); } catch (err) {}
+  try { window.localStorage.setItem(regPKey(), JSON.stringify(REG_P_MEM)); } catch (err) {}
 }
 function personPersist(){ regPersonSave(personOf(S)); }
 function personInit(){ var P = personStored(); S.patientId = P.name; S.famFile = P.file; S.phone = P.phone; }
@@ -3461,7 +3554,7 @@ function setExample(){
   $('exNote').hidden = false;
 }
 function newPatient(){
-  CASE_EDIT = null; NM_CLOSED = false;
+  CASE_EDIT = null; NM_CLOSED = false; NM_SRC = 'nm';
   S = clone(BLANK); isExample = false; bmiOpen = false; OPEN = {}; ADDED_SIG = null;
   pdfClearNotes();
   regPersonClear();
@@ -3558,8 +3651,11 @@ document.addEventListener('click', function(e){
   if (t.closest('#caseClearNo')){ lstClearNo(); return; }
   var cp = t.closest('[data-cpdf]');
   if (cp){ dayPdfShare(cp.getAttribute('data-cpdf'), Number(cp.getAttribute('data-cidx'))); return; }
-  var cd = t.closest('[data-cdel]');
-  if (cd){ lstRemove(Number(cd.getAttribute('data-cdel'))); return; }
+  var cda = t.closest('[data-cdelask]');
+  if (cda){ caseDelAsk(cda.getAttribute('data-cday'), cda.getAttribute('data-cid')); return; }
+  var cdy = t.closest('[data-cdelyes]');
+  if (cdy){ caseDelYes(cdy.getAttribute('data-cday'), cdy.getAttribute('data-cid')); return; }
+  if (t.closest('[data-cdelno]')){ caseDelNo(); return; }
   if (t.closest('#pdfBtn')){ pdfOpen(t.closest('#pdfBtn')); return; }
   if (t.closest('#pdfClose')){ sheetClose('pdfSheet'); return; }
   if (t.closest('#pdfGo')){ pdfShare(); return; }
@@ -3645,7 +3741,8 @@ document.addEventListener('input', function(e){
       S[dk] = nd.slice(0, dk === 'phone' ? 20 : 30);
     } else S[dk] = (dk === 'drugName' || dk === 'patientId') ? String(el.value).slice(0, 60) : el.value;
     if (dk === 'patientId' || dk === 'famFile' || dk === 'phone') personPersist();
-    if (dk === 'patientId'){ NM_CLOSED = false; nmRefresh(); }
+    if (dk === 'patientId'){ NM_SRC = 'nm'; NM_CLOSED = false; nmRefresh(); }
+    if (dk === 'natId'){ NM_SRC = 'nid'; NM_CLOSED = false; nmRefresh(); }
     touch(); render();
   }
 });
@@ -4722,7 +4819,7 @@ function xlsBuild(unit, day, T){
 }
 
 /* ---- Sync to the unit's Sheet (v29). Only de-identified fields leave the phone. ---- */
-var SY_CFG_KEY = 'qalbak_sync_cfg', SY_Q_KEY = 'qalbak_sync_q', SY_SRV_KEY = 'qalbak_sync_srv', SY_DEV_KEY = 'qalbak_device_id';
+var SY_CFG_KEY = 'qalbak_sync_cfg', SY_DEV_KEY = 'qalbak_device_id';
 var SY_TIMER = null, SY_BUSY = false, SY_LAST_ERR = '', SY_DEV_MEM = '';
 function syRand(n){
   var a = '', i, chars = 'abcdefghijkmnpqrstuvwxyz23456789', buf = null;
@@ -4744,9 +4841,11 @@ function syJsonGet(key, def){
 }
 function sySet(key, v){ try { window.localStorage.setItem(key, JSON.stringify(v)); return true; } catch (e) { return false; } }
 function syCfgLoad(){ return {url: String(QA_ENDPOINT || ''), key: ssGetSafe('qa_sync_k')}; }
-function syQLoad(){ var q = syJsonGet(SY_Q_KEY, []); return Array.isArray(q) ? q : []; }
-function syQSave(q){ sySet(SY_Q_KEY, q); }
-/* One de-identified row per case. Names, phone, national ID and notes never enter this object. */
+function syQLoad(){ var q = syJsonGet(syQKey(), []); return Array.isArray(q) ? q : []; }
+function syQSave(q){ sySet(syQKey(), q); }
+/* The form state of a case as text, without the name and national ID (they have their own columns). */
+function syStJson(s){ var x = clone(s); delete x.patientId; delete x.natId; LST_SKIP.forEach(function(k){ delete x[k]; }); return JSON.stringify(x); }
+/* One row per case. Name and national ID go only in their own columns (Sheet v2); phone, file number, drug and birth date never enter this object. */
 function syRow(c){
   return withCase(c, function(s, o){
     var V = regValues('daily', s, o);
@@ -4763,7 +4862,8 @@ function syRow(c){
       fam: V['التاريخ المرضي لأفراد الاسرة من الدرجة الأولي'] || '',
       risk: V['تقييم المخاطر القلبية (اقل من5 / 5 -10 / 10-20 / اكبر من 20)'] || '',
       act: V['الاجراءات المتخذة (ضغط/سكر/ستاتين/اسبرين)'] || '',
-      ref: V['الاحالة'] || ''
+      ref: V['الاحالة'] || '',
+      name: String(c.nm || ''), natId: String(c.nid || ''), st: syStJson(s)
     };
   });
 }
@@ -4775,6 +4875,26 @@ function syQPush(op){
   q.push(op);
   syQSave(q);
   syStatus();
+}
+function syVer(j){ return Number(j && j.v) || 1; }
+function syV2(){ try { return window.localStorage.getItem(uKey('v2')) === '1'; } catch (e) { return false; } }
+function syW2N(){ return syQLoad().filter(function(x){ return !!x.w2; }).length; }
+function allLocalCases(){
+  var out = [];
+  lstCheck();
+  lstDayList().forEach(function(d){ dayCases(d).forEach(function(c){ if (c) out.push(c); }); });
+  return out;
+}
+/* First time the sheet answers with v2: every local case goes up again, with its name, ID and form state. */
+function syV2Seen(){
+  if (syV2()) return;
+  try { window.localStorage.setItem(uKey('v2'), '1'); } catch (e) { /* kept for this visit */ }
+  var del = pendingDelIds();
+  allLocalCases().forEach(function(c){
+    if (c && c.id && c.st && del.indexOf(c.id) < 0) syQPush({op: 'up', id: c.id, row: syRow(c), tries: 0});
+  });
+  syStatus();
+  setTimeout(function(){ syFlush(); }, 0);
 }
 function syErrText(e){
   var m = e && e.message;
@@ -4796,6 +4916,7 @@ function syStatus(){
     t = 'في الانتظار: ' + n + (navigator.onLine === false ? ' (مفيش نت دلوقتي)' : (SY_LAST_ERR ? ' (مستنية)' : ' (بتتبعت)')) + (SY_LAST_ERR ? '. ' + SY_LAST_ERR : '');
     st = 'wait';
   } else { t = 'تم الحفظ في الشيت'; st = 'ok'; }
+  if (cfg.url && cfg.key && syW2N()){ t = 'في انتظار تحديث ربط الشيت. الحالات محفوظة على الموبايل وهتتبعت كاملة بعد التحديث.'; st = 'wait'; }
   el.textContent = t;
   el.setAttribute('data-state', st);
 }
@@ -4816,7 +4937,7 @@ function syCall(payload){
       if (!j || j.ok !== true) throw new Error(j && j.error ? j.error : 'server');
       return j;
     })
-    .then(function(j){ if (timer) clearTimeout(timer); return j; }, function(err){ if (timer) clearTimeout(timer); throw err; });
+    .then(function(j){ if (timer) clearTimeout(timer); if (syVer(j) >= 2) syV2Seen(); return j; }, function(err){ if (timer) clearTimeout(timer); throw err; });
 }
 /* Sends queued changes one by one, oldest first. A failure waits and tries again. */
 /* Sends queued changes of the unit that is logged in, oldest first. Other units wait for their own login. A failure waits and tries again. */
@@ -4829,15 +4950,18 @@ function syFlush(){
   var q = syQLoad(), op = null, i;
   for (i = 0; i < q.length; i++){
     var ou = q[i].op === 'up' ? (q[i].row && q[i].row.unit) : q[i].unit;
-    if (ou === unit){ op = q[i]; break; }
+    if (ou === unit && !(q[i].w2 && !syV2())){ op = q[i]; break; }
   }
   if (!op) return;
   SY_BUSY = true;
   var payload = op.op === 'up'
     ? {action: 'upsert', unit: unit, row: op.row}
     : {action: 'delete', unit: unit, id: op.id};
-  syCall(payload).then(function(){
+  syCall(payload).then(function(j){
     var cur = syQLoad().filter(function(x){ return !(x.op === op.op && x.id === op.id); });
+    if (op.op === 'up' && syVer(j) < 2 && op.row && op.row.st !== undefined){
+      cur = syQLoad(); cur.forEach(function(x){ if (x.op === 'up' && x.id === op.id) x.w2 = true; });
+    }
     syQSave(cur);
     SY_BUSY = false; SY_LAST_ERR = '';
     syStatus();
@@ -4859,19 +4983,15 @@ function syFlush(){
 /* Stored rows of other phones, per unit, for the daily count and recovery. Rows are replaced for the pulled days. */
 /* Replaces the stored rows of the days from since to until (inclusive). Other days are kept. */
 function syStoreRows(unit, rows, since, until){
-  var all = syJsonGet(SY_SRV_KEY, {}) || {};
-  var bucket = all[unit] || {};
-  var today = todayISO(), keep = isoAddDays(today, -14), hi = until || '9999-12-31';
-  Object.keys(bucket).forEach(function(k){
-    var d = bucket[k].day || '';
-    if ((d >= since && d <= hi) || d < keep) delete bucket[k];
-  });
-  rows.forEach(function(r){ if (r && r.id && r.unit === unit && r.day >= keep) bucket[r.id] = r; });
+  var all = syJsonGet(sySKey(), {}) || {};
+  var bucket = all[unit] || {}, hi = until || '9999-12-31', tomb = tombMap();
+  Object.keys(bucket).forEach(function(k){ var d = bucket[k].day || ''; if (d >= since && d <= hi) delete bucket[k]; });
+  rows.forEach(function(r){ if (r && r.id && r.unit === unit && !tomb[r.id]) bucket[r.id] = r; });
   all[unit] = bucket;
-  sySet(SY_SRV_KEY, all);
+  sySet(sySKey(), all);
 }
 function srvRows(unit, day){
-  var all = syJsonGet(SY_SRV_KEY, {}) || {};
+  var all = syJsonGet(sySKey(), {}) || {};
   var bucket = all[unit] || {};
   return Object.keys(bucket).map(function(k){ return bucket[k]; }).filter(function(r){ return r.day === day; });
 }
@@ -4890,7 +5010,7 @@ function mergeRows(a, b){
   var seen = {}, out = [], gone = pendingDelIds();
   a.concat(b).forEach(function(r){
     var k = r.id || ('x' + out.length + ':' + r.day);
-    if (seen[k] || gone.indexOf(r.id) >= 0) return;
+    if (seen[k] || gone.indexOf(r.id) >= 0 || tombHas(r.id)) return;
     seen[k] = 1; out.push(r);
   });
   return out;
@@ -4900,27 +5020,59 @@ function isoAddDays(day, n){
   d.setDate(d.getDate() + n);
   return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
 }
-async function syRecover(){
+/* Rebuilds this unit's cases from the sheet: a case from another phone comes back whole (name, ID and form), with the newer copy kept. */
+function caseFromRow(r){
+  var st = {}; try { st = JSON.parse(r.st) || {}; } catch (e) { st = {}; }
+  var full = merge(BLANK, st);
+  full.patientId = String(r.name || '').slice(0, 60);
+  full.natId = String(r.natId || '').slice(0, 20);
+  return {t: r.time || '', nm: full.patientId, nid: full.natId, dt: visitISO(full), st: caseState(full), id: r.id, dev: r.dev || '', unit: r.unit, day: r.day, ed: String(r.saved || '')};
+}
+function applyPull(unit, rows, since, until){
+  var tomb = tombMap(), pend = {}, lists = {}, mine;
+  syQLoad().forEach(function(x){ if (x.id) pend[x.id] = 1; });
+  mine = rows.filter(function(x){ return x && x.id && x.unit === unit && !tomb[x.id]; });
+  syStoreRows(unit, mine, since, until);
+  lstCheck();
+  function getList(d){ if (!lists[d]) lists[d] = (d === LST.d) ? LST.c : lstLoadDay(d).c; return lists[d]; }
+  mine.forEach(function(r){
+    if (!r.st || !r.day || pend[r.id]) return;
+    var list = getList(r.day), i = -1;
+    list.forEach(function(x, j){ if (x && x.id === r.id) i = j; });
+    if (i >= 0){
+      if (!(String(r.saved || '') > String(list[i].ed || ''))) return;
+      list[i] = caseFromRow(r);
+    } else list.push(caseFromRow(r));
+  });
+  Object.keys(lists).forEach(function(d){ if (d === LST.d) lstSave(); else lstSaveDay(d, lists[d]); });
+  if (!SY_PULLED_ONCE) SY_PULLED_ONCE = true;
+  lstRender(); histRender();
+}
+var SY_PULLED_ONCE = false, PULL_BUSY = false;
+async function syPull(manual){
   var cfg = syCfgLoad(), unit = unitKeyVal();
-  if (!cfg.url || !cfg.key){ syMsg(syErrText(new Error(cfg.url ? 'nokey' : 'nocfg'))); return; }
-  var since = isoAddDays(todayISO(), -6);
+  if (!cfg.url || !cfg.key || !unit){ if (manual) syMsg(syErrText(new Error(cfg.url ? 'nokey' : 'nocfg'))); return; }
+  if (PULL_BUSY) return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false){ if (manual) syMsg(syErrText(new Error('offline'))); return; }
+  PULL_BUSY = true;
   var btn = $('caseRecover'); if (btn) btn.disabled = true;
-  syMsg('بنسحب الحالات...');
+  if (manual) syMsg('بنسحب الحالات...');
   try {
-    var r = await syCall({action: 'pull', unit: unit, since: since});
+    var r = await syCall({action: 'pull', unit: unit, since: '2000-01-01'});
     var rows = (r.rows || []).filter(function(x){ return x && x.unit === unit; });
-    syStoreRows(unit, rows, since);
+    applyPull(unit, rows, '2000-01-01', '9999-12-31');
     var todayN = rows.filter(function(x){ return x.day === todayISO(); }).length;
-    syMsg('اتسحبت ' + rows.length + ' حالة من آخر 7 أيام، منهم ' + todayN + ' من اليوم. من غير تكرار.');
-    histRender();
+    if (manual) syMsg('اتسحبت ' + rows.length + ' حالة من كل الأيام، منهم ' + todayN + ' من اليوم. من غير تكرار.');
   } catch (err){
     SY_LAST_ERR = syErrText(err);
-    syMsg(syErrText(err));
+    if (manual) syMsg(syErrText(err));
   } finally {
+    PULL_BUSY = false;
     if (btn) btn.disabled = false;
     syStatus();
   }
 }
+function syRecover(){ return syPull(true); }
 function syInit(){
   try { window.localStorage.removeItem('qalbak_sync_cfg'); window.localStorage.removeItem('qalbak_unit_name'); } catch (e) { /* nothing stored */ }
   var unit = unitKeyVal(), changed = false;
@@ -4935,9 +5087,10 @@ function syInit(){
     });
     if (changed) lstSave();
   }
-  if (!SY_LISTEN){ SY_LISTEN = true; window.addEventListener('online', function(){ syFlush(); }); }
+  if (!SY_LISTEN){ SY_LISTEN = true; window.addEventListener('online', function(){ syFlush(); syPull(false); }); }
   syStatus();
   syFlush();
+  syPull(false);
 }
 
 /* ---------- سجل الأيام: every day kept on this device, with the cases of that day and its Excel. ---------- */
@@ -4947,10 +5100,10 @@ function lstDayList(){
   try {
     for (i = 0; i < ls.length; i++){
       k = ls.key(i);
-      if (k && k.indexOf(LST_PREFIX) === 0){ var d = k.slice(LST_PREFIX.length); if (/^\d{4}-\d{2}-\d{2}$/.test(d)) out.push(d); }
+      if (k && k.indexOf(lstPre()) === 0){ var d = k.slice(lstPre().length); if (/^\d{4}-\d{2}-\d{2}$/.test(d)) out.push(d); }
     }
   } catch (e) { /* storage not readable: today only */ }
-  var all = syJsonGet(SY_SRV_KEY, {}) || {}, bucket = (unit && all[unit]) || {};
+  var all = syJsonGet(sySKey(), {}) || {}, bucket = (unit && all[unit]) || {};
   Object.keys(bucket).forEach(function(x){ var d = bucket[x] && bucket[x].day; if (d && out.indexOf(d) < 0) out.push(d); });
   if (out.indexOf(todayISO()) < 0) out.push(todayISO());
   return out.filter(function(x, j, a){ return a.indexOf(x) === j; }).sort().reverse().slice(0, 90);
@@ -4969,7 +5122,12 @@ function histRender(){
   if (!v) return;
   if (!VIEW_DAY){ v.hidden = true; return; }
   var cases = dayCases(VIEW_DAY), list = '';
-  cases.forEach(function(x, i){ list += '<li><span class="lstname">حالة ' + (i + 1) + ' — ' + esc(x.nm || 'بدون اسم') + ' — ' + esc(x.t) + '</span>' + '<span class="lstacts"><button class="btn ghost" type="button" data-cedit="" data-cday="' + esc(VIEW_DAY) + '" data-cidx="' + i + '" aria-label="تعديل حالة ' + (i + 1) + '">تعديل</button></span></li>'; });
+  cases.forEach(function(x, i){ list += '<li><span class="lstname">حالة ' + (i + 1) + ' — ' + esc(x.nm || 'بدون اسم') + ' — ' + esc(x.t) + '</span><span class="lstacts"><button class="btn ghost" type="button" data-cedit="" data-cday="' + esc(VIEW_DAY) + '" data-cidx="' + i + '" aria-label="تعديل حالة ' + (i + 1) + '">تعديل</button>' + delUI(VIEW_DAY, x.id, i + 1) + '</span></li>'; });
+  var gone = pendingDelIds(), have = cases.map(function(x){ return x.id; });
+  if (unit) srvRows(unit, VIEW_DAY).forEach(function(r){
+    if (!r.id || have.indexOf(r.id) >= 0 || gone.indexOf(r.id) >= 0 || tombHas(r.id)) return;
+    list += '<li><span class="lstname">حالة من موبايل تاني — ' + esc(r.time || '') + ' (من غير تفاصيل للتعديل)</span><span class="lstacts">' + delUI(VIEW_DAY, r.id, 'من موبايل تاني') + '</span></li>';
+  });
   var others = unit ? srvRows(unit, VIEW_DAY).length : 0;
   $('dayCases').innerHTML = list;
   $('dayTitle').textContent = 'بيان يوم ' + VIEW_DAY + ' — حالات الموبايل ده: ' + cases.length + (others ? '، ومن الشيت (موبايلات تانية): ' + others : '');
@@ -4994,7 +5152,7 @@ async function xlsShare(dayIn){
     if (cfg.url && cfg.key && navigator.onLine !== false){
       try {
         var pulled = await syCall({action: 'pull', unit: unit, day: day});
-        syStoreRows(unit, (pulled.rows || []).filter(function(x){ return x && x.unit === unit && x.day === day; }), day, day);
+        applyPull(unit, (pulled.rows || []).filter(function(x){ return x && x.unit === unit && x.day === day; }), day, day);
         src = 'all';
       } catch (e) { src = 'local'; }
     }
@@ -5042,7 +5200,6 @@ window.addEventListener('afterprint', function(){
 });
 
 /* ---------- Nurse message. Only the nurse numbers are kept (this device only). Patient identifiers are never stored. ---------- */
-var NURSE_KEY = 'qalbak_nurse_numbers';
 var NURSE_MAX = 10;
 var NURSE_MEM = null;
 var SHEET_OPENER = null;
@@ -5075,7 +5232,7 @@ function nurseStoreOK(){
 function nurseLoad(){
   var list = null;
   if (NURSE_MEM !== null) list = NURSE_MEM;
-  else { try { list = JSON.parse(window.localStorage.getItem(NURSE_KEY) || '[]'); } catch (err) { list = []; } }
+  else { try { list = JSON.parse(window.localStorage.getItem(nurseKey()) || '[]'); } catch (err) { list = []; } }
   if (!Array.isArray(list)) list = [];
   return list.filter(function(e){ return e && typeof e.n === 'string' && /^\d{8,15}$/.test(e.n); })
     .map(function(e){ return { n: e.n, l: typeof e.l === 'string' ? e.l.slice(0, 20) : '' }; });
@@ -5083,21 +5240,20 @@ function nurseLoad(){
 function nurseSave(list){
   NURSE_MEM = list.slice();
   if (!nurseStoreOK()) return false;
-  try { window.localStorage.setItem(NURSE_KEY, JSON.stringify(list)); return true; }
+  try { window.localStorage.setItem(nurseKey(), JSON.stringify(list)); return true; }
   catch (err) { return false; } /* memory only, for this visit */
 }
 /* The nurse number last sent to. Only the number is kept (no name, no patient identifier). */
-var NURSE_LAST_KEY = 'qalbak_nurse_last';
 var NURSE_LAST_MEM = null;
 function nurseLastLoad(){
   var v = NURSE_LAST_MEM;
-  if (v === null){ try { v = window.localStorage.getItem(NURSE_LAST_KEY) || ''; } catch (err) { v = ''; } }
+  if (v === null){ try { v = window.localStorage.getItem(nurseLastKey()) || ''; } catch (err) { v = ''; } }
   return /^\d{8,15}$/.test(v) ? v : '';
 }
 function nurseLastSave(n){
   NURSE_LAST_MEM = n || '';
   if (!nurseStoreOK()) return;
-  try { if (n) window.localStorage.setItem(NURSE_LAST_KEY, n); else window.localStorage.removeItem(NURSE_LAST_KEY); }
+  try { if (n) window.localStorage.setItem(nurseLastKey(), n); else window.localStorage.removeItem(nurseLastKey()); }
   catch (err) { /* memory only, for this visit */ }
 }
 function sheetOpen(id, opener, focusId){
@@ -5384,6 +5540,8 @@ clockTick();
 setInterval(clockTick, 1000);
 document.querySelectorAll('[data-kin]').forEach(kinSplit);
 
+nsMigrate();
+NS_LOADED = uNs();
 personInit();
 caseLoadFromHash();
 ttLoad();
@@ -5391,7 +5549,15 @@ lstLoad();
 syInit();
 $('caseBox').addEventListener('toggle', lstRender);
 $('caseBox').addEventListener('toggle', histRender);
-document.addEventListener('qa:unlock', function(){ unitShowRender(); syInit(); histRender(); });
+/* The page was opened locked, so nothing of any unit was loaded yet: load this unit's own data now.
+   If another unit's data was already on screen, start the page fresh so none of it stays. */
+document.addEventListener('qa:unlock', function(){
+  if (NS_LOADED !== uNs()){
+    if (NS_LOADED !== 'none'){ location.reload(); return; }
+    nsMigrate(); NS_LOADED = uNs(); personInit(); ttLoad(); lstLoad(); syncUI(); render();
+  }
+  unitShowRender(); syInit(); histRender();
+});
 unitShowRender();
 syncUI();
 render();
