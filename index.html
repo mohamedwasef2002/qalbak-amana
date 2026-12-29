@@ -396,6 +396,20 @@ details.sec .secbody ol{padding-inline-start:1.2rem;list-style:decimal;display:g
 .tally summary{background:color-mix(in srgb,var(--t-plum) 12%,var(--surface));color:var(--t-plum);border-radius:13px}
 .tally summary::after{color:var(--t-plum)}
 .tally .rfcount{color:var(--t-plum)}
+/* Today's cases («حالات اليوم»): the collect button is plum with white text in both themes, above and below the result */
+.lstbar{margin:12px 0;display:grid;gap:6px}
+.lstbtn{background:#5a3f91;border-color:#5a3f91;color:#fff;font-weight:800}
+.lstbtn:hover{background:#4b3478;border-color:#4b3478}
+.lstbtn:disabled{opacity:.55}
+.caseBox{border-color:color-mix(in srgb,var(--t-plum) 50%,var(--line))}
+.caseBox summary{background:color-mix(in srgb,var(--t-plum) 12%,var(--surface));color:var(--t-plum);border-radius:13px}
+.caseBox summary::after{color:var(--t-plum)}
+.caseBox .rfcount{color:var(--t-plum)}
+.lstlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lstlist li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--t-plum) 35%,var(--line));border-radius:10px;font-size:.95rem;overflow-wrap:anywhere;min-width:0}
+.lstlist li .btn{min-height:44px;padding:4px 10px;font-size:.9rem}
+.lstconf{padding:10px;border:1px dashed var(--t-plum);border-radius:12px}
+.lstconf p{margin:0 0 8px}
 .tcell{--sc:var(--t-teal);--c:var(--ink);border:1px solid color-mix(in srgb,var(--sc) 40%,var(--line));border-inline-start:5px solid var(--sc);background:color-mix(in srgb,var(--sc) 10%,var(--surface))}
 .tcell h4{color:var(--c)}
 .tcell p{color:var(--c);font-weight:800;font-size:1.15rem;line-height:1.3}
@@ -1072,7 +1086,7 @@ html.paused *,html.paused *::before,html.paused *::after{animation-play-state:pa
 .nmrow{display:flex;justify-content:flex-start;margin:0 0 10px}
 .nm-only{display:none}
 .nmode .nm-only{display:flex}
-.nmode #st4,.nmode #bmiBox,.nmode #bmiDirectBox,.nmode #bmiLink,.nmode #regBox,.nmode #rfBox,.nmode #tally,.nmode #drugBox,.nmode .exrow,.nmode .nurse,.nmode .actions,.nmode .pdfrow,.nmode .copymsg,.nmode .walink-wrap,.nmode details.sec[data-sec="src"]{display:none!important}
+.nmode #st4,.nmode #bmiBox,.nmode #bmiDirectBox,.nmode #bmiLink,.nmode #regBox,.nmode #rfBox,.nmode #tally,.nmode #caseBox,.nmode .lstbar,.nmode #drugBox,.nmode .exrow,.nmode .nurse,.nmode .actions,.nmode .pdfrow,.nmode .copymsg,.nmode .walink-wrap,.nmode details.sec[data-sec="src"]{display:none!important}
 .nmode .docrow{margin-top:14px}
 .nmode .docrow{display:flex;justify-content:center}
 /* v13: nursing mode puts the patient fields (name, file no., phone) above the steps. */
@@ -1578,7 +1592,35 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
     </div>
   </details>
 
-  <p class="foot"><b>بيانات المريض (الاسم ورقم الملف والموبايل) بتتحفظ على الجهاز ده بس.</b> ومش بتتبعت لوحدها: رسالة التمريض بتتفتح في واتساب، والضغط على إرسال بتعمله إنت. كل الحسابات بتتم على جهازك وبس. عداد اليوم بيحفظ أرقام بس على جهازك، ومن غير أي بيانات مريض.</p>
+  <details class="tally caseBox no-print" id="caseBox">
+    <summary>حالات اليوم <span class="optional">لإرسال مرة واحدة</span> <span class="rfcount" id="caseCount"></span></summary>
+    <div class="rfbody">
+      <p class="fhint">القايمة محفوظة على جهازك بس وبتتمسح تلقائي تاني يوم. الاسم والرقم القومي بيتحفظوا مع الحالة لو اتكتبوا، والموبايل ورقم الملف لأ. مفيش حاجة بتتبعت غير لما تضغط على زرار إرسال.</p>
+      <p class="fhint" id="caseWarn" hidden>الحفظ على الجهاز مش متاح في المتصفح ده. القايمة هتتمسح لما تقفل الصفحة.</p>
+      <p class="fhint" id="caseEmpty">مفيش حالات في قايمة اليوم لسه.</p>
+      <ol class="lstlist" id="caseList"></ol>
+      <div class="tbtns">
+        <button class="btn primary" id="caseWa" type="button">إرسال كرسالة واتساب</button>
+        <button class="btn primary" id="casePdf" type="button">إرسال كملف PDF</button>
+        <button class="btn ghost" id="caseCopy" type="button">نسخ</button>
+        <button class="btn ghost" id="caseClear" type="button">مسح قايمة اليوم</button>
+      </div>
+      <div class="lstconf" id="caseClearConfirm" hidden>
+        <p>متأكد إنك عايز تمسح كل حالات اليوم؟</p>
+        <div class="tbtns">
+          <button class="btn ghost" id="caseClearYes" type="button">أيوه امسح</button>
+          <button class="btn primary" id="caseClearNo" type="button">لا</button>
+        </div>
+      </div>
+      <div class="tbtns" id="caseParts" hidden></div>
+      <p class="fhint" id="caseNote" hidden></p>
+      <p class="walink-wrap"><a class="walink" id="caseFallback" href="#" target="_blank" rel="noopener" hidden>لو واتساب ما اتفتحش، اضغط هنا</a></p>
+      <p class="copymsg" id="caseMsg" role="status"></p>
+      <textarea id="caseTxt" class="copybox no-print" readonly hidden></textarea>
+    </div>
+  </details>
+
+  <p class="foot"><b>بيانات المريض (الاسم ورقم الملف والموبايل) بتتحفظ على الجهاز ده بس.</b> ومش بتتبعت لوحدها: رسالة التمريض والملف بيتبعتوا لما إنت تضغط الزرار. قايمة حالات اليوم بتحفظ الاسم والرقم القومي مع الحالة لو اتكتبوا، والموبايل ورقم الملف لأ، وبتتمسح تاني يوم. كل الحسابات بتتم على جهازك وبس. عداد اليوم بيحفظ أرقام بس على جهازك، ومن غير أي بيانات مريض.</p>
   <p class="perf-row"><button class="linkbtn" id="liteBtn" type="button">وضع الأداء الخفيف: تلقائي</button></p>
 </main>
 
@@ -2233,6 +2275,196 @@ function ttSummary(){
     'أداة مساعدة لقرار الطبيب، ومش بديل عن الفحص.'].join('\n');
 }
 
+/* ---------- حالات اليوم: the day's cases, collected by «حفظ في حالات اليوم» and sent together.
+ * Stored per day on this device: name and national ID only when they were typed, never the phone, the file number or the drug.
+ * Other days are removed on load. Nothing is sent until a send button is pressed. */
+var LST_PREFIX = 'qalbak_cases_';
+var LST = null, LST_MEM = false, WA_LIMIT = 1800, DAY_BUSY = false, PDF_DAY = null;
+var LST_DROP = ['الاسم', 'اسم المريض', 'رقم الملف', 'رقم الملف العائلى', 'رقم الموبايل', 'التاريخ'];
+function lstEnc(s){ return encodeURIComponent(s).length; }
+function lstLoad(){
+  var day = todayISO(), fresh = {d: day, c: []};
+  try {
+    var ls = window.localStorage, i, k, old = [];
+    for (i = 0; i < ls.length; i++){ k = ls.key(i); if (k && k.indexOf(LST_PREFIX) === 0 && k !== LST_PREFIX + day) old.push(k); }
+    old.forEach(function(x){ ls.removeItem(x); });
+    var raw = ls.getItem(LST_PREFIX + day);
+    if (raw){
+      var p = JSON.parse(raw);
+      if (p && p.d === day && Array.isArray(p.c)) fresh = p;
+    }
+  } catch (err){ LST_MEM = true; }
+  LST = fresh;
+}
+function lstCheck(){ if (!LST || LST.d !== todayISO()) lstLoad(); }
+function lstSave(){
+  if (LST_MEM) return;
+  try { window.localStorage.setItem(LST_PREFIX + LST.d, JSON.stringify(LST)); }
+  catch (err){ LST_MEM = true; }
+}
+function lstMsg(t){
+  var els = document.querySelectorAll('.lstmsg, #caseMsg');
+  for (var i = 0; i < els.length; i++) els[i].textContent = t || '';
+}
+/* One case as it is kept: the register sections of the case, without the person columns (those come from the name and ID fields). */
+function lstCase(s, o){
+  var sec = regSectionsFor(s, o).map(function(x){
+    return {t: x.title, p: x.parts.filter(function(p){
+      var i = p.indexOf(': ');
+      return LST_DROP.indexOf(i < 0 ? p : p.slice(0, i)) < 0;
+    })};
+  });
+  return {
+    t: nowHMS(),
+    nm: String(s.patientId == null ? '' : s.patientId).trim().slice(0, 60),
+    nid: String(s.natId == null ? '' : s.natId).trim().slice(0, 20),
+    dt: visitISO(s),
+    sec: sec
+  };
+}
+function lstSig(c){ return JSON.stringify([c.nm, c.nid, c.dt, c.sec]); }
+function lstAdd(){
+  lstCheck();
+  if (!LAST || !LAST.ok){ lstMsg('الحالة لسه ناقصة. كمّل الخانات الأساسية الأول.'); return; }
+  var c = lstCase(S, LAST), sig = lstSig(c);
+  if (LST.c.some(function(x){ return lstSig(x) === sig; })){
+    lstMsg('الحالة دي موجودة في القايمة قبل كده. لو حالة تانية، غيّر حاجة في الخانات الأول.');
+    return;
+  }
+  LST.c.push(c);
+  lstSave(); lstRender();
+  if (window.qPlay) window.qPlay('save');
+  lstMsg(LST_MEM ? 'اتضافت ✓ (' + LST.c.length + '). الحفظ مش متاح، القايمة هتفضل لحد ما تقفل الصفحة.' : 'اتضافت ✓ (' + LST.c.length + ')');
+}
+function lstRemove(i){
+  lstCheck();
+  if (i < 0 || i >= LST.c.length) return;
+  LST.c.splice(i, 1);
+  lstSave(); lstRender();
+  lstMsg('اتشالت الحالة من القايمة.');
+}
+function lstClearAsk(){
+  lstCheck();
+  $('caseClearConfirm').hidden = false;
+  $('caseClearNo').focus();
+}
+function lstClearNo(){
+  $('caseClearConfirm').hidden = true;
+  $('caseClear').focus();
+}
+function lstClearYes(){
+  lstCheck();
+  LST.c = [];
+  lstSave();
+  $('caseClearConfirm').hidden = true;
+  lstRender();
+  lstMsg('اتمسحت قايمة اليوم.');
+  $('caseBox').querySelector('summary').focus();
+}
+function lstHeader(i, n, day){
+  if (i > 1) return 'قايمة حالات قلبك أمانة — جزء ' + i + ' من ' + n + '\n\n';
+  var h = ['وحدة طب الأسرة بعزبة القصر', 'قايمة حالات قلبك أمانة — ' + fmtDMY(day) + (n > 1 ? ' — جزء 1 من ' + n : ''), 'عدد الحالات: ' + LST.c.length];
+  return h.join('\n') + '\n\n';
+}
+/* Lines of one case. Dates are written only when the visit is on another day than the list. */
+function lstBlock(c, i, day){
+  var L = ['حالة ' + (i + 1)];
+  if (c.nm) L.push('الاسم: ' + c.nm);
+  if (c.nid) L.push('الرقم القومي: ' + c.nid);
+  if (c.dt !== day) L.push('تاريخ الزيارة: ' + fmtDMY(c.dt));
+  c.sec.forEach(function(x){ if (x.p.length) L.push(x.t + ': ' + x.p.join('، ')); });
+  return L.join('\n');
+}
+/* Words and line breaks are the cut points, so each part fills the room left after its own header. A single word too long for a part is cut by character. */
+function lstChunks(body, limit, n, day){
+  var toks = [], out = [], cur = '', i, cand, room;
+  body.split(/(\s+)/).forEach(function(t){
+    if (!t) return;
+    if (lstEnc(t) <= limit){ toks.push(t); return; }
+    Array.from(t).forEach(function(ch){ toks.push(ch); });
+  });
+  for (i = 0; i < toks.length; i++){
+    room = limit - lstEnc(lstHeader(out.length + 1, n, day));
+    cand = cur + toks[i];
+    if (lstEnc(cand) <= room){ cur = cand; continue; }
+    if (cur.trim()) out.push(cur.trim());
+    cur = /^\s+$/.test(toks[i]) ? '' : toks[i];
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+/* One list of parts: the whole list text is cut into parts that each fit the limit with their own header. */
+function lstPack(limit){
+  var day = LST.d, total = LST.c.length, lines = [], out = [], n = 1, t, body;
+  LST.c.forEach(function(c, i){ if (i) lines.push(''); lines = lines.concat(lstBlock(c, i, day).split('\n')); });
+  lines.push('', 'إجمالي الحالات: ' + total);
+  body = lines.join('\n');
+  for (t = 0; t < 6; t++){
+    out = lstChunks(body, limit, n, day);
+    if (out.length === n) break;
+    n = out.length;
+  }
+  return out.map(function(part, i){ return lstHeader(i + 1, out.length, day) + part; });
+}
+/* The messages to send: one per WhatsApp link. Each stays inside the limit, shrinking it again if needed. */
+function lstMessages(){
+  if (!LST || !LST.c.length) return [];
+  var lim = WA_LIMIT, out = [], k;
+  for (k = 0; k < 5; k++){
+    out = lstPack(lim);
+    if (out.every(function(t){ return lstEnc(t) <= WA_LIMIT; })) break;
+    lim -= 100;
+  }
+  return out;
+}
+function lstSendWa(i){
+  lstCheck();
+  var ps = lstMessages();
+  if (!ps.length || ps[i] == null){ lstMsg('مفيش حالات في قايمة اليوم لسه.'); return; }
+  var url = 'https://wa.me/?text=' + encodeURIComponent(ps[i]);
+  waOpenLink(url);
+  var cf = $('caseFallback');
+  if (cf){ cf.href = url; cf.hidden = false; }
+}
+function lstCopy(){
+  lstCheck();
+  var ps = lstMessages();
+  if (!ps.length){ lstMsg('مفيش حالات في قايمة اليوم لسه.'); return; }
+  copyTxt(ps.join('\n\n'), 'اتنسخت الرسالة', $('caseMsg'), $('caseTxt'));
+}
+function lstBarHTML(pos){
+  return '<div class="lstbar no-print">'
+    + '<button class="btn lstbtn" type="button" data-lst="' + pos + '"' + (rpCanCase() ? '' : ' disabled') + '>حفظ في حالات اليوم</button>'
+    + '<p class="fhint">لتجميع الحالات وإرسالها مرة واحدة من «حالات اليوم» تحت.</p>'
+    + '<p class="copymsg lstmsg" role="status"></p></div>';
+}
+function lstRender(){
+  if (!LST) return;
+  lstCheck();
+  var n = LST.c.length, has = n > 0, ps = lstMessages(), h = '';
+  LST.c.forEach(function(c, i){
+    h += '<li><span>حالة ' + (i + 1) + ' — ' + esc(c.nm || 'بدون اسم') + ' — ' + esc(c.t) + '</span>'
+      + '<button class="btn ghost" type="button" data-cdel="' + i + '">شيل الحالة ' + (i + 1) + '</button></li>';
+  });
+  $('caseList').innerHTML = h;
+  $('caseCount').textContent = 'حالات اليوم: ' + n;
+  $('caseEmpty').hidden = has;
+  $('caseWarn').hidden = !LST_MEM;
+  $('caseWa').disabled = !has;
+  $('casePdf').disabled = !has;
+  $('caseCopy').disabled = !has;
+  $('caseClear').disabled = !has;
+  if (!has) $('caseClearConfirm').hidden = true;
+  var multi = ps.length > 1, parts = '';
+  ps.forEach(function(t, i){ parts += '<button class="btn primary" type="button" data-wa="' + i + '">إرسال الجزء ' + (i + 1) + ' من ' + ps.length + '</button>'; });
+  $('caseWa').hidden = multi;
+  $('caseParts').innerHTML = multi ? parts : '';
+  $('caseParts').hidden = !multi;
+  $('caseNote').hidden = !multi;
+  $('caseNote').textContent = multi ? 'الرسالة طويلة، هتتبعت على ' + ps.length + ' أجزاء.' : '';
+  $('caseTxt').hidden = true;
+}
+
 function isPristine(s){
   return !s.patientId && s.sex === null && s.smoker === null && s.dm === null && s.hasLab === null && s.gluKind === null && !s.glu && !s.age && !s.sbp && !s.dbp &&
     !s.chol && !s.ldl && !s.height && !s.weight && !s.bmi && !s.ascvd && !s.ckd && !s.dmTod && !s.intol && !s.hba1c && !s.htn &&
@@ -2872,6 +3104,7 @@ function readyHTML(o){
     + '<button class="btn" id="viewCaseBtn" type="button" aria-haspopup="dialog">عرض التقرير</button>'
     + '<button class="btn ghost" id="newBtn" type="button">مريض جديد</button></div>';
   h += '<div class="pdfrow no-print"><button class="btn" id="pdfBtn" type="button" aria-haspopup="dialog"' + (rpCanCase() ? '' : ' disabled') + '>ملف الحالة PDF</button></div>';
+  h += lstBarHTML('b');
   h += '<p class="copymsg no-print" id="copyMsg" role="status"></p>';
   h += '<p class="walink-wrap no-print"><a class="walink" id="waFallback" href="#" target="_blank" rel="noopener" hidden>لو واتساب ما اتفتحش، اضغط هنا</a></p>';
   h += '<textarea id="copyBox" class="copybox no-print" readonly hidden></textarea>';
@@ -3026,7 +3259,7 @@ function render(){
   var top = dangerHTML(o) + (CASE_FROM && !isPristine(S) ? caseNoteHTML() : '');
   if (isPristine(S)) res.innerHTML = emptyHTML();
   else if (!o.ok) res.innerHTML = top + urgentHTML(o) + pendingHTML(o);
-  else res.innerHTML = top + urgentHTML(o) + readyHTML(o);
+  else res.innerHTML = top + urgentHTML(o) + lstBarHTML('t') + readyHTML(o);
   secAriaAll();
   $('labBox').hidden = S.hasLab !== true;
   $('bmiBox').hidden = S.hasLab !== false;
@@ -3041,6 +3274,7 @@ function render(){
   bl.hidden = !$('bmiBox').hidden ? false : true;
   $('regCount').textContent = S.visitType === 'new' ? 'زيارة: جديد' : S.visitType === 'fu' ? 'زيارة: متردد' : '';
   ttRender();
+  lstRender();
 }
 
 function syncUI(){
@@ -3156,6 +3390,17 @@ document.addEventListener('click', function(e){
   if (t.closest('#viewCaseBtn')){ rvOpen('case', t.closest('#viewCaseBtn')); return; }
   if (t.closest('#ttView')){ rvOpen('day', t.closest('#ttView')); return; }
   if (t.closest('#rvClose')){ rvClose(); return; }
+  if (t.closest('[data-lst]')){ lstAdd(); return; }
+  if (t.closest('#caseWa')){ lstSendWa(0); return; }
+  if (t.closest('#casePdf')){ dayPdfShare(); return; }
+  if (t.closest('#caseCopy')){ lstCopy(); return; }
+  if (t.closest('#caseClear')){ lstClearAsk(); return; }
+  if (t.closest('#caseClearYes')){ lstClearYes(); return; }
+  if (t.closest('#caseClearNo')){ lstClearNo(); return; }
+  var wp = t.closest('[data-wa]');
+  if (wp){ lstSendWa(Number(wp.getAttribute('data-wa'))); return; }
+  var cd = t.closest('[data-cdel]');
+  if (cd){ lstRemove(Number(cd.getAttribute('data-cdel'))); return; }
   if (t.closest('#pdfBtn')){ pdfOpen(t.closest('#pdfBtn')); return; }
   if (t.closest('#pdfClose')){ sheetClose('pdfSheet'); return; }
   if (t.closest('#pdfGo')){ pdfShare(); return; }
@@ -3532,8 +3777,8 @@ function pdfFonts(){
 }
 function pdfContHeader(){
   var g = PDF.g;
-  pdfDraw('قلبك أمانة — التقرير النهائي للحالة (تابع)', PDF_RX, 40, {f: '400 9px Cairo', c: PDF_RGB.muted, a: 'right'});
-  pdfDraw(fmtDMY(visitISO(S)), PDF_LX, 40, {f: '700 9px Cairo', c: PDF_RGB.muted, a: 'left', dir: 'ltr'});
+  pdfDraw(PDF_DAY ? 'قايمة حالات اليوم (تابع)' : 'قلبك أمانة — التقرير النهائي للحالة (تابع)', PDF_RX, 40, {f: '400 9px Cairo', c: PDF_RGB.muted, a: 'right'});
+  pdfDraw(fmtDMY(PDF_DAY ? PDF_DAY.d : visitISO(S)), PDF_LX, 40, {f: '700 9px Cairo', c: PDF_RGB.muted, a: 'left', dir: 'ltr'});
   g.strokeStyle = PDF_RGB.line; g.lineWidth = 0.8;
   g.beginPath(); g.moveTo(PDF_LX, 52); g.lineTo(PDF_RX, 52); g.stroke();
 }
@@ -3597,7 +3842,7 @@ function pdfStrokeBox(){
   g.strokeRect(PDF_LX, b.top, PDF_CW, Math.max(4, PDF.y + 2 - b.top));
 }
 
-function pdfHeader(m){
+function pdfHeader(m, title, label){
   var g = PDF.g, cx = PDF_RX - 30, cy = 58, r = 30;
   g.save();
   g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.closePath();
@@ -3606,9 +3851,9 @@ function pdfHeader(m){
   if (im && im.complete && im.naturalWidth > 0){ g.clip(); g.drawImage(im, cx - r, cy - r, 2 * r, 2 * r); }
   g.restore();
   pdfDraw('مبادرة قلبك أمانة', PDF_RX - 74, 40, {f: '800 9px Cairo', c: PDF_RGB.accent, a: 'right'});
-  pdfDraw('التقرير النهائي للحالة', PDF_RX - 74, 62, {f: '800 19px Cairo', c: PDF_RGB.ink, a: 'right'});
+  pdfDraw(title || 'التقرير النهائي للحالة', PDF_RX - 74, 62, {f: '800 19px Cairo', c: PDF_RGB.ink, a: 'right'});
   pdfDraw('وحدة طب الأسرة بعزب القصر – محافظة الوادي الجديد', PDF_RX - 74, 80, {f: '400 9px Cairo', c: PDF_RGB.muted, a: 'right'});
-  pdfDraw('تاريخ الزيارة ووقت الملف', PDF_LX, 40, {f: '400 9px Cairo', c: PDF_RGB.muted, a: 'left'});
+  pdfDraw(label || 'تاريخ الزيارة ووقت الملف', PDF_LX, 40, {f: '400 9px Cairo', c: PDF_RGB.muted, a: 'left'});
   pdfDraw(m.date + '  ' + nowHMS(), PDF_LX, 60, {f: '700 13px Cairo', c: PDF_RGB.ink, a: 'left', dir: 'ltr'});
   if (m.pid && m.pid.length) pdfDraw(m.pid[0], PDF_LX, 80, {f: '700 10px Cairo', c: PDF_RGB.ink, a: 'left', max: 200});
   if (m.pid && m.pid.length > 1) pdfDraw(m.pid.slice(1).join(' | '), PDF_LX, 92, {f: '700 8.5px Cairo', c: PDF_RGB.ink, a: 'left', max: 200});
@@ -3909,6 +4154,98 @@ async function pdfShare(){
     if (go){ go.disabled = false; go.textContent = pdfGoLabel(); }
   }
 }
+/* ---- today's cases as one PDF: the same pages and footers as the case PDF, one block per case ---- */
+async function pdfImgs(){
+  var imgs = [];
+  for (var i = 0; i < PDF.pages.length; i++){
+    var c = PDF.pages[i].c;
+    var blob = await new Promise(function(res, rej){
+      c.toBlob(function(b){ b ? res(b) : rej(new Error('encode')); }, 'image/jpeg', 0.9);
+    });
+    var buf = blob.arrayBuffer ? await blob.arrayBuffer() : await new Promise(function(res, rej){
+      var fr = new FileReader(); fr.onload = function(){ res(fr.result); }; fr.onerror = function(){ rej(fr.error); }; fr.readAsArrayBuffer(blob);
+    });
+    imgs.push({bytes: new Uint8Array(buf), w: c.width, h: c.height});
+  }
+  return imgs;
+}
+/* One line of a case block: label on the right, value on the left, both wrapped. */
+function pdfRow(label, value){
+  var L = pdfWrap(label, 160, '800 9.5px Cairo'), V = pdfWrap(value, PDF_CW - 190, '400 9.5px Cairo');
+  var n = Math.max(L.length, V.length);
+  pdfEnsure(13 * n + 4);
+  for (var i = 0; i < n; i++){
+    var y = PDF.y + 13 * 0.76;
+    if (L[i]) pdfDraw(L[i], PDF_RX - 8, y, {f: '800 9.5px Cairo', c: PDF_RGB.ink, a: 'right'});
+    if (V[i]) pdfDraw(V[i], PDF_RX - 178, y, {f: '400 9.5px Cairo', c: PDF_RGB.ink, a: 'right'});
+    PDF.y += 13;
+  }
+  PDF.y += 4;
+}
+async function dayPdfBuild(cs, day){
+  await pdfFonts();
+  PDF_DAY = {d: day};
+  PDF = {pages: [], g: null, y: 0, box: null};
+  var imgs;
+  try {
+    pdfNewPage();
+    pdfHeader({date: fmtDMY(day), pid: ['عدد الحالات: ' + cs.length]}, 'قايمة حالات اليوم', 'تاريخ القايمة ووقت الملف');
+    cs.forEach(function(c, i){
+      pdfHead('حالة ' + (i + 1) + ' — ' + (c.nm || 'بدون اسم'), PDF_RGB.accent);
+      PDF.box = {top: PDF.y}; PDF.y += 8;
+      if (c.nm) pdfRow('الاسم', c.nm);
+      if (c.nid) pdfRow('الرقم القومي', c.nid);
+      if (c.dt !== day) pdfRow('تاريخ الزيارة', fmtDMY(c.dt));
+      c.sec.forEach(function(x){ if (x.p.length) pdfRow(x.t, x.p.join('، ')); });
+      pdfStrokeBox(); PDF.box = null;
+      PDF.y += 12;
+    });
+    pdfEnsure(34);
+    pdfDraw('إجمالي الحالات: ' + cs.length, PDF_RX, PDF.y + 12, {f: '800 11.5px Cairo', c: PDF_RGB.ink, a: 'right'});
+    PDF.y += 26;
+    pdfFooters();
+    imgs = await pdfImgs();
+  } finally {
+    PDF = null; PDF_DAY = null;
+  }
+  return pdfPack(imgs, 'قايمة حالات اليوم');
+}
+async function dayPdfShare(){
+  if (DAY_BUSY || PDF_BUSY) return;
+  lstCheck();
+  var cs = LST.c.slice(), day = LST.d, btn = $('casePdf');
+  if (!cs.length){ lstMsg('مفيش حالات في قايمة اليوم لسه.'); return; }
+  if (!pdfSupported()){ lstMsg(PDF_MSG.none); return; }
+  var name = 'qalbak-amana-cases-' + day + '.pdf';
+  DAY_BUSY = true;
+  if (btn){ btn.disabled = true; btn.textContent = 'جاري تحضير الملف...'; }
+  lstMsg('');
+  try {
+    var blob = await dayPdfBuild(cs, day);
+    var file = null;
+    try { file = new File([blob], name, {type: 'application/pdf'}); } catch (e) { file = null; }
+    if (file && navigator.share && navigator.canShare && navigator.canShare({files: [file]})){
+      try {
+        await navigator.share({files: [file], title: 'قلبك أمانة'});
+        lstMsg(PDF_MSG.shared);
+        return;
+      } catch (err){
+        if (err && err.name === 'AbortError'){ lstMsg(''); return; }
+      }
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    lstMsg('اتحمّل ملف القايمة على الجهاز. افتح واتساب واختار إرفاق ملف، وبعدين الملف اللي اتحمّل.');
+  } catch (err){
+    lstMsg(PDF_MSG.fail);
+  } finally {
+    DAY_BUSY = false;
+    if (btn){ btn.disabled = !LST.c.length; btn.textContent = 'إرسال كملف PDF'; }
+  }
+}
+
 document.addEventListener('input', function(e){
   if (e.target && e.target.id === 'pdfNotes'){ PDF_NOTES = e.target.value; pdfSetMsg(''); }
 });
@@ -4269,6 +4606,8 @@ document.querySelectorAll('[data-kin]').forEach(kinSplit);
 personInit();
 caseLoadFromHash();
 ttLoad();
+lstLoad();
+$('caseBox').addEventListener('toggle', lstRender);
 syncUI();
 render();
 })();
