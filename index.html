@@ -820,6 +820,15 @@ details.sec,.rfbox,.tally{border-radius:16px}
 .pidbox{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0;margin-bottom:12px}
 .pidbox .field{min-width:0}
 .pidbox .linkbtn{justify-self:start}
+.editbanner{display:grid;gap:8px;padding:10px 12px;border:2px solid var(--t-plum,#5a3f91);border-radius:12px;background:#f5f0fb;color:#3d2a66;margin:0 0 12px;font-size:.95em;line-height:1.6;min-width:0}
+.editbanner p{margin:0;overflow-wrap:anywhere}
+.editbanner[hidden],.nmsug[hidden],.repeatnote[hidden]{display:none}
+.nmsug{display:grid;gap:6px;padding:8px 10px;border:1.5px dashed #2a7f8a;border-radius:12px;background:#eefafa;min-width:0}
+.nmsug p{margin:0}
+.nmopts{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.nmopt{min-height:44px;max-width:100%;overflow-wrap:anywhere;padding:4px 12px;font-size:.95rem}
+.repeatnote{margin:0;border:1.5px solid #b7791f;background:#fff8e6;color:#6b4300;border-radius:12px;padding:8px 10px;font-size:.92em;line-height:1.6;overflow-wrap:anywhere}
+.repeatnote p{margin:0}
 .nurse{display:grid;gap:8px;margin-top:2px}
 .nursebtn{width:100%;min-height:52px}
 .sheet{position:fixed;inset:0;z-index:62;display:flex;align-items:flex-end;justify-content:center;background:color-mix(in srgb,var(--ink) 45%,transparent)}
@@ -1361,6 +1370,7 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
 <main class="wrap">
   <div class="layout">
     <form class="steps" id="form" novalidate onsubmit="return false">
+      <div class="editbanner no-print" id="editBanner" role="status" hidden><p id="editText"></p><div class="tbtns casesolo"><button class="btn ghost" id="editCancel" type="button">إلغاء التعديل</button></div></div>
 
       <div class="nmrow no-print"><button class="btn ghost" id="nurseModeBtn" type="button" aria-pressed="false">وضع التمريض</button></div>
       <section class="card step" id="st1" aria-labelledby="h-st1">
@@ -1577,7 +1587,9 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
       <div class="pidbox no-print" id="pidBox">
         <p class="pidtitle">بيانات المريض</p>
         <div class="field"><label for="patientId">اسم المريض <span class="optional">اختياري</span></label>
-          <div class="inp"><input id="patientId" data-in="patientId" maxlength="60" autocomplete="off" placeholder="مثال: أ. محمد"></div></div>
+          <div class="inp"><input id="patientId" data-in="patientId" maxlength="60" autocomplete="off" placeholder="مثال: أ. محمد"></div>
+          <div class="nmsug" id="nmSug" hidden><p class="fhint">أسماء اتسجلت على الجهاز ده قبل كده (اختار واحد):</p><div class="nmopts" id="nmOpts"></div></div></div>
+        <p class="repeatnote" id="repeatNote" role="status" hidden></p>
         <div class="field"><label for="famFile">رقم الملف العائلى <span class="optional">اختياري</span></label>
           <div class="inp"><input id="famFile" data-in="famFile" type="text" inputmode="numeric" maxlength="30" autocomplete="off" placeholder="مثال: 1234"></div></div>
         <div class="field"><label for="dob">تاريخ الميلاد <span class="optional">اختياري</span></label>
@@ -2423,6 +2435,127 @@ function lstClearYes(){
   lstMsg('اتمسحت قايمة اليوم.');
   $('caseBox').querySelector('summary').focus();
 }
+/* ---------- Names on this phone: suggestions while typing, a repeat notice, and editing a saved case. Nothing here is sent anywhere. ---------- */
+var CASE_EDIT = null, NM_LIST = [], NM_CLOSED = false;
+/* Names are compared without shakl, tatweel, or the small spelling differences (أ/إ/آ/ا, ى/ي, ة/ه). */
+function nmNorm(s){
+  return String(s == null ? '' : s).replace(/[ً-ْـٰ]/g, '')
+    .replace(/[آأإٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ').trim().toLowerCase();
+}
+function isoOK(d){ return /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')); }
+/* The names of this unit's cases kept on this phone (today and every saved day), one entry per name, newest first. */
+function nmIndex(exceptId){
+  var unit = unitKeyVal(), map = {}, order = [];
+  if (!unit) return order;
+  lstDayList().forEach(function(d){
+    dayCases(d).forEach(function(c){
+      if (!c || c.unit !== unit || (exceptId && c.id === exceptId)) return;
+      var nm = String(c.nm || '').replace(/\s+/g, ' ').trim(), k = nmNorm(nm);
+      if (!k) return;
+      var day = c.day || d;
+      var e = map[k];
+      if (!e){ e = map[k] = {key: k, name: nm.slice(0, 60), days: [], sex: {}}; order.push(e); }
+      if (e.days.indexOf(day) < 0) e.days.push(day);
+      if (c.st && (c.st.sex === 'm' || c.st.sex === 'f')) e.sex[c.st.sex] = true;
+    });
+  });
+  return order;
+}
+function nmClose(){ NM_CLOSED = true; var b = $('nmSug'); if (b) b.hidden = true; }
+function editRefresh(){
+  var b = $('editBanner'); if (!b) return;
+  if (!CASE_EDIT){ b.hidden = true; return; }
+  var t = $('editText');
+  if (t) t.textContent = 'بتعدّل حالة: ' + (S.patientId || 'بدون اسم') + ' (' + (CASE_EDIT.day === todayISO() ? 'حالة اليوم' : 'من يوم ' + fmtDMY(CASE_EDIT.day)) + '). لما تحفظ التعديل، الحالة هتتحدّث مكانها ومش هتتكرر.';
+  b.hidden = false;
+}
+/* Suggestions (after one letter) and the repeat notice, from the name typed in the form. */
+function nmRefresh(){
+  editRefresh();
+  var box = $('nmSug'), rn = $('repeatNote'), opts = $('nmOpts');
+  if (!box || !rn || !opts) return;
+  var typed = nmNorm(S.patientId), exact = null, sug = [];
+  if (typed){
+    nmIndex(CASE_EDIT ? CASE_EDIT.id : '').forEach(function(e){
+      if (e.key === typed) exact = e;
+      else if (e.key.indexOf(typed) >= 0) sug.push(e);
+    });
+  }
+  sug.sort(function(a, b){ return (a.key.indexOf(typed) === 0 ? 0 : 1) - (b.key.indexOf(typed) === 0 ? 0 : 1); });
+  sug = sug.slice(0, 6);
+  NM_LIST = sug;
+  opts.innerHTML = sug.map(function(e, i){ return '<button class="btn ghost nmopt" type="button" data-nmpick="' + i + '">' + esc(e.name) + '</button>'; }).join('');
+  box.hidden = !sug.length || NM_CLOSED;
+  var ds = exact ? exact.days.filter(isoOK).sort().reverse() : [];
+  if (ds.length){
+    rn.innerHTML = '<p><b>اتسجلت قبل كده.</b> تواريخ التسجيل: ' + ds.slice(0, 10).map(function(d){ return esc(fmtDMY(d)); }).join('، ') + (ds.length > 10 ? ' وغيرهم' : '') + '.</p>'
+      + '<p>تقدر تكمّل وتسجّلها تاني عادي لو دي حالة جديدة.</p>';
+    rn.hidden = false;
+  } else { rn.innerHTML = ''; rn.hidden = true; }
+}
+/* Picking a name fills the name. Sex is filled only when the form has none and every saved case with that name agrees. Age is never filled. */
+function nmPick(i){
+  var e = NM_LIST[i]; if (!e) return;
+  S.patientId = e.name;
+  var sx = Object.keys(e.sex);
+  if ((S.sex === null || S.sex === undefined) && sx.length === 1) S.sex = sx[0];
+  personPersist(); touch();
+  NM_CLOSED = true;
+  syncUI(); render();
+}
+/* Edit: the saved case goes back into the form. Its id stays, so the save updates the same case. */
+function caseEditStart(day, idx){
+  var list = dayCases(day), c = list[idx];
+  if (!c || !c.st){ lstMsg('الحالة دي مش موجودة دلوقتي.'); return; }
+  if (!c.id){ c.id = syNewId(); c.dev = c.dev || syDevice(); c.unit = c.unit || unitKeyVal(); c.day = c.day || day; }
+  CASE_EDIT = {id: c.id, day: day};
+  var st = merge(BLANK, c.st);
+  st.patientId = String(c.nm || '').slice(0, 60);
+  st.natId = String(c.nid || st.natId || '').slice(0, 20);
+  /* Phone, file number, date of birth and drug are not kept with a case, so they are cleared, not carried into this case. */
+  st.famFile = ''; st.phone = ''; st.dob = ''; st.drugName = '';
+  S = st; isExample = false; bmiOpen = !!S.bmi; OPEN = {}; ADDED_SIG = null; CASE_FROM = false; NM_CLOSED = true;
+  var rz = $('result'); if (rz) rz.innerHTML = '';
+  personPersist();
+  lstMsg('');
+  syncUI(); render();
+  $('form').scrollIntoView({behavior: 'auto', block: 'start'});
+}
+function caseEditCancel(){
+  CASE_EDIT = null;
+  newPatient();
+  lstMsg('التعديل اتلغى. الفورم اتفضّى.');
+}
+function lstSaveDay(day, list){
+  if (LST_MEM) return;
+  try { window.localStorage.setItem(LST_PREFIX + day, JSON.stringify({d: day, c: list})); }
+  catch (err){ LST_MEM = true; }
+}
+/* Saves the edited case in place (same id, same day, same time). The sync queue gets the new row, so the sheet row is updated. */
+function caseEditSave(){
+  var ed = CASE_EDIT; if (!ed) return;
+  if (!LAST || !LAST.ok){ lstMsg('الحالة لسه ناقصة. كمّل الخانات الأساسية الأول.'); return; }
+  var today = ed.day === todayISO(), list;
+  if (today){ lstCheck(); list = LST.c; } else list = lstLoadDay(ed.day).c;
+  var i = -1;
+  list.forEach(function(x, j){ if (x && x.id === ed.id) i = j; });
+  if (i < 0){
+    CASE_EDIT = null; syncUI(); render(); lstRender(); histRender();
+    lstMsg('الحالة دي مش موجودة دلوقتي، يمكن اتشالت. مفيش حاجة اتغيّرت.');
+    return;
+  }
+  var c = list[i], up = lstCase(S, LAST);
+  c.nm = up.nm; c.nid = up.nid; c.dt = up.dt; c.st = up.st;
+  c.id = ed.id; c.day = ed.day; c.dev = c.dev || syDevice(); c.unit = c.unit || unitKeyVal();
+  if (today) lstSave(); else lstSaveDay(ed.day, list);
+  syQPush({op: 'up', id: c.id, row: syRow(c), tries: 0}); syFlush();
+  if (window.qPlay) window.qPlay('save');
+  newPatient();
+  lstRender(); histRender();
+  lstMsg('اتحفظ التعديل ✓. الحالة اتحدّثت في القايمة والبيان.');
+}
+
 /* The paper registers of one case: every column in its order, with the value the tool knows (or blank for the nurse).
  * Risk, actions and referral columns stay on the form but are left empty, so the nurse file carries no results or advice. */
 var NURSE_BLANK_RE = /تقييم المخاطر|الاجراءات|^الاحالة$|سبب الاحاله|حاله طارئه/;
@@ -2442,8 +2575,8 @@ function nurseRows(c){
 }
 function lstBarHTML(pos){
   return '<div class="lstbar no-print">'
-    + '<button class="btn lstbtn" type="button" data-lst="' + pos + '"' + (rpCanCase() ? '' : ' disabled') + '>حفظ في حالات اليوم</button>'
-    + '<p class="fhint">لتجميع الحالات وإرسالها مرة واحدة من «حالات اليوم» تحت.</p>'
+    + '<button class="btn lstbtn" type="button" data-lst="' + pos + '"' + (rpCanCase() ? '' : ' disabled') + '>' + (CASE_EDIT ? 'احفظ التعديل' : 'حفظ في حالات اليوم') + '</button>'
+    + (CASE_EDIT ? '<p class="fhint">الحالة دي هتتحدّث مكان القديمة في القايمة. مش هتتضاف حالة جديدة.</p>' : '<p class="fhint">لتجميع الحالات وإرسالها مرة واحدة من «حالات اليوم» تحت.</p>')
     + '<p class="copymsg lstmsg" role="status"></p></div>';
 }
 /* Buttons of the list are locked while a file is being made, and when the list is empty. */
@@ -2462,6 +2595,7 @@ function lstRender(){
       + '<span class="lstacts">'
       + '<button class="btn primary" type="button" data-cpdf="doc" data-cidx="' + i + '" aria-label="إرسال حالة ' + num + ' للدكتور PDF">للدكتور</button>'
       + '<button class="btn primary" type="button" data-cpdf="nurse" data-cidx="' + i + '" aria-label="إرسال حالة ' + num + ' للتمريض PDF">للتمريض</button>'
+      + '<button class="btn ghost" type="button" data-cedit="" data-cday="' + esc(todayISO()) + '" data-cidx="' + i + '" aria-label="تعديل حالة ' + num + '">تعديل</button>'
       + '<button class="btn ghost" type="button" data-cdel="' + i + '">شيل الحالة ' + num + '</button>'
       + '</span></li>';
   });
@@ -2740,7 +2874,7 @@ function caseLoadFromHash(){
     else if (b === null && (v === null || typeof v === 'boolean' || (typeof v === 'string' && v.length <= 20 && !/[<>]/.test(v)))) next[k] = v;
   });
   if (!ok) return;
-  S = next; isExample = false; bmiOpen = false; OPEN = {}; CASE_FROM = true; personPersist();
+  CASE_EDIT = null; S = next; isExample = false; bmiOpen = false; OPEN = {}; CASE_FROM = true; personPersist();
   /* v17: a doctor's case link always opens the full view. Nursing mode never carries over from an earlier visit. */
   nmSetOn(false);
 }
@@ -3310,6 +3444,7 @@ function syncUI(){
   }
   var checks = document.querySelectorAll('[data-check]');
   for (var c = 0; c < checks.length; c++){ checks[c].checked = !!S[checks[c].getAttribute('data-check')]; }
+  nmRefresh();
   $('cholUnit').textContent = S.cholUnit === 'mgdl' ? 'مجم/ديسيلتر' : S.cholUnit === 'mmol' ? 'مول/لتر' : '—';
 }
 
@@ -3320,11 +3455,13 @@ function toWesternDigits(v){
 }
 
 function setExample(){
+  CASE_EDIT = null; NM_CLOSED = false;
   var KP = personOf(S); S = merge(BLANK, EX); S.patientId = KP.name; S.famFile = KP.file; S.phone = KP.phone; isExample = true; bmiOpen = false;
   syncUI(); render();
   $('exNote').hidden = false;
 }
 function newPatient(){
+  CASE_EDIT = null; NM_CLOSED = false;
   S = clone(BLANK); isExample = false; bmiOpen = false; OPEN = {}; ADDED_SIG = null;
   pdfClearNotes();
   regPersonClear();
@@ -3369,6 +3506,7 @@ function copyTally(){
 
 document.addEventListener('click', function(e){
   var t = e.target;
+  if (!NM_CLOSED && t.closest && !t.closest('#pidBox')) nmClose();
   var seg = t.closest ? t.closest('[data-key][data-val]') : null;
   if (seg){
     var key = seg.getAttribute('data-key'), val = seg.getAttribute('data-val');
@@ -3391,6 +3529,11 @@ document.addEventListener('click', function(e){
     touch(); syncUI(); render(); return;
   }
   if (!t.closest) return;
+  var nmp = t.closest ? t.closest('[data-nmpick]') : null;
+  if (nmp){ nmPick(Number(nmp.getAttribute('data-nmpick'))); return; }
+  if (t.closest('#editCancel')){ caseEditCancel(); return; }
+  var ced = t.closest ? t.closest('[data-cedit]') : null;
+  if (ced){ caseEditStart(ced.getAttribute('data-cday'), Number(ced.getAttribute('data-cidx'))); return; }
   if (t.closest('#resetBtn') || t.closest('#newBtn')){ CASE_FROM = false; newPatient(); return; }
   if (t.closest('#exBtn') || t.closest('[data-act="example"]')){ setExample(); return; }
   if (t.closest('#copyBtn')){ copyResult(); return; }
@@ -3401,7 +3544,7 @@ document.addEventListener('click', function(e){
   if (t.closest('#viewCaseBtn')){ rvOpen('case', t.closest('#viewCaseBtn')); return; }
   if (t.closest('#ttView')){ rvOpen('day', t.closest('#ttView')); return; }
   if (t.closest('#rvClose')){ rvClose(); return; }
-  if (t.closest('[data-lst]')){ lstAdd(); return; }
+  if (t.closest('[data-lst]')){ if (CASE_EDIT) caseEditSave(); else lstAdd(); return; }
   if (t.closest('#casePdfDoc')){ dayPdfShare('doc'); return; }
   if (t.closest('#casePdfNurse')){ dayPdfShare('nurse'); return; }
   if (t.closest('#caseXlsx')){ xlsShare(); return; }
@@ -3502,9 +3645,11 @@ document.addEventListener('input', function(e){
       S[dk] = nd.slice(0, dk === 'phone' ? 20 : 30);
     } else S[dk] = (dk === 'drugName' || dk === 'patientId') ? String(el.value).slice(0, 60) : el.value;
     if (dk === 'patientId' || dk === 'famFile' || dk === 'phone') personPersist();
+    if (dk === 'patientId'){ NM_CLOSED = false; nmRefresh(); }
     touch(); render();
   }
 });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') nmClose(); });
 document.addEventListener('focusout', function(e){
   var el = e.target;
   if (el.hasAttribute && el.hasAttribute('data-in')) render();
@@ -4824,7 +4969,7 @@ function histRender(){
   if (!v) return;
   if (!VIEW_DAY){ v.hidden = true; return; }
   var cases = dayCases(VIEW_DAY), list = '';
-  cases.forEach(function(x, i){ list += '<li><span class="lstname">حالة ' + (i + 1) + ' — ' + esc(x.nm || 'بدون اسم') + ' — ' + esc(x.t) + '</span></li>'; });
+  cases.forEach(function(x, i){ list += '<li><span class="lstname">حالة ' + (i + 1) + ' — ' + esc(x.nm || 'بدون اسم') + ' — ' + esc(x.t) + '</span>' + '<span class="lstacts"><button class="btn ghost" type="button" data-cedit="" data-cday="' + esc(VIEW_DAY) + '" data-cidx="' + i + '" aria-label="تعديل حالة ' + (i + 1) + '">تعديل</button></span></li>'; });
   var others = unit ? srvRows(unit, VIEW_DAY).length : 0;
   $('dayCases').innerHTML = list;
   $('dayTitle').textContent = 'بيان يوم ' + VIEW_DAY + ' — حالات الموبايل ده: ' + cases.length + (others ? '، ومن الشيت (موبايلات تانية): ' + others : '');
