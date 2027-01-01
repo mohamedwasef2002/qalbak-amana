@@ -2235,7 +2235,7 @@ var CH = {"lab":{"nodm":{"70-74":{"M_NS":[[37,40,43,46,50],[31,33,36,40,43],[26,
 var PRESET = null;
 
 var EX = {sex:'m', age:'55', smoker:true, dm:false, hba1c:'', sbp:'150', dbp:'90', hasLab:true, cholUnit:'mmol', chol:'6', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, htnKind:'none', visitType:'new', sedentary:false, famHx:false, dyslip:false};
-var BLANK = {ecg:null, ecgWhy:'', ecgRes:null, edu:'', patientId:'', famFile:'', phone:'', sex:null, age:'', smoker:null, dm:null, hba1c:'', sbp:'', dbp:'', glu:'', gluKind:null, hasLab:null, cholUnit:null, chol:'', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, htnTx:null, dmTx:null, sedentary:false, famHx:false, dyslip:false, visitType:null, visitDate:'', dmKind:null, htnKind:null, drugName:'', dob:'', natId:'', ecgKind:null, refOn:null, refPlace:'', aspGiven:false, actBp:false, actDm:false, actSt:false, actAsp:false, actNone:false};
+var BLANK = {eduNo:false, ecg:null, ecgWhy:'', ecgRes:null, edu:'', patientId:'', famFile:'', phone:'', sex:null, age:'', smoker:null, dm:null, hba1c:'', sbp:'', dbp:'', glu:'', gluKind:null, hasLab:null, cholUnit:null, chol:'', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, htnTx:null, dmTx:null, sedentary:false, famHx:false, dyslip:false, visitType:null, visitDate:'', dmKind:null, htnKind:null, drugName:'', dob:'', natId:'', ecgKind:null, refOn:null, refPlace:'', aspGiven:false, actBp:false, actDm:false, actSt:false, actAsp:false, actNone:false};
 /* Daily tally state (counters only). TT.c = counts by key, TT.h = history of keys for undo, TT.d = day. */
 var TT = null, TT_MEM = false, ADDED_SIG = null;
 
@@ -2982,7 +2982,8 @@ function saveMissing(){
   if (!has(S.patientId)) m.push('الاسم');
   if (!S.sex) m.push('النوع');
   if (field(S.age, 1, 120, true).st !== 'ok') m.push('السن');
-  if (S.hasLab === false && !bmiInfo(S)) m.push('الطول والوزن');
+  if (!bmiInfo(S)) m.push('الطول والوزن');
+  if (field(S.sbp, 60, 300, true).st !== 'ok') m.push('الرقم الكبير للضغط');
   if (field(S.dbp, 30, 200, true).st !== 'ok') m.push('الرقم الصغير للضغط');
   if (S.dm === null || S.dm === undefined) m.push('هل عنده سكر؟');
   else if (S.dm === true && !S.dmKind) m.push('السكر: جديد ولا معروف');
@@ -2990,6 +2991,9 @@ function saveMissing(){
   if (S.smoker === null || S.smoker === undefined) m.push('التدخين');
   if (S.famHx === null || S.famHx === undefined) m.push('التاريخ العائلي (يوجد/لا يوجد)');
   if (!S.visitType) m.push('نوع الزيارة');
+  var ecgDue = S.htn === true || S.htnKind === 'new' || (S.dm === true && S.dmKind === 'new');
+  if (ecgDue && (S.ecg === null || S.ecg === undefined)) m.push('رسم القلب: اتعمل ولا لأ');
+  if (ecgDue && S.ecg === true && !S.ecgRes) m.push('نتيجة رسم القلب');
   if (S.refOn === true && !has(S.refPlace)) m.push('اسم مكان التحويل');
   if (!(S.actBp || S.actDm || S.actSt || S.actAsp || S.actNone || S.aspGiven === true)) m.push('الإجراءات المتخذة');
   return m;
@@ -3004,15 +3008,18 @@ function samePersonIn(list, c, skipId){
   });
   return hit;
 }
+/* v36: Save is blocked while a statement field is missing. The list is shown and the first missing field is opened and focused. */
+function saveBlocked(miss){
+  var txt = 'مش اتحفظت. ناقص: ' + miss.join('، ');
+  render();
+  lstMsg(txt + '.'); qToast(txt, 1);
+  if (window.stGo && miss.length) window.stGo(miss[0]);
+}
 var SAME_TXT = 'الشخص ده متسجل في حالات اليوم بنفس الاسم والسن والنوع. لو نفس الحالة عدّلها من القايمة بدل ما تضيف واحدة تانية.';
 function lstAdd(){
   lstCheck();
   var missSave = saveMissing();
-  if (missSave.length){
-    lstMsg('مش اتحفظت — ناقص: ' + missSave.join('، ') + '.');
-    qToast('مش اتحفظت. ناقص: ' + missSave.join('، '), 0);
-    return;
-  }
+  if (missSave.length){ saveBlocked(missSave); return; }
   if (!LAST || !LAST.ok){ lstMsg('الحالة لسه ناقصة. كمّل الخانات الأساسية الأول.'); qToast('مش اتحفظت: الحالة لسه ناقصة. كمّل الخانات الأساسية.', 1); return; }
   var c = lstCase(S, LAST), sig = lstSig(c);
   if (samePersonIn(LST.c, c, null)){ lstMsg(SAME_TXT); qToast('مش اتحفظت: ' + SAME_TXT, 1); return; }
@@ -3210,6 +3217,7 @@ function lstSaveDay(day, list){
 /* Saves the edited case in place (same id, same day, same time). The sync queue gets the new row, so the sheet row is updated. */
 function caseEditSave(){
   var ed = CASE_EDIT; if (!ed) return;
+  var missEd = saveMissing(); if (missEd.length){ saveBlocked(missEd); return; }
   if (!LAST || !LAST.ok){ lstMsg('الحالة لسه ناقصة. كمّل الخانات الأساسية الأول.'); qToast('مش اتحفظ التعديل: الحالة لسه ناقصة.', 1); return; }
   var today = ed.day === todayISO(), list;
   if (today){ lstCheck(); list = LST.c; } else list = lstLoadDay(ed.day).c;
@@ -3261,12 +3269,23 @@ function stBoxHTML(miss){
 }
 function lstBarHTML(pos){
   var stMiss = saveMissing();
-  return '<div class="lstbar no-print">'
-    + '<button class="btn lstbtn" type="button" data-lst="' + pos + '"' + ((rpCanCase() && !stMiss.length) ? '' : ' disabled') + '>' + (CASE_EDIT ? 'احفظ التعديل' : 'حفظ في حالات اليوم') + '</button>'
+  return '<div class="lstbar no-print">' + eduTickBar()
+    + '<button class="btn lstbtn" type="button" data-lst="' + pos + '"' + (!isPristine(S) ? '' : ' disabled') + '>' + (CASE_EDIT ? 'احفظ التعديل' : 'حفظ في حالات اليوم') + '</button>'
     + (stMiss.length ? stBoxHTML(stMiss) : '<p class="st-ok">كل حقول البيان مكتملة</p>')
     + (CASE_EDIT ? '<p class="fhint">الحالة دي هتتحدّث مكان القديمة في القايمة. مش هتتضاف حالة جديدة.</p>' : '<p class="fhint">لتجميع الحالات وإرسالها مرة واحدة من «حالات اليوم» تحت.</p>')
     + '<p class="copymsg lstmsg" role="status"></p></div>';
 }
+/* v36: health education is counted for every saved case unless the tick is taken off. Phone only, never sent to the sheet. */
+function eduTickBar(){ return '<label class="edutick"><input type="checkbox" data-eduon=""' + (S.eduNo === true ? '' : ' checked') + '> تثقيف المريض (بيتحسب أوتوماتيك، شيل العلامة لو ما اتعملش)</label>'; }
+function eduTickCase(c, i){ return '<label class="edutick"><input type="checkbox" data-edu-idx="' + i + '"' + (c.st && c.st.eduNo === true ? '' : ' checked') + '> متثقفة</label>'; }
+document.addEventListener('change', function(e){
+  var t = e.target; if (!t || !t.hasAttribute) return;
+  if (t.hasAttribute('data-eduon')){ S.eduNo = !t.checked; return; }
+  if (t.hasAttribute('data-edu-idx')){
+    lstCheck(); var c = LST.c[+t.getAttribute('data-edu-idx')];
+    if (c && c.st){ c.st.eduNo = !t.checked; lstSave(); }
+  }
+});
 /* Buttons of the list are locked while a file is being made, and when the list is empty. */
 function lstBusy(on){
   var els = document.querySelectorAll('[data-cpdf], #casePdfDoc, #casePdfNurse, #caseXlsx');
@@ -3279,7 +3298,7 @@ function lstRender(){
   var n = LST.c.length, has = n > 0, h = '';
   LST.c.forEach(function(c, i){
     var num = i + 1, who = esc(c.nm || 'بدون اسم');
-    h += '<li><span class="lstname">حالة ' + num + ' — ' + who + ' — ' + esc(c.t) + '</span>'
+    h += '<li><span class="lstname">حالة ' + num + ' — ' + who + ' — ' + esc(c.t) + '</span>' + eduTickCase(c, i)
       + '<span class="lstacts">'
       + '<button class="btn primary" type="button" data-cpdf="doc" data-cidx="' + i + '" aria-label="إرسال حالة ' + num + ' للدكتور PDF">للدكتور</button>'
       + '<button class="btn primary" type="button" data-cpdf="nurse" data-cidx="' + i + '" aria-label="إرسال حالة ' + num + ' للتمريض PDF">للتمريض</button>'
@@ -3950,11 +3969,10 @@ function readyHTML(o){
   h += '<details class="sec v15 v15-life" data-sec="life"><summary>نمط الحياة</summary><div class="v15-body">' + life + '</div></details>';
 
   h += '<div class="docrow nm-only no-print"><button class="btn primary" id="docBtn" type="button"' + (rpCanCase() ? '' : ' disabled') + '>إرسال للدكتور</button></div>';
-  h += '<div class="nurse no-print"><button class="btn primary nursebtn" id="nurseBtn" type="button" aria-haspopup="dialog">إرسال للتمريض</button>' + '<button class="btn nursebtn2" id="nursePdfBtn" type="button" aria-haspopup="dialog"' + (rpCanCase() ? '' : ' disabled') + '>إرسال PDF للتمريض</button>' + '<p class="fhint">الرسالة النصية بتفتح واتساب على طول. ملف PDF بيتفتح من شيت المشاركة: اختار واتساب والممرضة واضغط إرسال.</p></div>';
+  h += '<div class="nurse no-print"><button class="btn primary nursebtn" id="nurseBtn" type="button" aria-haspopup="dialog">إرسال للتمريض</button>' + '</div>';
   h += '<div class="actions no-print"><button class="btn primary" id="copyBtn" type="button">نسخ النتيجة</button>'
     + '<button class="btn" id="viewCaseBtn" type="button" aria-haspopup="dialog">عرض التقرير</button>'
     + '<button class="btn ghost" id="newBtn" type="button">مريض جديد</button></div>';
-  h += '<div class="pdfrow no-print"><button class="btn" id="pdfBtn" type="button" aria-haspopup="dialog"' + (rpCanCase() ? '' : ' disabled') + '>ملف الحالة PDF</button></div>';
   h += lstBarHTML('b');
   h += '<p class="copymsg no-print" id="copyMsg" role="status"></p>';
   h += '<p class="walink-wrap no-print"><a class="walink" id="waFallback" href="#" target="_blank" rel="noopener" hidden>لو واتساب ما اتفتحش، اضغط هنا</a></p>';
@@ -4110,11 +4128,12 @@ function render(){
   var top = dangerHTML(o) + (CASE_FROM && !isPristine(S) ? caseNoteHTML() : '');
   if (isPristine(S)) res.innerHTML = emptyHTML();
   else if (!o.ok && o.chartOnly) res.innerHTML = top + urgentHTML(o) + waitingHTML(o);
-  else if (!o.ok) res.innerHTML = top + urgentHTML(o) + pendingHTML(o);
+  else if (!o.ok) res.innerHTML = top + urgentHTML(o) + pendingHTML(o) + lstBarHTML('t');
   else res.innerHTML = top + urgentHTML(o) + lstBarHTML('t') + readyHTML(o);
   secAriaAll();
   $('labBox').hidden = S.hasLab !== true;
-  $('bmiBox').hidden = S.hasLab !== false;
+  /* v36: BMI is always asked (statement and save), so the height and weight box is always shown. */
+  $('bmiBox').hidden = false;
   $('dmBox').hidden = S.dm === null;
   $('dmBox').classList.toggle('nm-hide', S.dm === false);
   $('drugBox').hidden = !(S.dm === true || S.htn === true);
@@ -4160,7 +4179,7 @@ function syncUI(){
   var er = $('ecgResBox'); if (er) er.hidden = S.ecg !== true;
   var ek = $('ecgKindBox'); if (ek) ek.hidden = S.ecg !== true;
   var rp = $('refPlaceBox'); if (rp) rp.hidden = S.refOn !== true;
-  var rh = $('refAutoHint'); if (rh) rh.hidden = !(S.refOn === false && regRefApplies(o));
+  var rh = $('refAutoHint'); if (rh) rh.hidden = !(S.refOn === false && regRefApplies(compute(S)));
   var rpe = $('e-refPlace');
   if (rpe){
     var rbad = S.refOn === true && !String(S.refPlace || '').trim();
@@ -4306,7 +4325,6 @@ document.addEventListener('click', function(e){
   if (t.closest('#nurseModeBtn')){ nmToggle(); return; }
   if (t.closest('#docBtn')){ docSend(); return; }
   if (t.closest('#nurseBtn')){ nurseSend(t.closest('#nurseBtn')); return; }
-  if (t.closest('#nursePdfBtn')){ pdfOpen(t.closest('#nursePdfBtn'), true); return; }
   if (t.closest('#nurseSetBtn')){ nsOpen(t.closest('#nurseSetBtn'), false); return; }
   if (t.closest('#nsClose')){ nsClose(); return; }
   if (t.closest('#ncClose')){ sheetClose('ncSheet'); return; }
@@ -5263,8 +5281,8 @@ var XLS_BUSY = false;
 var UNIT_DEFAULT = 'وحدة طب الأسرة بعزب القصر';
 var XLS_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 var XLS_MONTHS = ['يناير', 'فبراير', 'مارس', 'ابريل', 'مايو', 'يونيو', 'يوليو', 'اغسطس', 'سبتمبر', 'اكتوبر', 'نوڤمبر', 'ديسمبر'];
-/* Count columns of the statement (letters). Empty by design: T to W (ECG) and AF (health education). */
-var XLS_COUNT = ['D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', 'AA', 'AB', 'AC', 'AD', 'AE', 'AG', 'AH', 'AI', 'AJ', 'AK'];
+/* Count columns of the statement (letters). T to W come from the ECG answers; AF comes from the education tick of each case. */
+var XLS_COUNT = ['D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', 'AA', 'AB', 'AC', 'AD', 'AE', 'AF', 'AG', 'AH', 'AI', 'AJ', 'AK'];
 var XLS_NOTE = [
   'ملاحظة: خانات رسم القلب (من T لحد W) بتتملى أوتوماتيك من اختيارات رسم القلب في الفورم، والتثقيف الصحي (AF) بيتكتب بإيدك.',
   'الإجراءات (من AG لحد AJ) بتتملى من خيارات «الإجراءات المتخذة» في الفورم. «لا يحتاج علاج دلوقتي» مش بيتحسب في أي عمود منها لأنه مش علاج.'
@@ -5331,9 +5349,11 @@ function xlsCountsFromRow(r){
     if (es.ecgRes === 'normal') n.V = 1; else if (es.ecgRes === 'abnormal') n.W = 1;
   }
   if (String(r.ref || '').indexOf('نعم') === 0) n.AK = 1;
+  /* v36: health education counted for every case unless the tick was taken off (r.eduNo true). */
+  if (r.eduNo !== true) n.AF = 1;
   return n;
 }
-function xlsCase(c){ return xlsCountsFromRow(syRow(c)); }
+function xlsCase(c){ var r = syRow(c); r.eduNo = !!(c.st && c.st.eduNo === true); return xlsCountsFromRow(r); }
 function xlsTotalsFrom(rows){
   var T = {};
   XLS_COUNT.forEach(function(k){ T[k] = 0; });
@@ -5504,7 +5524,7 @@ function syCfgLoad(){ return {url: String(QA_ENDPOINT || ''), key: ssGetSafe('qa
 function syQLoad(){ var q = syJsonGet(syQKey(), []); return Array.isArray(q) ? q : []; }
 function syQSave(q){ sySet(syQKey(), q); }
 /* The form state of a case as text, without the name and national ID (they have their own columns). */
-function syStJson(s){ var x = clone(s); delete x.patientId; delete x.natId; LST_SKIP.forEach(function(k){ delete x[k]; }); /* v35: free text (education, referral place, ECG reason) stays on the phone. */ delete x.edu; delete x.refPlace; delete x.ecgWhy; return JSON.stringify(x); }
+function syStJson(s){ var x = clone(s); delete x.patientId; delete x.natId; LST_SKIP.forEach(function(k){ delete x[k]; }); /* v35: free text (education, referral place, ECG reason) stays on the phone. */ delete x.edu; delete x.refPlace; delete x.ecgWhy; delete x.eduNo; return JSON.stringify(x); }
 /* One row per case. Name and national ID go only in their own columns (Sheet v2); phone, file number, drug and birth date never enter this object. */
 function syRow(c){
   return withCase(c, function(s, o){
@@ -5661,7 +5681,7 @@ function srvRows(unit, day){
 function localRowsFor(day){
   lstCheck();
   var cases = day === LST.d ? LST.c : lstLoadDay(day).c;
-  return cases.map(function(c){ var r = syRow(c); r.day = day; return r; });
+  return cases.map(function(c){ var r = syRow(c); r.day = day; r.eduNo = !!(c.st && c.st.eduNo === true); return r; });
 }
 function dayCases(day){ lstCheck(); return day === LST.d ? LST.c : lstLoadDay(day).c; }
 function pendingDelIds(){
@@ -7024,7 +7044,10 @@ function dobText(v){
     'النوع': '@sex',
     'السن': '#age',
     'الطول والوزن': '#height',
+    'الرقم الكبير للضغط': '#sbp',
     'الرقم الصغير للضغط': '#dbp',
+    'رسم القلب: اتعمل ولا لأ': '@ecg',
+    'نتيجة رسم القلب': '@ecgRes',
     'هل عنده سكر؟': '@dm',
     'السكر: جديد ولا معروف': '@dmKind',
     'الضغط: جديد ولا متابعة': '@htnKind',
@@ -7035,6 +7058,11 @@ function dobText(v){
     'الإجراءات المتخذة': '#actBox'
   };
   var touched = false, last = null;
+  /* v36: opens and focuses a missing field, the same as a tap on its list item. */
+  window.stGo = function(label){
+    var d = document.createElement('button'); d.type = 'button'; d.className = 'st-item'; d.setAttribute('data-st', label);
+    document.body.appendChild(d); d.click(); d.parentNode.removeChild(d);
+  };
 
   function node(ref){
     if (!ref) return null;
@@ -7072,7 +7100,9 @@ function dobText(v){
       setTimeout(function(){ sh.classList.remove('st-flash'); }, 1800);
     }
     setTimeout(function(){
-      try { el.focus({preventScroll: true}); } catch (err) { try { el.focus(); } catch (e2) {} }
+      /* v36: a fieldset cannot take focus, so the first control inside it gets it */
+      var f = el.tagName === 'FIELDSET' ? (el.querySelector('input,button,select,textarea') || el) : el;
+      try { f.focus({preventScroll: true}); } catch (err) { try { f.focus(); } catch (e2) {} }
     }, 320);
   }, true);
 
