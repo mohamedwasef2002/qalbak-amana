@@ -1756,6 +1756,14 @@ details.sec,details.rfbox,details.tally{box-shadow:none}
         <div class="field"><label for="phone">رقم الموبايل</label>
           <div class="inp"><input id="phone" data-in="phone" type="tel" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="01xxxxxxxxx"></div>
           <p class="fhint">بيتحفظوا على الجهاز ده بس. بيدخلوا في الدفاتر الـ3، ورسالة التمريض، ورسالة الدكتور، وملف الـ PDF لو اخترت. الحالة الجديدة بتمسحهم.</p></div>
+        <div class="field" id="ecgDevBox">
+          <span class="flabel">الوحدة فيها جهاز رسم قلب؟</span>
+          <div class="seg small" role="group" aria-label="الوحدة فيها جهاز رسم قلب">
+            <button type="button" data-ecgdev="yes" aria-pressed="true">نعم</button>
+            <button type="button" data-ecgdev="no" aria-pressed="false">لأ</button>
+          </div>
+          <p class="fhint">الاختيار ده بيتحفظ على الجهاز ده بس، ومبيتبعتش للشيت. لو «لأ»، رسم القلب بيبقى اختياري في كل زيارة.</p>
+        </div>
         <button class="linkbtn" id="nurseSetBtn" type="button" aria-haspopup="dialog">أرقام التمريض</button>
       </section>
 
@@ -1830,6 +1838,7 @@ details.sec,details.rfbox,details.tally{box-shadow:none}
           </div>
         </fieldset>
         <p class="fhint" id="ecgFuHint" hidden>في المتابعة رسم القلب اختياري: لو الوحدة مفيهاش جهاز رسم، سيبه عادي. ومش بيمنع الحفظ.</p>
+        <p class="fhint" id="ecgNoHint" hidden>الوحدة دي مفيهاش جهاز رسم قلب، فرسم القلب اختياري في كل زيارة، ومش بيمنع الحفظ. تقييم خطر القلب بيتعمل زي ما هو.</p>
         <div class="field" id="ecgKindBox" hidden>
           <span class="flabel">الرسم ده جديد ولا متابعة؟</span>
           <div class="seg small" role="group" aria-label="رسم القلب: جديد أو متابعة">
@@ -2975,7 +2984,7 @@ function saveMissing(){
   if (S.famHx === null || S.famHx === undefined) m.push('التاريخ العائلي (يوجد/لا يوجد)');
   if (!S.visitType) m.push('نوع الزيارة');
   /* v38: in a follow-up visit (visitType fu) the ECG is optional: no ECG question is asked, so nothing is missing. New visits keep the rule. */
-  var ecgDue = S.visitType !== 'fu' && (S.htn === true || S.htnKind === 'new' || (S.dm === true && S.dmKind === 'new'));
+  var ecgDue = !ecgNo() && S.visitType !== 'fu' && (S.htn === true || S.htnKind === 'new' || (S.dm === true && S.dmKind === 'new'));
   if (ecgDue && (S.ecg === null || S.ecg === undefined)) m.push('رسم القلب: اتعمل ولا لأ');
   if (ecgDue && S.ecg === true && !S.ecgRes) m.push('نتيجة رسم القلب');
   if (S.refOn === true && !has(S.refPlace)) m.push('اسم مكان التحويل');
@@ -3661,6 +3670,7 @@ function ecgHTML(o){
   else if (o.htnKind === 'new') due.push('ضغط جديد: رسم القلب من ضمن الفحوص عند التشخيص');
   if (o.dm && o.dmKind === 'new') due.push('سكر جديد: رسم قلب أساسي');
   if (!due.length) return '';
+  if (ecgNo()) return '<p class="infobox ecg"><b>رسم القلب مش متاح في الوحدة دي:</b> مش لازم تعمله ولا تكتب سبب، والحفظ عادي. تقييم خطر القلب بيتحسب زي ما هو.</p>';
   if (fu) return '<p class="infobox ecg"><b>رسم القلب في المتابعة اختياري:</b> لو الوحدة فيها جهاز رسم، اعمله. لو مفيش جهاز، مش لازم تعمله ولا تكتب سبب، والحفظ عادي. تقييم خطر القلب لازم يتعمل في كل زيارة.</p>';
   return '<p class="infobox ecg"><b>رسم القلب مستحق:</b> ' + due.map(esc).join('. و') + '. الأداة مابتقراش الرسم.</p>';
 }
@@ -4137,6 +4147,14 @@ function render(){
   lstRender();
 }
 
+/* v39: unit has no ECG device (NO). Stored on this phone only, per unit. Absent = YES (v38 behaviour). */
+function ecgNo(){ return syJsonGet(uKey('ecg_dev'), 'yes') === 'no'; }
+function ecgDevSet(v){ sySet(uKey('ecg_dev'), v === 'no' ? 'no' : 'yes'); ecgDevPaint(); }
+function ecgDevPaint(){
+  var no = ecgNo();
+  var bs = document.querySelectorAll('[data-ecgdev]');
+  for (var i = 0; i < bs.length; i++){ bs[i].setAttribute('aria-pressed', String((bs[i].getAttribute('data-ecgdev') === 'no') === no)); }
+}
 function syncUI(){
   var inputs = document.querySelectorAll('[data-in]');
   for (var i = 0; i < inputs.length; i++){
@@ -4162,7 +4180,9 @@ function syncUI(){
   var ew = $('ecgWhyBox'); if (ew) ew.hidden = S.ecg !== false;
   var er = $('ecgResBox'); if (er) er.hidden = S.ecg !== true;
   var ek = $('ecgKindBox'); if (ek) ek.hidden = S.ecg !== true;
-  var efh = $('ecgFuHint'); if (efh) efh.hidden = S.visitType !== 'fu';
+  var efh = $('ecgFuHint'); if (efh) efh.hidden = S.visitType !== 'fu' || ecgNo();
+  var enh = $('ecgNoHint'); if (enh) enh.hidden = !ecgNo();
+  ecgDevPaint();
   var rp = $('refPlaceBox'); if (rp) rp.hidden = S.refOn !== true;
   var rh = $('refAutoHint'); if (rh) rh.hidden = !(S.refOn === false && regRefApplies(compute(S)));
   var rpe = $('e-refPlace');
@@ -4235,6 +4255,8 @@ function copyTxt(txt, okMsg, msgEl, boxEl){
 document.addEventListener('click', function(e){
   var t = e.target;
   if (!NM_CLOSED && t.closest && !t.closest('#pidBox')) nmClose();
+  var ed = t.closest ? t.closest('[data-ecgdev]') : null;
+  if (ed){ ecgDevSet(ed.getAttribute('data-ecgdev')); syncUI(); render(); return; }
   var seg = t.closest ? t.closest('[data-key][data-val]') : null;
   if (seg){
     var key = seg.getAttribute('data-key'), val = seg.getAttribute('data-val');
@@ -6279,7 +6301,7 @@ document.addEventListener('qa:unlock', function(){
     if (NS_LOADED !== 'none'){ location.reload(); return; }
     nsMigrate(); NS_LOADED = uNs(); personInit(); ttLoad(); lstLoad(); syncUI(); render();
   }
-  unitShowRender(); syInit(); histRender();
+  unitShowRender(); syInit(); histRender(); ecgDevPaint();
 });
 $('unSave').addEventListener('click', function(){
   $('unsavedSheet').hidden = true;
