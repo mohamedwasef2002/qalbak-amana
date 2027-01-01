@@ -2067,7 +2067,7 @@ details.sec,details.rfbox,details.tally{box-shadow:none}
         </fieldset>
         <div class="field" id="refPlaceBox" hidden>
           <label for="refPlace">اسم المكان اللي بيتم التحويل عليه</label>
-          <div class="inp"><input id="refPlace" data-in="refPlace" maxlength="60" autocomplete="off" placeholder="مثال: مستشفى الخارجة العام"></div>
+          <div class="inp"><input id="refPlace" data-in="refPlace" maxlength="60" autocomplete="off" placeholder="مثال: مستشفى الداخلة العام"></div>
           <p class="ferr" id="e-refPlace" hidden></p>
         </div>
       </section>
@@ -2078,24 +2078,6 @@ details.sec,details.rfbox,details.tally{box-shadow:none}
       <div class="result" id="result"></div>
     </aside>
   </div>
-
-  <details class="tally no-print" id="tally">
-    <summary>عداد اليوم <span class="optional">أرقام بس</span> <span class="rfcount" id="ttCount"></span></summary>
-    <div class="rfbody">
-      <p class="fhint">أرقام بس: مفيش أسماء ولا أرقام ملفات ولا تليفونات. العداد بيتمسح لوحده أول يوم جديد.</p>
-      <p class="fhint" id="ttWarn" hidden></p>
-      <div class="tbtns">
-        <button class="btn primary" id="ttAdd" type="button">سجّل الحالة في العداد</button>
-        <button class="btn ghost" id="ttUndo" type="button">تراجع</button>
-        <button class="btn ghost" id="ttReset" type="button">تصفير</button>
-        <button class="btn ghost" id="ttCopy" type="button">نسخ ملخص العداد</button>
-        <button class="btn ghost" id="ttView" type="button" aria-haspopup="dialog">عرض التقرير اليومي</button>
-      </div>
-      <p class="copymsg" id="ttMsg" role="status"></p>
-      <textarea id="ttBox" class="copybox no-print" readonly hidden></textarea>
-      <div class="tgrid" id="ttGrid"></div>
-    </div>
-  </details>
 
   <details class="tally caseBox no-print" id="caseBox">
     <summary>حالات اليوم <span class="optional">لإرسال مرة واحدة</span> <span class="rfcount" id="caseCount"></span></summary>
@@ -2156,7 +2138,7 @@ details.sec,details.rfbox,details.tally{box-shadow:none}
   </details>
 
   <p class="credit foot-credit"><span class="kin" data-kin>تصميم وإنتاج وحدة طب الأسرة بعزب القصر</span></p>
-  <p class="foot"><b>بيانات المريض (الاسم ورقم الملف والموبايل) بتتحفظ على الجهاز ده بس.</b> ومش بتتبعت لوحدها: ملفات PDF للدكتور والتمريض بتتبعت لما إنت تضغط الزرار. قايمة حالات اليوم بتحفظ الاسم والرقم القومي مع الحالة لو اتكتبوا، والموبايل ورقم الملف لأ، وبتتمسح تاني يوم. كل الحسابات بتتم على جهازك وبس. عداد اليوم بيحفظ أرقام بس على جهازك، ومن غير أي بيانات مريض.</p>
+  <p class="foot"><b>بيانات المريض (الاسم ورقم الملف والموبايل) بتتحفظ على الجهاز ده بس.</b> ومش بتتبعت لوحدها: ملفات PDF للدكتور والتمريض بتتبعت لما إنت تضغط الزرار. قايمة حالات اليوم بتحفظ الاسم والرقم القومي مع الحالة لو اتكتبوا، والموبايل ورقم الملف لأ، وبتتمسح تاني يوم. كل الحسابات بتتم على جهازك وبس.</p>
 </main>
 
 
@@ -2847,7 +2829,7 @@ function caseKeys(s, o){
 function caseSig(s, o){ return caseKeys(s, o).slice().sort().join('|'); }
 function ttMsg(t){ $('ttMsg').textContent = t; }
 function ttRender(){
-  if (!TT) return;
+  if (!TT || !$('ttGrid')) return;
   ttCheck();
   var html = '';
   TT_KEYS.forEach(function(p){ html += '<div class="tcell"><h4>' + esc(p[1]) + '</h4><p>' + (TT.c[p[0]] || 0) + '</p></div>'; });
@@ -3969,10 +3951,7 @@ function readyHTML(o){
   h += '<details class="sec v15 v15-life" data-sec="life"><summary>نمط الحياة</summary><div class="v15-body">' + life + '</div></details>';
 
   h += '<div class="docrow nm-only no-print"><button class="btn primary" id="docBtn" type="button"' + (rpCanCase() ? '' : ' disabled') + '>إرسال للدكتور</button></div>';
-  h += '<div class="nurse no-print"><button class="btn primary nursebtn" id="nurseBtn" type="button" aria-haspopup="dialog">إرسال للتمريض</button>' + '</div>';
-  h += '<div class="actions no-print"><button class="btn primary" id="copyBtn" type="button">نسخ النتيجة</button>'
-    + '<button class="btn" id="viewCaseBtn" type="button" aria-haspopup="dialog">عرض التقرير</button>'
-    + '<button class="btn ghost" id="newBtn" type="button">مريض جديد</button></div>';
+  h += '<div class="actions no-print"><button class="btn ghost" id="newBtn" type="button">مريض جديد</button></div>';
   h += lstBarHTML('b');
   h += '<p class="copymsg no-print" id="copyMsg" role="status"></p>';
   h += '<p class="walink-wrap no-print"><a class="walink" id="waFallback" href="#" target="_blank" rel="noopener" hidden>لو واتساب ما اتفتحش، اضغط هنا</a></p>';
@@ -4246,14 +4225,6 @@ function copyTxt(txt, okMsg, msgEl, boxEl){
     navigator.clipboard.writeText(txt).then(function(){ done(true); }, fallback);
   } else fallback();
 }
-function copyResult(){
-  if (!LAST || !LAST.ok) return;
-  copyTxt(copyText(LAST), 'اتنسخت النتيجة');
-}
-function copyTally(){
-  ttCheck();
-  copyTxt(ttSummary(), 'اتنسخ ملخص العداد', $('ttMsg'), $('ttBox'));
-}
 
 document.addEventListener('click', function(e){
   var t = e.target;
@@ -4288,13 +4259,6 @@ document.addEventListener('click', function(e){
   if (ced){ caseEditStart(ced.getAttribute('data-cday'), Number(ced.getAttribute('data-cidx'))); return; }
   if (t.closest('#resetBtn') || t.closest('#newBtn')){ CASE_FROM = false; guardUnsaved(function(){ newPatient(); }); return; }
   if (t.closest('#exBtn') || t.closest('[data-act="example"]')){ setExample(); return; }
-  if (t.closest('#copyBtn')){ copyResult(); return; }
-  if (t.closest('#ttAdd')){ ttAdd(); return; }
-  if (t.closest('#ttUndo')){ ttUndo(); return; }
-  if (t.closest('#ttReset')){ ttReset(); return; }
-  if (t.closest('#ttCopy')){ copyTally(); return; }
-  if (t.closest('#viewCaseBtn')){ rvOpen('case', t.closest('#viewCaseBtn')); return; }
-  if (t.closest('#ttView')){ rvOpen('day', t.closest('#ttView')); return; }
   if (t.closest('#rvClose')){ rvClose(); return; }
   if (t.closest('[data-lst]')){ if (CASE_EDIT) caseEditSave(); else lstAdd(); return; }
   if (t.closest('#casePdfDoc')){ dayPdfShare('doc'); return; }
@@ -4324,7 +4288,6 @@ document.addEventListener('click', function(e){
   if (t.closest('#rgClose')){ sheetClose('rgSheet'); return; }
   if (t.closest('#nurseModeBtn')){ nmToggle(); return; }
   if (t.closest('#docBtn')){ docSend(); return; }
-  if (t.closest('#nurseBtn')){ nurseSend(t.closest('#nurseBtn')); return; }
   if (t.closest('#nurseSetBtn')){ nsOpen(t.closest('#nurseSetBtn'), false); return; }
   if (t.closest('#nsClose')){ nsClose(); return; }
   if (t.closest('#ncClose')){ sheetClose('ncSheet'); return; }
@@ -5353,6 +5316,13 @@ function xlsCountsFromRow(r){
   if (r.eduNo !== true) n.AF = 1;
   return n;
 }
+/* v37: the ECG reason goes to its own row under the notes when an ECG was due and not done. */
+function xlsEcgReason(r){
+  var es = {}; try { es = typeof r.st === 'string' ? JSON.parse(r.st) : (r.st || {}); } catch (e) { es = {}; }
+  var due = es.htn === true || es.htnKind === 'new' || (es.dm === true && es.dmKind === 'new');
+  if (!due || es.ecg !== false) return '';
+  return String(r.ecgWhy || '').trim();
+}
 function xlsCase(c){ var r = syRow(c); r.eduNo = !!(c.st && c.st.eduNo === true); return xlsCountsFromRow(r); }
 function xlsTotalsFrom(rows){
   var T = {};
@@ -5412,7 +5382,7 @@ function xlsZip(files){
   return new Blob(parts.concat(central, [end]), {type: XLS_MIME});
 }
 /* Builds the statement: header and merges as the paper template, one row for the day, totals, two notes. */
-function xlsBuild(unit, day, T){
+function xlsBuild(unit, day, T, WHY){
   var R = {};
   function put(r, c, xml){ if (!R[r]) R[r] = {}; R[r][c] = xml; }
   function ref(r, c){ return xlsColName(c) + r; }
@@ -5430,6 +5400,22 @@ function xlsBuild(unit, day, T){
   XLS_COUNT.forEach(function(k){ var L = xlsColName(xlsColNum(k)); xFml(9, xlsColNum(k), 'SUM(' + L + '8:' + L + '8)', T[k] || 0, 5); });
   xTxt(11, 1, XLS_NOTE[0], 6);
   xTxt(12, 1, XLS_NOTE[1], 6);
+  var MG = XLS_MERGE.slice(), HT = Object.assign({}, XLS_HEIGHT), LAST_ROW = 12;
+  if (WHY && WHY.length){
+    xTxt(14, 1, 'رسم القلب اللي كان لازم يتعمل ومتعملش، والسبب اللي اتكتب:', 6);
+    WHY.forEach(function(txt, i){
+      var rr = 15 + i;
+      xNum(rr, 1, i + 1, 3);
+      xTxt(rr, 2, 'رسم قلب ما اتعملش', 3);
+      xNum(rr, 3, xlsSerial(day), 4);
+      for (var dc = 4; dc <= 19; dc++) xBlank(rr, dc, 3);
+      xTxt(rr, 20, txt, 3);
+      for (var wc = 21; wc <= 23; wc++) xBlank(rr, wc, 3);
+      MG.push('T' + rr + ':W' + rr);
+      HT[String(rr)] = 45;
+      LAST_ROW = rr;
+    });
+  }
   for (var r = 5; r <= 9; r++){
     for (var c = 1; c <= 37; c++){
       if (R[r] && R[r][c]) continue;
@@ -5438,19 +5424,19 @@ function xlsBuild(unit, day, T){
   }
   var rows = Object.keys(R).map(Number).sort(function(a, b){ return a - b; }).map(function(r){
     var cols = Object.keys(R[r]).map(Number).sort(function(a, b){ return a - b; });
-    var ht = XLS_HEIGHT[String(r)] ? ' ht="' + XLS_HEIGHT[String(r)] + '" customHeight="1"' : '';
+    var ht = HT[String(r)] ? ' ht="' + HT[String(r)] + '" customHeight="1"' : '';
     return '<row r="' + r + '"' + ht + '>' + cols.map(function(c){ return R[r][c]; }).join('') + '</row>';
   }).join('');
   var cols = XLS_WIDTH.map(function(w, i){ return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('');
   var sheetName = 'شهر ' + XLS_MONTHS[+day.split('-')[1] - 1] + ' ' + day.split('-')[0];
   var sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-    + '<dimension ref="A3:AK12"/>'
+    + '<dimension ref="A3:AK' + LAST_ROW + '"/>'
     + '<sheetViews><sheetView rightToLeft="1" tabSelected="1" workbookViewId="0"/></sheetViews>'
     + '<sheetFormatPr defaultRowHeight="15"/>'
     + '<cols>' + cols + '</cols>'
     + '<sheetData>' + rows + '</sheetData>'
-    + '<mergeCells count="' + XLS_MERGE.length + '">' + XLS_MERGE.map(function(m){ return '<mergeCell ref="' + m + '"/>'; }).join('') + '</mergeCells>'
+    + '<mergeCells count="' + MG.length + '">' + MG.map(function(m){ return '<mergeCell ref="' + m + '"/>'; }).join('') + '</mergeCells>'
     + '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>'
     + '<pageSetup paperSize="9" orientation="landscape"/>'
     + '</worksheet>';
@@ -5681,7 +5667,7 @@ function srvRows(unit, day){
 function localRowsFor(day){
   lstCheck();
   var cases = day === LST.d ? LST.c : lstLoadDay(day).c;
-  return cases.map(function(c){ var r = syRow(c); r.day = day; r.eduNo = !!(c.st && c.st.eduNo === true); return r; });
+  return cases.map(function(c){ var r = syRow(c); r.day = day; r.eduNo = !!(c.st && c.st.eduNo === true); r.ecgWhy = String((c.st && c.st.ecgWhy) || '').trim(); return r; });
 }
 function dayCases(day){ lstCheck(); return day === LST.d ? LST.c : lstLoadDay(day).c; }
 function pendingDelIds(){
@@ -5899,7 +5885,7 @@ async function xlsShare(dayIn){
     note = src === 'all'
       ? 'البيان ده فيه حالات كل موبايلات الوحدة في اليوم ده (' + rows.length + ').'
       : 'مفيش نت دلوقتي، فالبيان ده من الموبايل ده بس (' + rows.length + ').';
-    var blob = xlsBuild(unitNameVal(), day, xlsTotalsFrom(rows));
+    var blob = xlsBuild(unitNameVal(), day, xlsTotalsFrom(rows), rows.map(xlsEcgReason).filter(Boolean));
     var file = null;
     try { file = new File([blob], name, {type: XLS_MIME}); } catch (e) { file = null; }
     if (file && navigator.share && navigator.canShare && navigator.canShare({files: [file]})){
