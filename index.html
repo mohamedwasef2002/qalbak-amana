@@ -1335,6 +1335,14 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
 #caseBox .dayfold[open]>summary::after{content:"\2212"}
 .dayfbody{padding:0 12px 12px;display:grid;gap:8px;min-width:0}
 .daysel{width:100%;max-width:100%;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:.95rem;padding:6px 10px}
+.reqtag{font-size:.85rem;font-weight:700;color:#b42318;margin-inline-start:4px}
+.reqmiss{outline:2px solid #b42318 !important;outline-offset:3px;border-radius:10px}
+.reqdlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
+.reqcard{background:#fff;color:#111;max-width:420px;width:100%;border-radius:14px;padding:18px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.reqcard h2{font-size:1.1rem;margin:0 0 8px}
+.reqcard ul{margin:6px 0 10px;padding-inline-start:20px}
+.ecgq{margin:8px 0}
+.ecgbtns{display:inline-flex;gap:6px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -1618,7 +1626,7 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
       </section>
 
       <details class="rfbox no-print" id="regBox">
-        <summary>بيانات السجل <span class="optional">اختياري</span> <span class="rfcount" id="regCount"></span></summary>
+        <summary>بيانات السجل <span class="reqtag">نوع الزيارة مطلوب</span> <span class="rfcount" id="regCount"></span></summary>
         <div class="rfbody">
           <p class="fhint">دي خانات الدفتر بس. مش لازم تتملى عشان النتيجة تظهر.</p>
           <fieldset>
@@ -1641,7 +1649,7 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
     <aside class="side" aria-label="النتيجة">
       <div class="pidbox no-print" id="pidBox">
         <p class="pidtitle">بيانات المريض</p>
-        <div class="field"><label for="patientId">اسم المريض <span class="optional">اختياري</span></label>
+        <div class="field"><label for="patientId">اسم المريض <span class="reqtag">مطلوب</span></label>
           <div class="inp"><input id="patientId" data-in="patientId" maxlength="60" autocomplete="off" placeholder="مثال: أ. محمد"></div>
           <div class="nmsug" id="nmSug" hidden><p class="fhint">أسماء اتسجلت على الجهاز ده قبل كده (اختار واحد):</p><div class="nmopts" id="nmOpts"></div></div></div>
         <p class="repeatnote" id="repeatNote" role="status" hidden></p>
@@ -1812,7 +1820,7 @@ var CH = {"lab":{"nodm":{"70-74":{"M_NS":[[37,40,43,46,50],[31,33,36,40,43],[26,
 var PRESET = null;
 
 var EX = {sex:'m', age:'55', smoker:true, dm:false, hba1c:'', sbp:'150', dbp:'90', hasLab:true, cholUnit:'mmol', chol:'6', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, sedentary:false, famHx:false, dyslip:false};
-var BLANK = {patientId:'', famFile:'', phone:'', sex:null, age:'', smoker:null, dm:null, hba1c:'', sbp:'', dbp:'', glu:'', gluKind:null, hasLab:null, cholUnit:null, chol:'', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, htnTx:null, dmTx:null, sedentary:false, famHx:false, dyslip:false, visitType:null, visitDate:'', dmKind:null, htnKind:null, drugName:'', dob:'', natId:''};
+var BLANK = {patientId:'', famFile:'', phone:'', ecgDone:null, ecgRes:null, sex:null, age:'', smoker:null, dm:null, hba1c:'', sbp:'', dbp:'', glu:'', gluKind:null, hasLab:null, cholUnit:null, chol:'', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, htnTx:null, dmTx:null, sedentary:false, famHx:false, dyslip:false, visitType:null, visitDate:'', dmKind:null, htnKind:null, drugName:'', dob:'', natId:''};
 /* Daily tally state (counters only). TT.c = counts by key, TT.h = history of keys for undo, TT.d = day. */
 var TT = null, TT_MEM = false, ADDED_SIG = null;
 
@@ -2257,6 +2265,8 @@ function regValues(k, s, o){
     V['سكر + ضغط (جديد/متردد)'] = dm && htn ? combo.join(' / ') : '';
     V['الموقف من التدخين (مدخن/غير مدخن)'] = s.smoker === true ? 'مدخن' : s.smoker === false ? 'غير مدخن' : '';
     V['التاريخ المرضي لأفراد الاسرة من الدرجة الأولي'] = s.famHx ? 'نعم' : '';
+    V['رسم قلب (جديد/متابعة)'] = ecgWord(s);
+    V['رسم قلب (طبيعي/غير طبيعي)'] = ecgResWord(s);
     V['تقييم المخاطر القلبية (اقل من5 / 5 -10 / 10-20 / اكبر من 20)'] = risk;
     V['الاجراءات المتخذة (ضغط/سكر/ستاتين/اسبرين)'] = regActions(o);
     V['الاحالة'] = regRefApplies(o) ? 'نعم' : 'لا';
@@ -2524,12 +2534,15 @@ function lstCase(s, o){
 function lstSig(c){ return JSON.stringify(caseState(c.st || {})); }
 function lstAdd(){
   lstCheck();
+  var miss = reqMissing();
+  if (miss.length){ reqShow(miss); lstMsg('الحالة لسه ناقصة. شوف الخانات اللي متعلّمة.'); return; }
   if (!LAST || !LAST.ok){ lstMsg('الحالة لسه ناقصة. كمّل الخانات الأساسية الأول.'); return; }
   var c = lstCase(S, LAST), sig = lstSig(c);
   if (LST.c.some(function(x){ return lstSig(x) === sig; })){
     lstMsg('الحالة دي موجودة في القايمة قبل كده. لو حالة تانية، غيّر حاجة في الخانات الأول.');
     return;
   }
+  if (samePersonIn(LST.c, c, null)){ reqShow([{k: 'patientId', t: SAME_TXT}], 'الحالة دي متسجلة قبل كده'); lstMsg('الحالة دي متسجلة قبل كده.'); return; }
   c.id = syNewId(); c.dev = syDevice(); c.unit = unitKeyVal(); c.day = LST.d; c.ed = new Date().toISOString();
   LST.c.push(c);
   lstSave(); lstRender();
@@ -2714,6 +2727,8 @@ function lstSaveDay(day, list){
 /* Saves the edited case in place (same id, same day, same time). The sync queue gets the new row, so the sheet row is updated. */
 function caseEditSave(){
   var ed = CASE_EDIT; if (!ed) return;
+  var miss = reqMissing();
+  if (miss.length){ reqShow(miss); lstMsg('الحالة لسه ناقصة. شوف الخانات اللي متعلّمة.'); return; }
   if (!LAST || !LAST.ok){ lstMsg('الحالة لسه ناقصة. كمّل الخانات الأساسية الأول.'); return; }
   var today = ed.day === todayISO(), list;
   if (today){ lstCheck(); list = LST.c; } else list = lstLoadDay(ed.day).c;
@@ -2724,7 +2739,9 @@ function caseEditSave(){
     lstMsg('الحالة دي مش موجودة دلوقتي، يمكن اتشالت. مفيش حاجة اتغيّرت.');
     return;
   }
-  var c = list[i], up = lstCase(S, LAST);
+  var up0 = lstCase(S, LAST);
+  if (samePersonIn(list, up0, ed.id)){ reqShow([{k: 'patientId', t: SAME_TXT}], 'الحالة دي متسجلة قبل كده'); lstMsg('الحالة دي متسجلة قبل كده.'); return; }
+  var c = list[i], up = up0;
   c.nm = up.nm; c.nid = up.nid; c.dt = up.dt; c.st = up.st;
   c.id = ed.id; c.day = ed.day; c.dev = c.dev || syDevice(); c.unit = c.unit || unitKeyVal(); c.ed = new Date().toISOString();
   if (today) lstSave(); else lstSaveDay(ed.day, list);
@@ -2754,7 +2771,7 @@ function nurseRows(c){
 }
 function lstBarHTML(pos){
   return '<div class="lstbar no-print">'
-    + '<button class="btn lstbtn" type="button" data-lst="' + pos + '"' + (rpCanCase() ? '' : ' disabled') + '>' + (CASE_EDIT ? 'احفظ التعديل' : 'حفظ في حالات اليوم') + '</button>'
+    + '<button class="btn lstbtn" type="button" data-lst="' + pos + '"' + (!CASE_EDIT && isPristine(S) ? ' disabled' : '') + '>' + (CASE_EDIT ? 'احفظ التعديل' : 'حفظ في حالات اليوم') + '</button>'
     + (CASE_EDIT ? '<p class="fhint">الحالة دي هتتحدّث مكان القديمة في القايمة. مش هتتضاف حالة جديدة.</p>' : '<p class="fhint">لتجميع الحالات وإرسالها مرة واحدة من «حالات اليوم» تحت.</p>')
     + '<p class="copymsg lstmsg" role="status"></p></div>';
 }
@@ -3140,8 +3157,92 @@ function ecgHTML(o){
   else if (o.htnKind === 'new') due.push('ضغط جديد: رسم القلب من ضمن الفحوص عند التشخيص');
   if (o.dm && o.dmKind === 'new') due.push('سكر جديد: رسم قلب أساسي');
   if (!due.length) return '';
-  return '<p class="infobox ecg"><b>رسم القلب مستحق:</b> ' + due.map(esc).join('. و') + '. الأداة مابتقراش الرسم.</p>';
+  var yes = S.ecgDone === true, no = S.ecgDone === false;
+  var q = '<div class="ecgq"><p><b>رسم القلب اتعمل؟</b> <span class="ecgbtns">'
+    + '<button class="btn" type="button" data-key="ecgDone" data-val="true" aria-pressed="' + (yes ? 'true' : 'false') + '">اتعمل</button> '
+    + '<button class="btn" type="button" data-key="ecgDone" data-val="false" aria-pressed="' + (no ? 'true' : 'false') + '">لم يُعمل</button></span></p>';
+  if (yes) q += '<p><b>نتيجة الرسم:</b> <span class="ecgbtns">'
+    + '<button class="btn" type="button" data-key="ecgRes" data-val="n" aria-pressed="' + (S.ecgRes === 'n' ? 'true' : 'false') + '">طبيعي</button> '
+    + '<button class="btn" type="button" data-key="ecgRes" data-val="a" aria-pressed="' + (S.ecgRes === 'a' ? 'true' : 'false') + '">غير طبيعي</button></span></p>';
+  q += '</div>';
+  return '<p class="infobox ecg"><b>رسم القلب مستحق:</b> ' + due.map(esc).join('. و') + '. الأداة مابتقراش الرسم.</p>' + q;
 }
+
+/* v33b: ECG due rules (same as the due box), what the statement takes from a case. Reason T/U counts only when the ECG was done. */
+function ecgDueKind(s){
+  var t = [];
+  if (s.htn === true) t.push('known'); else if (s.htnKind === 'new') t.push('new');
+  if (s.dm === true && s.dmKind === 'new') t.push('new');
+  return t;
+}
+function ecgWord(s){ var t = ecgDueKind(s); if (!t.length || s.ecgDone !== true) return ''; return t.indexOf('new') >= 0 ? 'جديد' : 'متابعة'; }
+function ecgResWord(s){ if (s.ecgDone !== true || !ecgDueKind(s).length) return ''; return s.ecgRes === 'n' ? 'طبيعي' : s.ecgRes === 'a' ? 'غير طبيعي' : ''; }
+function xlsEcgFromRow(r){
+  var s = {};
+  try { s = typeof r.st === 'string' ? JSON.parse(r.st) : (r.st || {}); } catch (e) { s = {}; }
+  return {w: ecgWord(s), res: ecgResWord(s)};
+}
+/* v33b: fields a case cannot be saved without, in the order of the form. */
+var REQ_KEY = {'السن':'age','الجنس':'sex','هل بيدخن؟':'smoker','هل عنده سكر؟':'dm','معاك تحليل كوليسترول؟':'hasLab','الكوليسترول الكلي':'chol','الطول والوزن':'height','الرقم الكبير للضغط':'sbp','الرقم الصغير للضغط':'dbp','وحدة الكوليسترول (مول/لتر أو مجم/ديسيلتر)':'cholUnit'};
+var REQ_BAD = {age:'السن', sbp:'الرقم الكبير للضغط', dbp:'الرقم الصغير للضغط', glu:'السكر في الدم', hba1c:'نسبة السكر التراكمي', chol:'الكوليسترول', ldl:'LDL', height:'الطول', weight:'الوزن', bmi:'مؤشر كتلة الجسم (BMI)'};
+function reqMissing(){
+  var o = compute(S), out = [], seen = {};
+  function add(k, t){ if (!seen[k]){ seen[k] = true; out.push({k: k, t: t}); } }
+  if (!String(S.patientId == null ? '' : S.patientId).trim()) add('patientId', 'الاسم');
+  if (!S.visitType) add('visitType', 'نوع الزيارة: جديد ولا متردد (في «بيانات السجل»)');
+  (o.missing || []).forEach(function(m){ add(REQ_KEY[m] || 'form', m); });
+  Object.keys(o.errors || {}).forEach(function(k){ add(k, (REQ_BAD[k] || k) + ': القيمة مش مظبوطة، راجعها'); });
+  if (S.htn !== true && !S.htnKind) add('htnKind', 'حالة الضغط: معروف ولا جديد ولا مفيش ضغط');
+  if (S.dm === true && !S.dmKind) add('dmKind', 'السكر: جديد ولا متردد');
+  /* BMI feeds the statement columns L and M for every case, so it is needed whatever the lab answer is. */
+  if (!bmiInfo(S) && !o.errors.height && !o.errors.weight && !o.errors.bmi) add('height', 'الطول والوزن (أو مؤشر كتلة الجسم BMI)');
+  var due = ecgDueKind(S).length > 0;
+  if (due && S.ecgDone !== true && S.ecgDone !== false) add('ecgDone', 'رسم القلب: اتعمل ولا لأ');
+  if (due && S.ecgDone === true && S.ecgRes !== 'n' && S.ecgRes !== 'a') add('ecgRes', 'نتيجة رسم القلب: طبيعي ولا غير طبيعي');
+  return out;
+}
+function reqEl(k){
+  if (k === 'patientId') return document.getElementById('patientId');
+  if (k === 'htnKind') return document.querySelector('[data-key="htnKind"]') || document.getElementById('htnBlock');
+  if (k === 'ecgDone' || k === 'ecgRes') return document.querySelector('.ecgq');
+  if (k === 'hasLab') return document.querySelector('[data-key="hasLab"]');
+  return document.querySelector('[data-key="' + k + '"]') || document.getElementById(k) || document.querySelector('[data-in="' + k + '"]');
+}
+function reqShow(list, title){
+  var old = document.getElementById('reqDlg'); if (old) old.parentNode.removeChild(old);
+  var marked = document.querySelectorAll('.reqmiss');
+  for (var m = 0; m < marked.length; m++) marked[m].classList.remove('reqmiss');
+  var d = document.createElement('div');
+  d.id = 'reqDlg'; d.className = 'reqdlg';
+  d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'reqTitle');
+  d.innerHTML = '<div class="reqcard"><h2 id="reqTitle">' + esc(title || 'الحالة لسه ناقصة') + '</h2>'
+    + '<p>' + (title ? 'الحالة دي موجودة قبل كده:' : 'عشان نحفظ الحالة لازم تكمّل الخانات دي:') + '</p><ul>'
+    + list.map(function(x){ return '<li>' + esc(x.t) + '</li>'; }).join('') + '</ul>'
+    + '<p class="fhint">' + (title ? '' : 'الخانات الناقصة متعلّمة بإطار أحمر في الصفحة.') + '</p>'
+    + '<button class="btn primary" type="button" id="reqOk">تمام</button></div>';
+  document.body.appendChild(d);
+  var els = [];
+  list.forEach(function(x){ var el = reqEl(x.k); if (el){ el.classList.add('reqmiss'); els.push(el); } });
+  var first = els[0];
+  if (first){
+    var dt = first.closest ? first.closest('details') : null; if (dt) dt.open = true;
+    if (first.scrollIntoView) first.scrollIntoView({behavior: 'smooth', block: 'center'});
+  }
+  var ok = d.querySelector('#reqOk');
+  ok.addEventListener('click', function(){ if (d.parentNode) d.parentNode.removeChild(d); });
+  ok.focus();
+}
+function reqNorm(x){ return String(x == null ? '' : x).replace(/\s+/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase(); }
+/* A case with the same name, age and sex already in the list of the day is the same person: edit it instead. */
+function samePersonIn(list, c, skipId){
+  var hit = null;
+  (list || []).forEach(function(x){
+    if (hit || !x || x.id === skipId || !x.st || !c.st) return;
+    if (reqNorm(x.nm) === reqNorm(c.nm) && String(x.st.age) === String(c.st.age) && x.st.sex === c.st.sex) hit = x;
+  });
+  return hit;
+}
+var SAME_TXT = 'الشخص ده متسجل في حالات اليوم بنفس الاسم والسن والنوع. لو نفس الحالة عدّلها من القايمة بدل ما تضيف واحدة تانية.';
 
 /* Screening reminder for people 40+ without diabetes (f08 p.1). Due dates only. */
 /* HbA1c text for a person without diabetes (lecture bands: 6 to 6.4 pre-diabetes, 6.5 and above diabetic range). Empty below 6. */
@@ -3593,11 +3694,11 @@ function render(){
   var res = $('result');
   var top = dangerHTML(o) + (CASE_FROM && !isPristine(S) ? caseNoteHTML() : '');
   if (isPristine(S)) res.innerHTML = emptyHTML();
-  else if (!o.ok) res.innerHTML = top + urgentHTML(o) + pendingHTML(o);
+  else if (!o.ok) res.innerHTML = top + urgentHTML(o) + lstBarHTML('t') + pendingHTML(o);
   else res.innerHTML = top + urgentHTML(o) + lstBarHTML('t') + readyHTML(o);
   secAriaAll();
   $('labBox').hidden = S.hasLab !== true;
-  $('bmiBox').hidden = S.hasLab !== false;
+  $('bmiBox').hidden = false;
   $('dmBox').hidden = S.dm === null;
   $('dmBox').classList.toggle('nm-hide', S.dm === false);
   $('drugBox').hidden = !(S.dm === true || S.htn === true);
@@ -3717,7 +3818,7 @@ document.addEventListener('click', function(e){
     else {
       var was = String(S[key]) === val;
       if (was) S[key] = null;
-      else if (key === 'smoker' || key === 'dm' || key === 'hasLab') S[key] = (val === 'true');
+      else if (key === 'smoker' || key === 'dm' || key === 'hasLab' || key === 'ecgDone') S[key] = (val === 'true');
       else S[key] = val;
     }
     txNorm(); dropDrugIfOff(pd, ph);
@@ -4726,9 +4827,9 @@ var UNIT_DEFAULT = 'وحدة طب الأسرة بعزب القصر';
 var XLS_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 var XLS_MONTHS = ['يناير', 'فبراير', 'مارس', 'ابريل', 'مايو', 'يونيو', 'يوليو', 'اغسطس', 'سبتمبر', 'اكتوبر', 'نوڤمبر', 'ديسمبر'];
 /* Count columns of the statement (letters). Empty by design: T to W (ECG) and AF (health education). */
-var XLS_COUNT = ['D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'X', 'Y', 'Z', 'AA', 'AB', 'AC', 'AD', 'AE', 'AG', 'AH', 'AI', 'AJ', 'AK'];
+var XLS_COUNT = ['D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', 'AA', 'AB', 'AC', 'AD', 'AE', 'AG', 'AH', 'AI', 'AJ', 'AK'];
 var XLS_NOTE = [
-  'ملاحظة: خانات رسم القلب (من T لحد W) والتثقيف الصحي (AF) التطبيق مابيسجلهاش، فبتفضل فاضية.',
+  'ملاحظة: رسم القلب بيتسجل من الحالة نفسها: T أو U للسبب (جديد أو متابعة) لما الرسم يتعمل، و V أو W للنتيجة. التثقيف الصحي (AF) التطبيق مابيسجلهاش، فبيفضل فاضي.',
   'الإجراءات (من AG لحد AJ) دي اقتراحات التطبيق للدكتور، مش علاج اتصرف فعلاً. والحالة اللي مفيهاش بيان معين مابتتحسبش في الخانة دي.'
 ];
 
@@ -4782,6 +4883,9 @@ function xlsCountsFromRow(r){
   if (act.indexOf('سكر: حسب') >= 0) n.AH = 1;
   if (act.indexOf('ستاتين') >= 0) n.AI = 1;
   if (act.indexOf('أسبرين') >= 0) n.AJ = 1;
+  var ec = xlsEcgFromRow(r);
+  if (ec.w === 'جديد') n.T = 1; else if (ec.w === 'متابعة') n.U = 1;
+  if (ec.res === 'طبيعي') n.V = 1; else if (ec.res === 'غير طبيعي') n.W = 1;
   if (r.ref === 'نعم') n.AK = 1;
   return n;
 }
