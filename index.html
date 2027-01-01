@@ -1545,8 +1545,15 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
         <summary>عوامل خطر تانية <span class="optional">اختياري</span> <span class="rfcount" id="rfCount"></span></summary>
         <div class="rfbody">
           <p class="fhint">السمنة بتتحسب لوحدها لما مؤشر الكتلة يزيد عن 30. أي حاجة مش متعلّمة هنا معناها إنها مش متسجلة، مش إنها مش موجودة.</p>
+          <fieldset class="famfs">
+            <legend>تاريخ عائلي لمرض قلب مبكر</legend>
+            <div class="seg" role="group" aria-label="تاريخ عائلي لمرض قلب مبكر">
+              <button type="button" data-key="famHx" data-val="true" aria-pressed="false">يوجد</button>
+              <button type="button" data-key="famHx" data-val="false" aria-pressed="false">لا يوجد</button>
+            </div>
+            <p class="fhint">قريب من الدرجة الأولى (أب، أم، أخ، أخت، ابن، بنت) اتعمله مرض قلب مبكر: الراجل قبل 50 سنة، والست قبل 60 سنة.</p>
+          </fieldset>
           <div class="checks">
-            <label class="check"><input type="checkbox" data-check="famHx"><span class="ct">تاريخ عائلي لمرض قلب مبكر<small>قريب من الدرجة الأولى (أب، أم، أخ، أخت، ابن، بنت) اتعمله مرض قلب أو شرايين مبكر: الراجل قبل 50 سنة، والست قبل 60 سنة.</small></span></label>
             <label class="check"><input type="checkbox" data-check="sedentary"><span class="ct">قلة حركة</span></label>
             <label class="check"><input type="checkbox" data-check="dyslip"><span class="ct">دهون عالية / كوليسترول عالي معروف</span></label>
           </div>
@@ -1625,6 +1632,44 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
         </div>
       </section>
 
+      <details class="rfbox no-print" id="actBox">
+        <summary>رسم القلب والإجراءات والإحالة <span class="optional">اختياري</span></summary>
+        <div class="rfbody">
+          <div class="hidden-box" id="ecgWhyBox" hidden>
+            <div class="field">
+              <label for="ecgWhy">سبب عدم عمل رسم القلب</label>
+              <div class="inp"><input id="ecgWhy" data-in="ecgWhy" maxlength="140" autocomplete="off" placeholder="اكتب السبب"></div>
+              <p class="fhint">بيتكتب بإيدك وبيفضل على الجهاز. الدفتر مالوش خانة للسبب.</p>
+            </div>
+          </div>
+          <fieldset>
+            <legend>الإجراءات المتخذة</legend>
+            <p class="fhint">علّم اللي اتعمل فعلاً. الخانات دي بتتسجل في البيان (من AG لحد AJ). «لا يحتاج علاج دلوقتي» إجراء مسجل، ومش بيتحسب علاج.</p>
+            <div class="checks">
+              <label class="check"><input type="checkbox" data-check="actBp"><span class="ct">ضغط</span></label>
+              <label class="check"><input type="checkbox" data-check="actDm"><span class="ct">سكر</span></label>
+              <label class="check"><input type="checkbox" data-check="actSt"><span class="ct">ستاتين</span></label>
+              <label class="check"><input type="checkbox" data-check="actAsp"><span class="ct">أسبرين</span></label>
+              <label class="check"><input type="checkbox" data-check="actNone"><span class="ct">لا يحتاج علاج دلوقتي</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>فيه إحالة؟</legend>
+            <div class="seg" role="group" aria-label="فيه إحالة">
+              <button type="button" data-key="refOn" data-val="yes" aria-pressed="false">نعم، فيه إحالة</button>
+              <button type="button" data-key="refOn" data-val="no" aria-pressed="false">لا</button>
+            </div>
+            <p class="fhint">لو مخترتش حاجة، والحالة فيها سبب إحالة ظاهر، البرنامج بيسجلها لوحده. راجعه قبل ما تختار «لا».</p>
+          </fieldset>
+          <div class="hidden-box" id="refPlaceBox" hidden>
+            <div class="field">
+              <label for="refPlace">اسم المكان اللي بيتم التحويل عليه</label>
+              <div class="inp"><input id="refPlace" data-in="refPlace" maxlength="60" autocomplete="off" placeholder="مثال: مستشفى الخارجة العام"></div>
+              <p class="fhint">بيظهر في سجل الإحالة بس، ومش بيتبعت للشيت.</p>
+            </div>
+          </div>
+        </div>
+      </details>
       <details class="rfbox no-print" id="regBox">
         <summary>بيانات السجل <span class="reqtag">نوع الزيارة مطلوب</span> <span class="rfcount" id="regCount"></span></summary>
         <div class="rfbody">
@@ -1640,6 +1685,11 @@ html.lite details.sec.v15>summary{background:color-mix(in srgb,var(--acc) 10%,va
             <label for="visitDate">تاريخ الزيارة</label>
             <div class="inp"><input id="visitDate" type="date" data-in="visitDate"></div>
             <p class="fhint">لو مكتبتهوش، بياخد تاريخ النهارده على الجهاز.</p>
+          </div>
+          <div class="field">
+            <label for="edu">التثقيف الصحي <span class="optional">اختياري</span></label>
+            <div class="inp"><input id="edu" data-in="edu" maxlength="140" autocomplete="off" placeholder="اللي اتقال للمريض"></div>
+            <p class="fhint">النص بيفضل على الجهاز ومش بيتبعت للشيت. الخانة بتتحسب في البيان لما يتكتب حاجة.</p>
           </div>
         </div>
       </details>
@@ -1820,7 +1870,7 @@ var CH = {"lab":{"nodm":{"70-74":{"M_NS":[[37,40,43,46,50],[31,33,36,40,43],[26,
 var PRESET = null;
 
 var EX = {sex:'m', age:'55', smoker:true, dm:false, hba1c:'', sbp:'150', dbp:'90', hasLab:true, cholUnit:'mmol', chol:'6', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, sedentary:false, famHx:false, dyslip:false};
-var BLANK = {patientId:'', famFile:'', phone:'', ecgDone:null, ecgRes:null, sex:null, age:'', smoker:null, dm:null, hba1c:'', sbp:'', dbp:'', glu:'', gluKind:null, hasLab:null, cholUnit:null, chol:'', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, htnTx:null, dmTx:null, sedentary:false, famHx:false, dyslip:false, visitType:null, visitDate:'', dmKind:null, htnKind:null, drugName:'', dob:'', natId:''};
+var BLANK = {patientId:'', famFile:'', phone:'', ecgDone:null, ecgRes:null, sex:null, age:'', smoker:null, dm:null, hba1c:'', sbp:'', dbp:'', glu:'', gluKind:null, hasLab:null, cholUnit:null, chol:'', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, htnTx:null, dmTx:null, sedentary:false, famHx:null, dyslip:false, visitType:null, visitDate:'', dmKind:null, htnKind:null, drugName:'', dob:'', natId:'', ecgKind:null, ecgWhy:'', refOn:null, refPlace:'', edu:'', actBp:false, actDm:false, actSt:false, actAsp:false, actNone:false};
 /* Daily tally state (counters only). TT.c = counts by key, TT.h = history of keys for undo, TT.d = day. */
 var TT = null, TT_MEM = false, ADDED_SIG = null;
 
@@ -2210,7 +2260,17 @@ function regAgeBand(s){
   if (a === null || !Number.isFinite(a) || a < 18) return '';
   return a <= 39 ? '18-40' : a <= 65 ? '40-65' : '>65';
 }
-/* Suggested actions from the plan. They are suggestions for the doctor, marked as such. */
+/* v34: actions the doctor ticked on the form (they feed the treatment columns AG to AJ). Text is fixed, split on the Arabic comma. */
+function regActsTaken(s){
+  var A = [];
+  if (s.actBp === true) A.push('ضغط');
+  if (s.actDm === true) A.push('سكر');
+  if (s.actSt === true) A.push('ستاتين');
+  if (s.actAsp === true) A.push('أسبرين');
+  if (s.actNone === true) A.push('لا يحتاج علاج دلوقتي');
+  return A.join('، ');
+}
+/* Suggested actions from the plan. They are suggestions for the doctor, marked as such (result text only, not the statement). */
 function regActions(o){
   var A = [];
   if (o.bpAbove) A.push('ضغط: نمط حياة');
@@ -2220,6 +2280,7 @@ function regActions(o){
   return A.length ? 'مقترح: ' + A.join('، ') : '';
 }
 /* Referral applies on a danger reading, the urgent BP rule, or a risk above 20%. */
+function regRefOn(s, o){ if (s.refOn === 'yes') return true; if (s.refOn === 'no') return false; return regRefApplies(o); }
 function regRefApplies(o){ return dangerList(o).length > 0 || !!o.urgent || !!o.override || o.cat === 'gt20' || (!!o.refer && o.refer.length > 0); }
 /* Follow-up date applies only when a date is set (same rule as the report: not urgent, a risk band exists). */
 /* Date n days after an ISO date (used for the recall and referral follow-up days). */
@@ -2268,17 +2329,18 @@ function regValues(k, s, o){
     V['رسم قلب (جديد/متابعة)'] = ecgWord(s);
     V['رسم قلب (طبيعي/غير طبيعي)'] = ecgResWord(s);
     V['تقييم المخاطر القلبية (اقل من5 / 5 -10 / 10-20 / اكبر من 20)'] = risk;
-    V['الاجراءات المتخذة (ضغط/سكر/ستاتين/اسبرين)'] = regActions(o);
-    V['الاحالة'] = regRefApplies(o) ? 'نعم' : 'لا';
+    V['الاجراءات المتخذة (ضغط/سكر/ستاتين/اسبرين)'] = regActsTaken(s);
+    V['الاحالة'] = regRefOn(s, o) ? 'نعم' : 'لا';
     V['تاريخ المتابعة القادمة طبقا لتقييم المخاطر القلبية'] = regFollowDate(s, o);
   }
   if (k === 'referral'){
     V['التاريخ'] = d;
     V['اسم المريض'] = P.name; V['رقم الملف العائلى'] = P.file; V['رقم الموبايل'] = P.phone;
     V['سبب الاحاله'] = regReason(o);
+    V['جهه التحويل'] = s.refPlace ? String(s.refPlace) : '';
     V['نوع التحويل (علاج/فحوصات/حجز/اخرى)'] = 'علاج';
     V['حاله طارئه /عاديه'] = (dangerList(o).length > 0 || o.urgent) ? 'طارئه' : 'عاديه';
-    if (regRefApplies(o)){ var r1 = addDaysISO(visitISO(s), 3), r2 = addDaysISO(r1, 2), r3 = addDaysISO(r2, 2); V['متابعه (1)'] = fmtDMY(r1); V['متابعه (2)'] = fmtDMY(r2); V['متابعه (3)'] = fmtDMY(r3); }
+    if (regRefOn(s, o)){ var r1 = addDaysISO(visitISO(s), 3), r2 = addDaysISO(r1, 2), r3 = addDaysISO(r2, 2); V['متابعه (1)'] = fmtDMY(r1); V['متابعه (2)'] = fmtDMY(r2); V['متابعه (3)'] = fmtDMY(r3); }
   }
   if (k === 'followup'){
     V['التاريخ'] = d;
@@ -2508,7 +2570,7 @@ function lstMsg(t){
 }
 /* What is kept of a case: the form fields the case is worked out from. Never the drug, the phone, the file number or the date of birth.
  * Name and national ID are kept only when they were typed. The register fields and the advice are worked out again from these fields when a file is made. */
-var LST_SKIP = ['drugName', 'famFile', 'phone', 'dob'];
+var LST_SKIP = ['drugName', 'famFile', 'phone', 'dob', 'refPlace', 'edu', 'ecgWhy'];
 function caseState(s){
   var st = clone(BLANK);
   Object.keys(BLANK).forEach(function(k){ if (LST_SKIP.indexOf(k) < 0 && s[k] !== undefined) st[k] = s[k]; });
@@ -2706,7 +2768,7 @@ function caseEditStart(day, idx){
   st.patientId = String(c.nm || '').slice(0, 60);
   st.natId = String(c.nid || st.natId || '').slice(0, 20);
   /* Phone, file number, date of birth and drug are not kept with a case, so they are cleared, not carried into this case. */
-  st.famFile = ''; st.phone = ''; st.dob = ''; st.drugName = '';
+  st.famFile = ''; st.phone = ''; st.dob = ''; st.drugName = ''; st.edu = ''; st.refPlace = ''; st.ecgWhy = '';
   S = st; isExample = false; bmiOpen = !!S.bmi; OPEN = {}; ADDED_SIG = null; CASE_FROM = false; NM_CLOSED = true;
   var rz = $('result'); if (rz) rz.innerHTML = '';
   personPersist();
@@ -2809,7 +2871,7 @@ function lstRender(){
 function isPristine(s){
   return !s.patientId && s.sex === null && s.smoker === null && s.dm === null && s.hasLab === null && s.gluKind === null && !s.glu && !s.age && !s.sbp && !s.dbp &&
     !s.chol && !s.ldl && !s.height && !s.weight && !s.bmi && !s.ascvd && !s.ckd && !s.dmTod && !s.intol && !s.hba1c && !s.htn &&
-    !s.sedentary && !s.famHx && !s.dyslip && !s.visitType && !s.visitDate && !s.dmKind && !s.htnKind && !s.drugName && !s.dob && !s.natId;
+    !s.sedentary && !s.famHx && !s.dyslip && !s.visitType && !s.visitDate && !s.dmKind && !s.htnKind && !s.drugName && !s.dob && !s.natId && !s.ecgKind && !s.ecgWhy && !s.refOn && !s.refPlace && !s.edu && !s.actBp && !s.actDm && !s.actSt && !s.actAsp && !s.actNone;
 }
 
 /* ---------- Gauge ---------- */
@@ -2972,7 +3034,7 @@ function regPersonClear(){ regPersonSave({name: '', file: '', phone: ''}); }
 function regsList(s, o){
   var L = ['daily'];
   if (!o || !o.ok) return L;
-  if (regRefApplies(o)) L.push('referral');
+  if (regRefOn(s, o)) L.push('referral');
   if (regFollowApplies(o)) L.push('followup');
   return L;
 }
@@ -3164,6 +3226,10 @@ function ecgHTML(o){
   if (yes) q += '<p><b>نتيجة الرسم:</b> <span class="ecgbtns">'
     + '<button class="btn" type="button" data-key="ecgRes" data-val="n" aria-pressed="' + (S.ecgRes === 'n' ? 'true' : 'false') + '">طبيعي</button> '
     + '<button class="btn" type="button" data-key="ecgRes" data-val="a" aria-pressed="' + (S.ecgRes === 'a' ? 'true' : 'false') + '">غير طبيعي</button></span></p>';
+  if (yes) q += '<p><b>الرسم ده جديد ولا متابعة؟</b> <span class="ecgbtns">'
+    + '<button class="btn" type="button" data-key="ecgKind" data-val="new" aria-pressed="' + (S.ecgKind === 'new' ? 'true' : 'false') + '">جديد</button> '
+    + '<button class="btn" type="button" data-key="ecgKind" data-val="fu" aria-pressed="' + (S.ecgKind === 'fu' ? 'true' : 'false') + '">متابعة</button></span></p>'
+    + '<p class="fhint">«متابعة» هنا بتخص رسم القلب بس، ومالهاش علاقة بتاريخ المتابعة القادمة.</p>';
   q += '</div>';
   return '<p class="infobox ecg"><b>رسم القلب مستحق:</b> ' + due.map(esc).join('. و') + '. الأداة مابتقراش الرسم.</p>' + q;
 }
@@ -3175,7 +3241,7 @@ function ecgDueKind(s){
   if (s.dm === true && s.dmKind === 'new') t.push('new');
   return t;
 }
-function ecgWord(s){ var t = ecgDueKind(s); if (!t.length || s.ecgDone !== true) return ''; return t.indexOf('new') >= 0 ? 'جديد' : 'متابعة'; }
+function ecgWord(s){ var t = ecgDueKind(s); if (!t.length || s.ecgDone !== true) return ''; if (s.ecgKind === 'new') return 'جديد'; if (s.ecgKind === 'fu') return 'متابعة'; return t.indexOf('new') >= 0 ? 'جديد' : 'متابعة'; }
 function ecgResWord(s){ if (s.ecgDone !== true || !ecgDueKind(s).length) return ''; return s.ecgRes === 'n' ? 'طبيعي' : s.ecgRes === 'a' ? 'غير طبيعي' : ''; }
 function xlsEcgFromRow(r){
   var s = {};
@@ -3190,6 +3256,7 @@ function reqMissing(){
   function add(k, t){ if (!seen[k]){ seen[k] = true; out.push({k: k, t: t}); } }
   if (!String(S.patientId == null ? '' : S.patientId).trim()) add('patientId', 'الاسم');
   if (!S.visitType) add('visitType', 'نوع الزيارة: جديد ولا متردد (في «بيانات السجل»)');
+  if (S.refOn === 'yes' && !String(S.refPlace || '').trim()) add('refPlace', 'مكان التحويل: اكتب اسم المكان اللي بيتم التحويل عليه');
   (o.missing || []).forEach(function(m){ add(REQ_KEY[m] || 'form', m); });
   Object.keys(o.errors || {}).forEach(function(k){ add(k, (REQ_BAD[k] || k) + ': القيمة مش مظبوطة، راجعها'); });
   if (S.htn !== true && !S.htnKind) add('htnKind', 'حالة الضغط: معروف ولا جديد ولا مفيش ضغط');
@@ -3738,6 +3805,8 @@ function syncUI(){
     else on = String(S[key]) === val;
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
+  var ewb = $('ecgWhyBox'); if (ewb) ewb.hidden = !(ecgDueKind(S).length && S.ecgDone === false);
+  var rpb = $('refPlaceBox'); if (rpb) rpb.hidden = S.refOn !== 'yes';
   var checks = document.querySelectorAll('[data-check]');
   for (var c = 0; c < checks.length; c++){ checks[c].checked = !!S[checks[c].getAttribute('data-check')]; }
   nmRefresh();
@@ -3818,7 +3887,7 @@ document.addEventListener('click', function(e){
     else {
       var was = String(S[key]) === val;
       if (was) S[key] = null;
-      else if (key === 'smoker' || key === 'dm' || key === 'hasLab' || key === 'ecgDone') S[key] = (val === 'true');
+      else if (key === 'smoker' || key === 'dm' || key === 'hasLab' || key === 'ecgDone' || key === 'famHx') S[key] = (val === 'true');
       else S[key] = val;
     }
     txNorm(); dropDrugIfOff(pd, ph);
@@ -4826,11 +4895,11 @@ var XLS_BUSY = false;
 var UNIT_DEFAULT = 'وحدة طب الأسرة بعزب القصر';
 var XLS_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 var XLS_MONTHS = ['يناير', 'فبراير', 'مارس', 'ابريل', 'مايو', 'يونيو', 'يوليو', 'اغسطس', 'سبتمبر', 'اكتوبر', 'نوڤمبر', 'ديسمبر'];
-/* Count columns of the statement (letters). Empty by design: T to W (ECG) and AF (health education). */
-var XLS_COUNT = ['D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', 'AA', 'AB', 'AC', 'AD', 'AE', 'AG', 'AH', 'AI', 'AJ', 'AK'];
+/* Count columns of the statement (letters). Every one of them is a count from the form (v34: AF education flag added). */
+var XLS_COUNT = ['D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', 'AA', 'AB', 'AC', 'AD', 'AE', 'AF', 'AG', 'AH', 'AI', 'AJ', 'AK'];
 var XLS_NOTE = [
-  'ملاحظة: رسم القلب بيتسجل من الحالة نفسها: T أو U للسبب (جديد أو متابعة) لما الرسم يتعمل، و V أو W للنتيجة. التثقيف الصحي (AF) التطبيق مابيسجلهاش، فبيفضل فاضي.',
-  'الإجراءات (من AG لحد AJ) دي اقتراحات التطبيق للدكتور، مش علاج اتصرف فعلاً. والحالة اللي مفيهاش بيان معين مابتتحسبش في الخانة دي.'
+  'ملاحظة: خانات رسم القلب (من T لحد W) بتتملى أوتوماتيك من اختيارات رسم القلب في الفورم: جديد أو متابعة في T أو U لما الرسم يتعمل وده مستحق، والنتيجة في V أو W. سبب عدم عمل الرسم بيفضل على الجهاز لأن الدفتر مالوش خانة ليه.',
+  'الإجراءات (من AG لحد AJ) بتتملى من خيارات «الإجراءات المتخذة» في الفورم. «لا يحتاج علاج دلوقتي» مش بيتحسب في أي عمود منها لأنه مش علاج. التثقيف الصحي (AF) بيتكتب بإيدك وبيتحسب لما يتكتب. الإحالة (AK) من اختيار «فيه إحالة؟»، ولو مااتخترش بتتسجل لو فيه سبب ظاهر.'
 ];
 
 /* Unit of this session. Set at the gate and fixed until the tab is closed or the gate is locked again.
@@ -4863,6 +4932,8 @@ function xlsEsc(s){
 }
 /* Counts of one case, keyed by column letter (1 where the case falls in the column). */
 var XLS_RISK_COL = {'أقل من 5': 'AB', '5-10': 'AC', '10-20': 'AD', 'أكبر من 20': 'AE'};
+/* Form state carried by a de-identified row (the st text); empty object when missing or broken. */
+function xlsStOf(r){ var s = {}; try { s = typeof r.st === 'string' ? JSON.parse(r.st) : (r.st || {}); } catch (e) { s = {}; } return s || {}; }
 /* Counts of one de-identified row, keyed by column letter (1 where the case falls in the column). */
 function xlsCountsFromRow(r){
   r = r || {};
@@ -4878,11 +4949,12 @@ function xlsCountsFromRow(r){
   if (r.smk === 'مدخن') n.X = 1; else if (r.smk === 'غير مدخن') n.Y = 1;
   if (r.fam === 'نعم') n.Z = 1; else n.AA = 1;
   if (XLS_RISK_COL[r.risk]) n[XLS_RISK_COL[r.risk]] = 1;
-  var act = r.act || '';
-  if (act.indexOf('ضغط: نمط حياة') >= 0) n.AG = 1;
-  if (act.indexOf('سكر: حسب') >= 0) n.AH = 1;
+  var act = String(r.act || '').split('، ');
+  if (act.indexOf('ضغط') >= 0) n.AG = 1;
+  if (act.indexOf('سكر') >= 0) n.AH = 1;
   if (act.indexOf('ستاتين') >= 0) n.AI = 1;
   if (act.indexOf('أسبرين') >= 0) n.AJ = 1;
+  if (xlsStOf(r).eduOn === true) n.AF = 1;
   var ec = xlsEcgFromRow(r);
   if (ec.w === 'جديد') n.T = 1; else if (ec.w === 'متابعة') n.U = 1;
   if (ec.res === 'طبيعي') n.V = 1; else if (ec.res === 'غير طبيعي') n.W = 1;
@@ -5060,7 +5132,7 @@ function syCfgLoad(){ return {url: String(QA_ENDPOINT || ''), key: ssGetSafe('qa
 function syQLoad(){ var q = syJsonGet(syQKey(), []); return Array.isArray(q) ? q : []; }
 function syQSave(q){ sySet(syQKey(), q); }
 /* The form state of a case as text, without the name and national ID (they have their own columns). */
-function syStJson(s){ var x = clone(s); delete x.patientId; delete x.natId; LST_SKIP.forEach(function(k){ delete x[k]; }); return JSON.stringify(x); }
+function syStJson(s){ var x = clone(s); x.eduOn = String(s.edu || '').trim() !== ''; delete x.patientId; delete x.natId; LST_SKIP.forEach(function(k){ delete x[k]; }); return JSON.stringify(x); }
 /* One row per case. Name and national ID go only in their own columns (Sheet v2); phone, file number, drug and birth date never enter this object. */
 function syRow(c){
   return withCase(c, function(s, o){
