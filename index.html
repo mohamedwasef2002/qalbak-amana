@@ -1756,14 +1756,6 @@ details.sec,details.rfbox,details.tally{box-shadow:none}
         <div class="field"><label for="phone">رقم الموبايل</label>
           <div class="inp"><input id="phone" data-in="phone" type="tel" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="01xxxxxxxxx"></div>
           <p class="fhint">بيتحفظوا على الجهاز ده بس. بيدخلوا في الدفاتر الـ3، ورسالة التمريض، ورسالة الدكتور، وملف الـ PDF لو اخترت. الحالة الجديدة بتمسحهم.</p></div>
-        <div class="field" id="ecgDevBox">
-          <span class="flabel">الوحدة فيها جهاز رسم قلب؟</span>
-          <div class="seg small" role="group" aria-label="الوحدة فيها جهاز رسم قلب">
-            <button type="button" data-ecgdev="yes" aria-pressed="true">نعم</button>
-            <button type="button" data-ecgdev="no" aria-pressed="false">لأ</button>
-          </div>
-          <p class="fhint">الاختيار ده بيتحفظ على الجهاز ده بس، ومبيتبعتش للشيت. لو «لأ»، رسم القلب بيبقى اختياري في كل زيارة.</p>
-        </div>
         <button class="linkbtn" id="nurseSetBtn" type="button" aria-haspopup="dialog">أرقام التمريض</button>
       </section>
 
@@ -1817,19 +1809,40 @@ details.sec,details.rfbox,details.tally{box-shadow:none}
             <p class="ferr" id="e-dbp" hidden></p>
           </div>
         </div>
+        <fieldset>
+          <legend>هل عنده ضغط؟</legend>
+          <div class="seg" role="group" aria-label="الضغط">
+            <button type="button" data-key="htnAns" data-val="yes" aria-pressed="false">نعم</button>
+            <button type="button" data-key="htnAns" data-val="no" aria-pressed="false">لا</button>
+          </div>
+        </fieldset>
         <div class="subq nm-hide" id="htnBlock">
-          <fieldset>
-            <legend>حالة الضغط <span class="optional">اختياري</span></legend>
-            <div class="seg seg4" role="group" aria-label="حالة الضغط">
-              <button type="button" data-key="htnKind" data-val="known" aria-pressed="false">معروف ضغطه وبياخد علاج</button>
-              <button type="button" data-key="htnKind" data-val="knownno" aria-pressed="false">معروف ضغطه ومبياخدش علاج</button>
-              <button type="button" data-key="htnKind" data-val="new" aria-pressed="false">اكتشاف جديد</button>
-              <button type="button" data-key="htnKind" data-val="none" aria-pressed="false">مش مصاب</button>
-            </div>
-            <p class="fhint">"معروف ضغطه" بيتحسب ضغط عالي معروف، وبيتسجل في الدفتر متردد. "اكتشاف جديد" بيتسجل جديد.</p>
-          </fieldset>
-          <div class="dslot" id="drugSlotH"></div>
+          <div class="subq nm-hide" id="htnKindBox" hidden>
+            <fieldset>
+              <legend>الضغط ده</legend>
+              <div class="seg" role="group" aria-label="الضغط: جديد أو معروف">
+                <button type="button" data-key="htnKind" data-val="new" aria-pressed="false">جديد اكتشاف اليوم</button>
+                <button type="button" data-key="htnKind" data-val="known" aria-pressed="false">معروف من قبل</button>
+              </div>
+            </fieldset>
+            <fieldset id="htnTxBox" hidden>
+              <legend>بياخد علاج ضغط؟ <span class="optional">اختياري</span></legend>
+              <div class="seg small" role="group" aria-label="علاج الضغط">
+                <button type="button" data-key="htnTx" data-val="yes" aria-pressed="false">بياخد علاج</button>
+                <button type="button" data-key="htnTx" data-val="no" aria-pressed="false">مبياخدش علاج</button>
+              </div>
+            </fieldset>
+            <div class="dslot" id="drugSlotH"></div>
+          </div>
         </div>
+      <div class="field" id="ecgDevBox">
+        <span class="flabel">الوحدة فيها جهاز رسم قلب؟</span>
+        <div class="seg small" role="group" aria-label="الوحدة فيها جهاز رسم قلب">
+          <button type="button" data-ecgdev="yes" aria-pressed="true">نعم</button>
+          <button type="button" data-ecgdev="no" aria-pressed="false">لأ</button>
+        </div>
+        <p class="fhint">الاختيار ده بيتحفظ على الجهاز ده بس، ومبيتبعتش للشيت. لو «لأ»، رسم القلب بيبقى اختياري في كل زيارة.</p>
+      </div>
       <fieldset>
           <legend>رسم القلب</legend>
           <div class="seg" role="group" aria-label="رسم القلب">
@@ -2075,8 +2088,9 @@ details.sec,details.rfbox,details.tally{box-shadow:none}
           </div>
           <p class="fhint" id="refAutoHint" hidden>فيه سبب إحالة ظاهر في الحالة دي — راجعه قبل ما تختار «لا».</p>
         </fieldset>
+        <p class="fhint" id="refForceHint" hidden>فيه خطر ظاهر في الحالة دي (طوارئ أو قراءة خطيرة)، فالإحالة بتتسجل «نعم» تلقائيًا ومينفعش تختار «لا».</p>
         <div class="field" id="refPlaceBox" hidden>
-          <label for="refPlace">اسم المكان اللي بيتم التحويل عليه</label>
+          <label for="refPlace">اسم المكان اللي بيتم التحويل عليه <span class="optional">اختياري</span></label>
           <div class="inp"><input id="refPlace" data-in="refPlace" maxlength="60" autocomplete="off" placeholder="مثال: مستشفى الداخلة العام"></div>
           <p class="ferr" id="e-refPlace" hidden></p>
         </div>
@@ -2227,7 +2241,7 @@ var CH = {"lab":{"nodm":{"70-74":{"M_NS":[[37,40,43,46,50],[31,33,36,40,43],[26,
 var PRESET = null;
 
 var EX = {sex:'m', age:'55', smoker:true, dm:false, hba1c:'', sbp:'150', dbp:'90', hasLab:true, cholUnit:'mmol', chol:'6', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, htnKind:'none', visitType:'new', sedentary:false, famHx:false, dyslip:false};
-var BLANK = {eduNo:false, ecg:null, ecgWhy:'', ecgRes:null, edu:'', patientId:'', famFile:'', phone:'', sex:null, age:'', smoker:null, dm:null, hba1c:'', sbp:'', dbp:'', glu:'', gluKind:null, hasLab:null, cholUnit:null, chol:'', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, htnTx:null, dmTx:null, sedentary:false, famHx:false, dyslip:false, visitType:null, visitDate:'', dmKind:null, htnKind:null, drugName:'', dob:'', natId:'', ecgKind:null, refOn:null, refPlace:'', aspGiven:false, actBp:false, actDm:false, actSt:false, actAsp:false, actNone:false};
+var BLANK = {htnAsk:null, eduNo:false, ecg:null, ecgWhy:'', ecgRes:null, edu:'', patientId:'', famFile:'', phone:'', sex:null, age:'', smoker:null, dm:null, hba1c:'', sbp:'', dbp:'', glu:'', gluKind:null, hasLab:null, cholUnit:null, chol:'', ldl:'', height:'', weight:'', bmi:'', ascvd:false, ckd:false, dmTod:false, intol:false, htn:false, htnTx:null, dmTx:null, sedentary:false, famHx:false, dyslip:false, visitType:null, visitDate:'', dmKind:null, htnKind:null, drugName:'', dob:'', natId:'', ecgKind:null, refOn:null, refPlace:'', aspGiven:false, actBp:false, actDm:false, actSt:false, actAsp:false, actNone:false};
 /* Daily tally state (counters only). TT.c = counts by key, TT.h = history of keys for undo, TT.d = day. */
 var TT = null, TT_MEM = false, ADDED_SIG = null;
 
@@ -2694,7 +2708,7 @@ function regValues(k, s, o){
     V['التثقيف الصحى'] = String(s.edu || '').trim();
     V['رسم قلب (جديد/متابعة)'] = s.ecg === true ? (s.ecgKind === 'new' ? 'جديد' : s.ecgKind === 'fu' ? 'متابعة' : 'اتعمل') : s.ecg === false ? ('ما اتعملش' + (String(s.ecgWhy || '').trim() ? ' — السبب: ' + String(s.ecgWhy).trim() : '')) : '';
     V['رسم قلب (طبيعي/غير طبيعي)'] = s.ecgRes === 'normal' ? 'طبيعي' : s.ecgRes === 'abnormal' ? 'غير طبيعي' : '';
-    V['الاحالة'] = refYes ? ('نعم' + ((s.refOn === true && refPlace) ? ' — ' + refPlace : '')) : 'لا';
+    V['الاحالة'] = refYes ? ('نعم' + (refPlace ? ' — ' + refPlace : '')) : 'لا';
     V['تاريخ المتابعة القادمة طبقا لتقييم المخاطر القلبية'] = regFollowDate(s, o);
   }
   if (k === 'referral'){
@@ -2703,7 +2717,7 @@ function regValues(k, s, o){
     V['سبب الاحاله'] = regReason(o);
     V['نوع التحويل (علاج/فحوصات/حجز/اخرى)'] = 'علاج';
     V['حاله طارئه /عاديه'] = (dangerList(o).length > 0 || o.urgent) ? 'طارئه' : 'عاديه';
-    V['جهه التحويل'] = (s.refOn === true && refPlace) ? refPlace : '';
+    V['جهه التحويل'] = (refYes && refPlace) ? refPlace : '';
     if (refYes){ var r1 = addDaysISO(visitISO(s), 3), r2 = addDaysISO(r1, 2), r3 = addDaysISO(r2, 2); V['متابعه (1)'] = fmtDMY(r1); V['متابعه (2)'] = fmtDMY(r2); V['متابعه (3)'] = fmtDMY(r3); }
   }
   if (k === 'followup'){
@@ -2944,7 +2958,7 @@ function stMigrate(st){
   if (st.ecgRes === 'n') st.ecgRes = 'normal'; else if (st.ecgRes === 'a') st.ecgRes = 'abnormal';
   return merge(BLANK, st);
 }
-var LST_SKIP = ['drugName', 'famFile', 'phone', 'dob'];
+var LST_SKIP = ['drugName', 'famFile', 'phone', 'dob', 'htnAsk'];
 function caseState(s){
   var st = clone(BLANK);
   Object.keys(BLANK).forEach(function(k){ if (LST_SKIP.indexOf(k) < 0 && s[k] !== undefined) st[k] = s[k]; });
@@ -2955,7 +2969,10 @@ function caseState(s){
 /* Runs fn with a case as the form state, then puts the form back. */
 function withCase(c, fn){
   var sv = S, lv = LAST, pn = PDF_NURSE;
-  try { S = c.st; LAST = compute(c.st); return fn(c.st, LAST); }
+  var cs = clone(c.st);
+  if (c.ff) cs.famFile = String(c.ff);
+  if (c.ph) cs.phone = String(c.ph);
+  try { S = cs; LAST = compute(cs); return fn(cs, LAST); }
   finally { S = sv; LAST = lv; PDF_NURSE = pn; }
 }
 function lstCase(s, o){
@@ -2964,12 +2981,16 @@ function lstCase(s, o){
     nm: String(s.patientId == null ? '' : s.patientId).trim().slice(0, 60),
     nid: String(s.natId == null ? '' : s.natId).trim().slice(0, 20),
     dt: visitISO(s),
+    /* v40: file number and phone stay on the phone with the case (registers read them). They are not in syRow, so they never go to the Sheet. */
+    ff: String(s.famFile == null ? '' : s.famFile).trim().slice(0, 30),
+    ph: String(s.phone == null ? '' : s.phone).trim().slice(0, 20),
     st: caseState(s)
   };
 }
 function lstSig(c){ return JSON.stringify(caseState(c.st || {})); }
 function saveMissing(){
   var m = [];
+  refNorm();
   function has(v){ return String(v == null ? '' : v).trim() !== ''; }
   if (!has(S.patientId)) m.push('الاسم');
   if (!S.sex) m.push('النوع');
@@ -2979,7 +3000,10 @@ function saveMissing(){
   if (field(S.dbp, 30, 200, true).st !== 'ok') m.push('الرقم الصغير للضغط');
   if (S.dm === null || S.dm === undefined) m.push('هل عنده سكر؟');
   else if (S.dm === true && !S.dmKind) m.push('السكر: جديد ولا معروف');
-  if (!S.htnKind) m.push('الضغط: جديد ولا متابعة');
+  /* v40: same rule as diabetes. No answer -> ask. «نعم» -> known or new must be picked. */
+  var hA = htnAnswer();
+  if (hA === null) m.push('هل عنده ضغط؟');
+  else if (hA === 'yes' && S.htn !== true && S.htnKind !== 'new') m.push('الضغط: جديد ولا معروف');
   if (S.smoker === null || S.smoker === undefined) m.push('التدخين');
   if (S.famHx === null || S.famHx === undefined) m.push('التاريخ العائلي (يوجد/لا يوجد)');
   if (!S.visitType) m.push('نوع الزيارة');
@@ -2987,7 +3011,6 @@ function saveMissing(){
   var ecgDue = !ecgNo() && S.visitType !== 'fu' && (S.htn === true || S.htnKind === 'new' || (S.dm === true && S.dmKind === 'new'));
   if (ecgDue && (S.ecg === null || S.ecg === undefined)) m.push('رسم القلب: اتعمل ولا لأ');
   if (ecgDue && S.ecg === true && !S.ecgRes) m.push('نتيجة رسم القلب');
-  if (S.refOn === true && !has(S.refPlace)) m.push('اسم مكان التحويل');
   if (!(S.actBp || S.actDm || S.actSt || S.actAsp || S.actNone || S.aspGiven === true)) m.push('الإجراءات المتخذة');
   return m;
 }
@@ -3188,8 +3211,8 @@ function caseEditStart(day, idx){
   var st = merge(BLANK, c.st);
   st.patientId = String(c.nm || '').slice(0, 60);
   st.natId = String(c.nid || st.natId || '').slice(0, 20);
-  /* Phone, file number, date of birth and drug are not kept with a case, so they are cleared, not carried into this case. */
-  st.famFile = ''; st.phone = ''; st.dob = ''; st.drugName = '';
+  /* v40: file number and phone come back from the phone record. Date of birth and drug are not kept with a case, so they are cleared. */
+  st.famFile = String(c.ff || ''); st.phone = String(c.ph || ''); st.dob = ''; st.drugName = '';
   S = st; isExample = false; bmiOpen = !!S.bmi; OPEN = {}; ADDED_SIG = null; CASE_FROM = false; NM_CLOSED = true;
   var rz = $('result'); if (rz) rz.innerHTML = '';
   personPersist();
@@ -3223,7 +3246,7 @@ function caseEditSave(){
   }
   var c = list[i], up = lstCase(S, LAST);
   if (samePersonIn(list, up, ed.id)){ lstMsg(SAME_TXT); qToast('مش اتحفظ التعديل: ' + SAME_TXT, 1); return; }
-  c.nm = up.nm; c.nid = up.nid; c.dt = up.dt; c.st = up.st;
+  c.nm = up.nm; c.nid = up.nid; c.dt = up.dt; c.st = up.st; c.ff = up.ff; c.ph = up.ph;
   c.id = ed.id; c.day = ed.day; c.dev = c.dev || syDevice(); c.unit = c.unit || unitKeyVal(); c.ed = new Date().toISOString();
   if (today) lstSave(); else lstSaveDay(ed.day, list);
   syQPush({op: 'up', id: c.id, row: syRow(c), tries: 0}); syFlush();
@@ -3245,7 +3268,7 @@ function nurseRows(c){
       regRowsFor(k, s, o).forEach(function(r){
         if (r[0] === 'م') return;
         var col = r[0].replace(/\s*\([^)]*\)$/, '');
-        rows.push({c: col, v: NURSE_BLANK_RE.test(col) ? '' : String(r[1])});
+        rows.push({c: col, v: String(r[1])});
       });
       return {t: N[k], rows: rows};
     });
@@ -3313,7 +3336,7 @@ function lstRender(){
 function isPristine(s){
   return !s.patientId && s.sex === null && s.smoker === null && s.dm === null && s.hasLab === null && s.gluKind === null && !s.glu && !s.age && !s.sbp && !s.dbp &&
     !s.chol && !s.ldl && !s.height && !s.weight && !s.bmi && !s.ascvd && !s.ckd && !s.dmTod && !s.intol && !s.hba1c && !s.htn &&
-    !s.sedentary && !s.famHx && !s.dyslip && !s.visitType && !s.visitDate && !s.dmKind && !s.htnKind && !s.drugName && !s.dob && !s.natId && !s.ecgKind && s.refOn == null && !s.refPlace && s.aspGiven !== true && !s.actBp && !s.actDm && !s.actSt && !s.actAsp && !s.actNone;
+    !s.sedentary && !s.famHx && !s.dyslip && !s.visitType && !s.visitDate && !s.dmKind && !s.htnKind && !s.htnAsk && !s.drugName && !s.dob && !s.natId && !s.ecgKind && s.refOn == null && !s.refPlace && s.aspGiven !== true && !s.actBp && !s.actDm && !s.actSt && !s.actAsp && !s.actNone;
 }
 
 /* ---------- Gauge ---------- */
@@ -3483,7 +3506,8 @@ function regPersonClear(){ regPersonSave({name: '', file: '', phone: ''}); }
 function regsList(s, o){
   var L = ['daily'];
   if (!o || !o.ok) return L;
-  if (regRefApplies(o)) L.push('referral');
+  var refYes = (s && s.refOn === true) ? true : ((s && s.refOn === false) ? false : regRefApplies(o));
+  if (refYes) L.push('referral');
   if (regFollowApplies(o)) L.push('followup');
   return L;
 }
@@ -3893,10 +3917,19 @@ function indicatorHTML(o){
 }
 /* v33a: blood-pressure status. Known (on treatment or not) is the known-HTN flag; new and "not affected" are htnKind. htnTx is a stored note only. */
 function htnOn(val){
-  if (val === 'new' || val === 'none') return S.htnKind === val && S.htn !== true;
-  if (val === 'knownno') return S.htn === true && S.htnTx === 'no';
-  return S.htn === true && S.htnTx !== 'no';
+  if (val === 'new') return S.htnKind === 'new' && S.htn !== true;
+  return S.htn === true;
 }
+/* v40: answer to «هل عنده ضغط؟». yes = known HTN or new; no = not affected (htnKind none).
+   htnAsk keeps «نعم» while the kind is not picked yet. It is UI only (LST_SKIP, never stored). */
+function htnAnswer(){
+  if (S.htn === true || S.htnKind === 'new') return 'yes';
+  if (S.htnKind === 'none') return 'no';
+  return S.htnAsk === 'yes' ? 'yes' : null;
+}
+/* v40 item D: the app's own emergency result (BP band «طوارئ» = urgent, or a danger reading) forces referral to «نعم». */
+function refEmergency(){ var o = compute(S); return !!o && (dangerList(o).length > 0 || !!o.urgent); }
+function refNorm(){ if (refEmergency()) S.refOn = true; }
 /* Treatment notes follow their topic: no known HTN, no HTN note; no diabetes (or found today), no diabetes treatment note. */
 function txNorm(){
   if (S.htn !== true) S.htnTx = null;
@@ -4136,6 +4169,8 @@ function render(){
   if (dslot && dbx && dbx.parentNode !== dslot) dslot.appendChild(dbx);
   $('dmKindBox').hidden = S.dm !== true;
   $('dmTxBox').hidden = !(S.dm === true && S.dmKind !== 'new');
+  $('htnKindBox').hidden = htnAnswer() !== 'yes';
+  $('htnTxBox').hidden = S.htn !== true;
   var rfn = riskList(S, o).length;
   $('rfCount').textContent = rfn ? 'مسجّل: ' + rfn : '';
   $('bmiDirectBox').hidden = !(bmiOpen || S.bmi !== '');
@@ -4172,6 +4207,7 @@ function syncUI(){
     var on;
     /* HTN "known" is the htn checkbox itself; "new" is a separate flag. */
     if (key === 'htnKind') on = htnOn(val);
+    else if (key === 'htnAns') on = htnAnswer() === val;
     else on = String(S[key]) === val;
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
@@ -4185,9 +4221,11 @@ function syncUI(){
   ecgDevPaint();
   var rp = $('refPlaceBox'); if (rp) rp.hidden = S.refOn !== true;
   var rh = $('refAutoHint'); if (rh) rh.hidden = !(S.refOn === false && regRefApplies(compute(S)));
+  var rfe = refEmergency(), rfh = $('refForceHint'); if (rfh) rfh.hidden = !rfe;
+  var rfb = document.querySelector('[data-key="refOn"][data-val="false"]'); if (rfb) rfb.disabled = rfe;
   var rpe = $('e-refPlace');
   if (rpe){
-    var rbad = S.refOn === true && !String(S.refPlace || '').trim();
+    var rbad = false;
     rpe.hidden = !rbad;
     rpe.textContent = rbad ? 'اكتب اسم المكان اللي بيتم التحويل عليه.' : '';
   }
@@ -4261,13 +4299,21 @@ document.addEventListener('click', function(e){
   if (seg){
     var key = seg.getAttribute('data-key'), val = seg.getAttribute('data-val');
     var pd = S.dm === true, ph = S.htn === true;
+    /* v40 item D: when the app shows an emergency, referral stays «نعم». */
+    if (key === 'refOn' && val === 'false' && refEmergency()){ syncUI(); render(); return; }
     /* A second tap on the chosen option clears it back to "not selected". */
-    if (key === 'htnKind'){
-      /* "new today" means no known hypertension; "known" ticks the known-HTN box. */
-      var on = htnOn(val);
-      if (on){ S.htn = false; S.htnKind = null; S.htnTx = null; }
-      else if (val === 'new' || val === 'none'){ S.htn = false; S.htnKind = val; S.htnTx = null; }
-      else { S.htn = true; S.htnKind = null; S.htnTx = val === 'knownno' ? 'no' : 'yes'; }
+    if (key === 'htnAns'){
+      /* v40: a second tap on the chosen answer clears it. «لا» = not affected. «نعم» waits for the kind. */
+      var cur = htnAnswer();
+      if (cur === val){ S.htn = false; S.htnKind = null; S.htnTx = null; S.htnAsk = null; }
+      else if (val === 'no'){ S.htn = false; S.htnKind = 'none'; S.htnTx = null; S.htnAsk = null; }
+      else { S.htn = false; S.htnKind = null; S.htnTx = null; S.htnAsk = 'yes'; }
+    }
+    else if (key === 'htnKind'){
+      /* "new today" means no known hypertension; "known" ticks the known-HTN flag. A second tap clears the kind, the answer stays «نعم». */
+      if (htnOn(val)){ S.htn = false; S.htnKind = null; S.htnTx = null; S.htnAsk = 'yes'; }
+      else if (val === 'new'){ S.htn = false; S.htnKind = 'new'; S.htnTx = null; S.htnAsk = null; }
+      else { S.htn = true; S.htnKind = null; S.htnAsk = null; }
     }
     else {
       var was = String(S[key]) === val;
@@ -5262,7 +5308,7 @@ async function dayPdfShare(kind, idx){
 /* ---- the statement's column data (from the template) ---- */
 var XLS_HEAD = [[3, 7, "بيان قلبك امانة فى محافظة الوادي الجديد"], [5, 1, "م"], [5, 2, "الوحده "], [5, 3, "البيان اليومي والاسبوعي والشهرى "], [5, 4, "اجمالي قلبك أمانة "], [5, 7, "السن"], [5, 10, "النوع"], [5, 12, "BMI"], [5, 14, "سكر"], [5, 16, "ضغط"], [5, 18, "سكر + ضغط"], [5, 20, "رسم قلب"], [5, 24, "الموقف من التدخين"], [5, 26, "التاريخ المرضي  لأفراد الاسرة \nمن الدرجة الأولي (أمراض قلب وأوعية دموية)"], [5, 28, "تقييم المخاطر القلبية خلال الشهر"], [5, 32, "الاجراءات المتخذة "], [6, 4, "جديد"], [6, 5, "متردد"], [6, 6, "اجمالي"], [6, 7, "18-40"], [6, 8, "40-65"], [6, 9, ">65"], [6, 10, "ذكر"], [6, 11, "أنثى"], [6, 12, "<30"], [6, 13, "اكبر من 30"], [6, 14, "جديد"], [6, 15, "متردد"], [6, 16, "جديد"], [6, 17, "متردد"], [6, 18, "جديد"], [6, 19, "متردد"], [6, 20, "جديد"], [6, 21, "متابعة"], [6, 22, "طبيعي"], [6, 23, "غير طبيعي"], [6, 24, "مدخن"], [6, 25, "غير مدخن"], [6, 26, "يوجد"], [6, 27, "لا يوجد"], [6, 28, "   اقل من 5 %"], [6, 29, "من 5 الى 10 %"], [6, 30, "من 10 الى 20 %"], [6, 31, "اكبر من 20 %"], [6, 32, "التثقيف الصحى "], [6, 33, "العلاج"], [6, 37, "الاحالة"], [7, 33, "ضغط"], [7, 34, "سكر"], [7, 35, "ستاتين"], [7, 36, "اسبرين"]];
 var XLS_MERGE = ["J5:K5", "H6:H7", "AA6:AA7", "A5:A7", "P6:P7", "G3:O3", "J6:J7", "R6:R7", "V6:V7", "B5:B7", "X6:X7", "AD6:AD7", "AF6:AF7", "G5:I5", "AF5:AK5", "W6:W7", "G6:G7", "M6:M7", "L5:M5", "E6:E7", "Q6:Q7", "N5:O5", "T5:W5", "S6:S7", "Y6:Y7", "AB5:AE5", "AK6:AK7", "D5:F5", "X5:Y5", "L6:L7", "C5:C7", "AC6:AC7", "N6:N7", "AE6:AE7", "T6:T7", "AG6:AJ6", "Z5:AA5", "Z6:Z7", "AB6:AB7", "U6:U7", "I6:I7", "K6:K7", "P5:Q5", "O6:O7", "D6:D7", "R5:S5", "F6:F7", "A9:C9", "A11:AK11", "A12:AK12"];
-var XLS_WIDTH = [6.25, 24.52, 25.99, 8.46, 6.98, 7.48, 8.46, 9.0, 6.37, 7.84, 9.0, 8.82, 9.19, 9.68, 9.19, 7.23, 7.72, 8.46, 6.86, 7.6, 9.0, 7.96, 9.0, 8.95, 9.0, 14.59, 9.0, 10.17, 11.03, 10.54, 10.05, 10.66, 9.44, 8.09, 8.7, 8.09, 14.34];
+var XLS_WIDTH = [6.25, 24.52, 25.99, 8.46, 6.98, 7.48, 8.46, 9.0, 6.37, 7.84, 9.0, 8.82, 9.19, 9.68, 9.19, 7.23, 7.72, 8.46, 6.86, 7.6, 9.0, 7.96, 9.0, 8.95, 9.0, 14.59, 9.0, 10.17, 11.03, 10.54, 10.05, 10.66, 9.44, 8.09, 8.7, 8.09, 14.34, 70];
 var XLS_HEIGHT = {"3": 29.25, "5": 55.5, "6": 24.75, "7": 29.25, "8": 42, "9": 22, "11": 22, "12": 22};
 
 /* ---- البيان اليومي (Excel): today's cases on one row of the daily statement (the same columns as the paper statement).
@@ -5349,7 +5395,9 @@ function xlsEcgReason(r){
   var es = {}; try { es = typeof r.st === 'string' ? JSON.parse(r.st) : (r.st || {}); } catch (e) { es = {}; }
   var due = es.htn === true || es.htnKind === 'new' || (es.dm === true && es.dmKind === 'new');
   if (!due || es.ecg !== false) return '';
-  return String(r.ecgWhy || '').trim();
+  var why = String(r.ecgWhy || '').trim();
+  if (!why) return '';
+  return 'الحالة ' + (r.time ? 'الساعة ' + r.time : '(من غير ساعة)') + ' — السبب: ' + why;
 }
 function xlsCase(c){ var r = syRow(c); r.eduNo = !!(c.st && c.st.eduNo === true); return xlsCountsFromRow(r); }
 function xlsTotalsFrom(rows){
@@ -5430,17 +5478,15 @@ function xlsBuild(unit, day, T, WHY){
   xTxt(12, 1, XLS_NOTE[1], 6);
   var MG = XLS_MERGE.slice(), HT = Object.assign({}, XLS_HEIGHT), LAST_ROW = 12;
   if (WHY && WHY.length){
-    xTxt(14, 1, 'رسم القلب ما اتعملش، والسبب اللي اتكتب:', 6);
+    /* Side note at the end of the sheet (far-right notes column AL), not inside the ECG columns T to W. */
+    xTxt(14, 1, 'رسم القلب ما اتعملش، والسبب اللي اتكتب (ملاحظة، مش جزء من الأعمدة):', 6);
+    xTxt(14, 38, 'ملاحظة', 2);
     WHY.forEach(function(txt, i){
       var rr = 15 + i;
       xNum(rr, 1, i + 1, 3);
       xTxt(rr, 2, 'رسم قلب ما اتعملش', 3);
       xNum(rr, 3, xlsSerial(day), 4);
-      for (var dc = 4; dc <= 19; dc++) xBlank(rr, dc, 3);
-      xTxt(rr, 20, txt, 3);
-      for (var wc = 21; wc <= 23; wc++) xBlank(rr, wc, 3);
-      MG.push('T' + rr + ':W' + rr);
-      HT[String(rr)] = 45;
+      xTxt(rr, 38, txt, 3);
       LAST_ROW = rr;
     });
   }
@@ -5459,7 +5505,7 @@ function xlsBuild(unit, day, T, WHY){
   var sheetName = 'شهر ' + XLS_MONTHS[+day.split('-')[1] - 1] + ' ' + day.split('-')[0];
   var sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-    + '<dimension ref="A3:AK' + LAST_ROW + '"/>'
+    + '<dimension ref="A3:AL' + LAST_ROW + '"/>'
     + '<sheetViews><sheetView rightToLeft="1" tabSelected="1" workbookViewId="0"/></sheetViews>'
     + '<sheetFormatPr defaultRowHeight="15"/>'
     + '<cols>' + cols + '</cols>'
@@ -5556,7 +5602,7 @@ function syRow(c){
       fam: V['التاريخ المرضي لأفراد الاسرة من الدرجة الأولي'] || '',
       risk: V['تقييم المخاطر القلبية (اقل من5 / 5 -10 / 10-20 / اكبر من 20)'] || '',
       act: V['الاجراءات المتخذة (ضغط/سكر/ستاتين/اسبرين)'] || '',
-      ref: V['الاحالة'] || '',
+      ref: String(V['الاحالة'] || '').split(' — ')[0],
       /* v35: ECG answers are sent inside st only (the statement reads them from there). */
       name: String(c.nm || ''), natId: String(c.nid || ''), st: syStJson(s)
     };
@@ -7064,11 +7110,11 @@ function dobText(v){
     'نتيجة رسم القلب': '@ecgRes',
     'هل عنده سكر؟': '@dm',
     'السكر: جديد ولا معروف': '@dmKind',
-    'الضغط: جديد ولا متابعة': '@htnKind',
+    'هل عنده ضغط؟': '@htnAns',
+    'الضغط: جديد ولا معروف': '@htnKind',
     'التدخين': '@smoker',
     'التاريخ العائلي (يوجد/لا يوجد)': '@famHx',
     'نوع الزيارة': '@visitType',
-    'اسم مكان التحويل': '#refPlace',
     'الإجراءات المتخذة': '#actBox'
   };
   var touched = false, last = null;
