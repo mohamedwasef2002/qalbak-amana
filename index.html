@@ -1829,6 +1829,7 @@ details.sec,details.rfbox,details.tally{box-shadow:none}
             <button type="button" data-key="ecg" data-val="false" aria-pressed="false">ما اتعملش</button>
           </div>
         </fieldset>
+        <p class="fhint" id="ecgFuHint" hidden>في المتابعة رسم القلب اختياري: لو الوحدة مفيهاش جهاز رسم، سيبه عادي. ومش بيمنع الحفظ.</p>
         <div class="field" id="ecgKindBox" hidden>
           <span class="flabel">الرسم ده جديد ولا متابعة؟</span>
           <div class="seg small" role="group" aria-label="رسم القلب: جديد أو متابعة">
@@ -2973,7 +2974,8 @@ function saveMissing(){
   if (S.smoker === null || S.smoker === undefined) m.push('التدخين');
   if (S.famHx === null || S.famHx === undefined) m.push('التاريخ العائلي (يوجد/لا يوجد)');
   if (!S.visitType) m.push('نوع الزيارة');
-  var ecgDue = S.htn === true || S.htnKind === 'new' || (S.dm === true && S.dmKind === 'new');
+  /* v38: in a follow-up visit (visitType fu) the ECG is optional: no ECG question is asked, so nothing is missing. New visits keep the rule. */
+  var ecgDue = S.visitType !== 'fu' && (S.htn === true || S.htnKind === 'new' || (S.dm === true && S.dmKind === 'new'));
   if (ecgDue && (S.ecg === null || S.ecg === undefined)) m.push('رسم القلب: اتعمل ولا لأ');
   if (ecgDue && S.ecg === true && !S.ecgRes) m.push('نتيجة رسم القلب');
   if (S.refOn === true && !has(S.refPlace)) m.push('اسم مكان التحويل');
@@ -3652,11 +3654,14 @@ function gluHTML(o){
 
 /* ECG due (f05 p.2, p.4; f08 p.2). Only the due reminder; the tool does not read the ECG. */
 function ecgHTML(o){
+  /* v38: in a follow-up the ECG is optional. Same box as before, calm wording, no 'missing' word. */
+  var fu = !!(typeof S !== 'undefined' && S && S.visitType === 'fu');
   var due = [];
   if (o.htn) due.push('ضغط معروف: رسم القلب مرة كل سنة ضمن فحص أضرار الضغط على الأعضاء');
   else if (o.htnKind === 'new') due.push('ضغط جديد: رسم القلب من ضمن الفحوص عند التشخيص');
   if (o.dm && o.dmKind === 'new') due.push('سكر جديد: رسم قلب أساسي');
   if (!due.length) return '';
+  if (fu) return '<p class="infobox ecg"><b>رسم القلب في المتابعة اختياري:</b> لو الوحدة فيها جهاز رسم، اعمله. لو مفيش جهاز، مش لازم تعمله ولا تكتب سبب، والحفظ عادي. تقييم خطر القلب لازم يتعمل في كل زيارة.</p>';
   return '<p class="infobox ecg"><b>رسم القلب مستحق:</b> ' + due.map(esc).join('. و') + '. الأداة مابتقراش الرسم.</p>';
 }
 
@@ -4157,6 +4162,7 @@ function syncUI(){
   var ew = $('ecgWhyBox'); if (ew) ew.hidden = S.ecg !== false;
   var er = $('ecgResBox'); if (er) er.hidden = S.ecg !== true;
   var ek = $('ecgKindBox'); if (ek) ek.hidden = S.ecg !== true;
+  var efh = $('ecgFuHint'); if (efh) efh.hidden = S.visitType !== 'fu';
   var rp = $('refPlaceBox'); if (rp) rp.hidden = S.refOn !== true;
   var rh = $('refAutoHint'); if (rh) rh.hidden = !(S.refOn === false && regRefApplies(compute(S)));
   var rpe = $('e-refPlace');
@@ -5402,7 +5408,7 @@ function xlsBuild(unit, day, T, WHY){
   xTxt(12, 1, XLS_NOTE[1], 6);
   var MG = XLS_MERGE.slice(), HT = Object.assign({}, XLS_HEIGHT), LAST_ROW = 12;
   if (WHY && WHY.length){
-    xTxt(14, 1, 'رسم القلب اللي كان لازم يتعمل ومتعملش، والسبب اللي اتكتب:', 6);
+    xTxt(14, 1, 'رسم القلب ما اتعملش، والسبب اللي اتكتب:', 6);
     WHY.forEach(function(txt, i){
       var rr = 15 + i;
       xNum(rr, 1, i + 1, 3);
